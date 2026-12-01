@@ -1,20 +1,69 @@
 # Video Studio
 
-An AI Suite for Dashagent, the desktop app that runs suites on your own agents. It keeps a small sales pipeline, qualifies new leads, scores
-them and drafts follow-ups that wait for your approval. Replace this paragraph with what your suite does.
+A video production studio for Dashagent: plan, write, voice, illustrate, caption, edit, render, package and export
+videos, from an idea to a file that's ready to post, on your own computer. For creators and businesses on YouTube
+(long-form, 16:9) and Shorts, Reels and TikTok (9:16).
 
-The suite is in `suite/`. Everything at the top (this file, `AGENTS.md`, `package.json`) is for building it.
+Your agent (Claude Code, Codex, OpenCode or Antigravity) does the thinking: ideas, hooks, scripts that sound like you
+and never invent facts, storyboards, titles and thumbnail text. The studio's actions do the exact work with tools
+already on your computer: the voice, timed captions, motion graphics, the edit and render, thumbnails checked for
+phones, and exports with a posting checklist. Nothing is published without your approval.
 
-## Three commands
+## What's in it
 
-```sh
-npm install                  # once: installs the dashagent CLI
-npx dashagent validate       # checks the suite the way the app will
-npx dashagent dev            # the dashboard on a local page, live, on sample data
-```
+| Page | What you do there |
+|---|---|
+| **Studio** | Everything in the works with its next step, the render queue, the next seven days, and New video. The first run is a five-step setup ending in a sample short made in about a minute. |
+| **Ideas** | The idea bank (scored, with hooks) and your series. Make video turns an idea into a video. |
+| **Calendar** | A month of releases by platform; mark what went live. |
+| **Videos** | The library, and each video's workspace: script (with a reads-human check), storyboard, voice, media, renders, thumbnails and publishing. |
+| **Media** | Footage, photos, music and graphics, each with its source, licence and credit. |
+| **Renders** | The live render queue and every version. |
+| **Brand kit** | Name, colours, font, logo, caption style, intro and end screen, music and voice, with previews. |
+| Setup | What this computer has (ffmpeg, the browser, voices, GPU encoding, the whisper model) and how to add what's missing; preferences and schedules. |
+| Activity | Approvals and history. |
 
-Then `npx dashagent open` opens it in the Dashagent app with developer mode, and `npx dashagent pack` writes a
-`.dsuite` file you can share. `npx dashagent docs` prints all the docs.
+## Setup
 
-Building it with a coding agent (Claude Code, Codex, OpenCode, Antigravity)? Ask it for what you want: `AGENTS.md`
-and the `dashagent-suite` skill teach it the rest.
+1. **ffmpeg** (required): on Windows, `winget install --id Gyan.FFmpeg -e`, then restart Dashagent. On macOS,
+   `brew install ffmpeg`. Gyan's full build includes libass (captions) and whisper (transcription).
+2. **A browser** for motion graphics and thumbnails: Microsoft Edge (on every Windows) or Google Chrome.
+3. **A voice.** The built-in system voice works at once. For natural local voices, install Kokoro through
+   sherpa-onnx (Setup shows the steps), Piper, or point `TTS_SERVER_URL` at a local Kokoro-FastAPI server.
+4. **Optional:** a whisper model (`ggml-base.en.bin`) for transcribing your own recordings.
+
+## Keys (all optional)
+
+| Key | For | Cost |
+|---|---|---|
+| `PEXELS_API_KEY` | Free stock footage and photos (pexels.com/api) | Free |
+| `PIXABAY_API_KEY` | More free stock footage and photos (pixabay.com/api/docs) | Free |
+| `ELEVENLABS_API_KEY` | Studio voiceover (cloud), reserved to that action, behind a money gate | About $0.30 per 1,000 characters (as declared; check your plan) |
+| `IMAGE_API_KEY`, `IMAGE_API_URL` | AI images from an OpenAI-compatible images API, behind a money gate | About $0.04 per image (as declared; check your provider) |
+| `TTS_SERVER_URL` | A local speech server such as Kokoro-FastAPI | Free |
+| `FFMPEG_PATH` | Only if ffmpeg isn't on PATH | – |
+
+Music comes from Openverse (CC0, public domain and CC BY only), with no key. YouTube upload is optional, through a
+YouTube MCP server you link (its upload waits for your approval); without it, Export makes the files and a checklist
+for every platform.
+
+## Costs
+
+Everything runs on your computer and your own agent. The only paid steps are the optional cloud voice and AI images,
+and each one waits for your approval with its price. Your agent's own usage is billed by its provider as usual.
+
+## Safety
+
+- Uploading (`publish`), paid voices and images (`money`) and deleting videos or renders (`delete`) are gated: each
+  waits for your click.
+- Scripts never invent facts: numbers, quotes and stories come only from your notes, your sources and
+  `brand/experience.md`; a line without a source is marked `[needs source]` and isn't spoken.
+- Heavy media (renders, downloads, voice files) stays in git-ignored folders, so undo covers your scripts and plans.
+
+## For developers
+
+The suite is in `suite/`; this folder is a Dashagent dev-kit project (`npx dashagent validate`, `dev`, `screenshot`,
+`pack`). `tools/make-demo.mjs` writes the synthetic demo channel. `PLAN.md`, `DECISIONS.md`, `THIRD_PARTY.md` and
+`SOURCES.md` say what was built, why, and what was copied from where.
+
+Licence: Apache-2.0. Third-party code and text: `THIRD_PARTY.md`.

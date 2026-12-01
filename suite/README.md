@@ -1,0 +1,64 @@
+# Video Studio
+
+A video production studio for Dashagent: plan, write, voice, illustrate, caption, edit, render, package and export
+videos, from an idea to a file that's ready to post, on your own computer. For creators and businesses on YouTube
+(long-form, 16:9) and Shorts, Reels and TikTok (9:16).
+
+Your agent (Claude Code, Codex, OpenCode or Antigravity) does the thinking: ideas, hooks, scripts that sound like you
+and never invent facts, storyboards, titles and thumbnail text. The studio's actions do the exact work with tools
+already on your computer: the voice, timed captions, motion graphics, the edit and render, thumbnails checked for
+phones, and exports with a posting checklist. Nothing is published without your approval.
+
+## What's in it
+
+| Page | What you do there |
+|---|---|
+| **Studio** | Everything in the works with its next step, the render queue, the next seven days, and New video. The first run is a five-step setup ending in a sample short made in about a minute. |
+| **Ideas** | The idea bank (scored, with hooks) and your series. Make video turns an idea into a video. |
+| **Calendar** | A month of releases by platform; mark what went live. |
+| **Videos** | The library, and each video's workspace: script (with a reads-human check), storyboard, voice, media, renders, thumbnails and publishing. |
+| **Media** | Footage, photos, music and graphics, each with its source, licence and credit. |
+| **Renders** | The live render queue and every version. |
+| **Brand kit** | Name, colours, font, logo, caption style, intro and end screen, music and voice, with previews. |
+| Setup | What this computer has (ffmpeg, the browser, voices, GPU encoding, the whisper model) and how to add what's missing; preferences and schedules. |
+| Activity | Approvals and history. |
+
+## Setup
+
+1. **ffmpeg** (required): on Windows, `winget install --id Gyan.FFmpeg -e`, then restart Dashagent. On macOS,
+   `brew install ffmpeg`. Gyan's full build includes libass (captions) and whisper (transcription).
+2. **A browser** for motion graphics and thumbnails: Microsoft Edge (on every Windows) or Google Chrome.
+3. **A voice.** The built-in system voice works at once. For natural local voices, install Kokoro through
+   sherpa-onnx (Setup shows the steps), Piper, or point `TTS_SERVER_URL` at a local Kokoro-FastAPI server.
+4. **Optional:** a whisper model (`ggml-base.en.bin`) for transcribing your own recordings.
+
+## Keys (all optional)
+
+| Key | For | Cost |
+|---|---|---|
+| `PEXELS_API_KEY` | Free stock footage and photos (pexels.com/api) | Free |
+| `PIXABAY_API_KEY` | More free stock footage and photos (pixabay.com/api/docs) | Free |
+| `ELEVENLABS_API_KEY` | Studio voiceover (cloud), reserved to that action, behind a money gate | About $0.30 per 1,000 characters (as declared; check your plan) |
+| `IMAGE_API_KEY`, `IMAGE_API_URL` | AI images from an OpenAI-compatible images API, behind a money gate | About $0.04 per image (as declared; check your provider) |
+| `TTS_SERVER_URL` | A local speech server such as Kokoro-FastAPI | Free |
+| `FFMPEG_PATH` | Only if ffmpeg isn't on PATH | – |
+
+Music comes from Openverse (CC0, public domain and CC BY only), with no key. YouTube upload is optional, through a
+YouTube MCP server you link (its upload waits for your approval); without it, Export makes the files and a checklist
+for every platform.
+
+## Costs
+
+Everything runs on your computer and your own agent. The only paid steps are the optional cloud voice and AI images,
+and each one waits for your approval with its price. Your agent's own usage is billed by its provider as usual.
+
+## Safety
+
+- Uploading (`publish`), paid voices and images (`money`) and deleting videos or renders (`delete`) are gated: each
+  waits for your click.
+- Scripts never invent facts: numbers, quotes and stories come only from your notes, your sources and
+  `brand/experience.md`; a line without a source is marked `[needs source]` and isn't spoken.
+- Heavy media (renders, downloads, voice files) stays in git-ignored folders, so undo covers your scripts and plans.
+
+
+Licence: Apache-2.0. Third-party code and text: `THIRD_PARTY.md`.
