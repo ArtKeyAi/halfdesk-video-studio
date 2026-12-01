@@ -156,7 +156,8 @@
     for (let i = 0; i < 18; i++) {
       const mid = (lo + hi) / 2;
       node.style.fontSize = `${mid}px`;
-      if (node.scrollWidth <= w && node.scrollHeight <= h) lo = mid;
+      // Layout sizes are whole pixels and the box may be fractional: allow one pixel.
+      if (node.scrollWidth <= w + 1 && node.scrollHeight <= h + 1) lo = mid;
       else hi = mid;
     }
     node.style.fontSize = `${Math.floor(lo)}px`;

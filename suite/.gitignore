@@ -1,0 +1,10 @@
+# Heavy media is rebuilt by re-running the actions, so checkpoints (git) and undo leave it out.
+videos/*/media/
+videos/*/renders/
+videos/*/work/
+videos/*/voice/*.wav
+media/
+exports/
+renders/
+brand/previews/
+brand/voice-sample.wav

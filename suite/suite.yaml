@@ -1,0 +1,522 @@
+# Video Studio: a video production studio on your own computer. "npx dashagent docs reference" describes every key.
+# Agents plan, write, storyboard and package; typed actions do the exact work (voice, captions, motion graphics,
+# renders, thumbnails, exports) with ffmpeg and the browser already on the machine. Every key is optional.
+name: Video Studio
+description: Plans, writes, voices, edits and packages your videos, from idea to upload, on your own computer.
+version: 0.1.0
+author: Dashagent
+license: Apache-2.0
+minTier: standard
+
+requirements:
+  tools: [ffmpeg]
+  gpu: helps
+  notes: >-
+    Renders with ffmpeg (on Windows: winget install Gyan.FFmpeg). Motion graphics and thumbnails use Microsoft Edge
+    or Google Chrome, already on most computers. The built-in system voice works at once; Kokoro gives natural voices
+    (Setup shows how). An NVIDIA, Intel or AMD GPU makes renders faster.
+
+keys:
+  PEXELS_API_KEY:
+    title: Pexels API key
+    description: Free stock footage and photos. Get a free key at https://www.pexels.com/api/.
+    required: false
+  PIXABAY_API_KEY:
+    title: Pixabay API key
+    description: More free stock footage and photos. Get a free key at https://pixabay.com/api/docs/.
+    required: false
+  ELEVENLABS_API_KEY:
+    title: ElevenLabs API key
+    description: Optional studio voices from ElevenLabs (paid per character). Only the cloud voiceover gets it, after you approve its cost.
+    required: false
+  IMAGE_API_KEY:
+    title: Image API key
+    description: Optional AI images from an OpenAI-compatible images API (paid per image). Only Make an AI image gets it, after you approve its cost.
+    required: false
+  IMAGE_API_URL:
+    title: Image API address
+    description: The images API's base address, such as https://api.openai.com/v1. Leave empty for OpenAI's.
+    required: false
+    secret: false
+  TTS_SERVER_URL:
+    title: Local voice server
+    description: A local OpenAI-compatible speech server, such as Kokoro-FastAPI at http://127.0.0.1:8880/v1. Optional.
+    required: false
+    secret: false
+  FFMPEG_PATH:
+    title: ffmpeg location
+    description: Only when ffmpeg isn't on PATH, the folder that holds ffmpeg and ffprobe.
+    required: false
+    secret: false
+
+domains:
+  - { host: api.pexels.com, why: Searching free stock footage and photos. }
+  - { host: pixabay.com, why: Searching free stock footage and photos. }
+  - { host: api.openverse.org, why: Searching free music and sound (CC0 and CC BY only). }
+  - { host: api.elevenlabs.io, why: 'Optional cloud voices, after you approve the cost.' }
+  - { host: api.openai.com, why: 'Optional AI images, after you approve the cost.' }
+
+mcp:
+  youtube:
+    title: YouTube
+    why: Uploads finished videos to your channel (each upload waits for your approval). Optional; without it, Export makes the files and a posting checklist.
+    required: false
+    tools:
+      upload_video: { gate: { kind: publish, label: Upload the video to YouTube } }
+      update_video: { gate: { kind: publish, label: 'Change the video on YouTube (visibility, schedule, thumbnail)' } }
+
+parameters:
+  tone:
+    type: choice
+    title: Tone
+    description: How the scripts sound.
+    options: [conversational, energetic, calm, authoritative, playful]
+    default: conversational
+  pace:
+    type: choice
+    title: Speaking pace
+    description: Sets how many words fit in a minute of video.
+    options: [relaxed, natural, brisk]
+    default: natural
+  shortLength:
+    type: choice
+    title: Short length
+    description: The usual length of a Short, Reel or TikTok, in seconds.
+    options: ['15', '30', '45', '60']
+    default: '30'
+
+collections:
+  ideas:
+    title: Ideas
+    description: One row per video idea, with its hook and how strong it is.
+    key: slug
+    fields:
+      slug: { type: text, title: Slug, required: true }
+      title: { type: text, title: Idea, required: true }
+      hook: { type: text, title: Hook }
+      angle: { type: longText, title: Angle }
+      format: { type: choice, title: Format, options: [short, long], default: short }
+      series: { type: text, title: Series }
+      pillar: { type: text, title: Pillar }
+      source: { type: text, title: Source }
+      score: { type: number, title: Score }
+      status: { type: choice, title: Status, options: [new, planned, in production, done, dropped], default: new }
+  series:
+    title: Series
+    description: A recurring show or format, with its cadence.
+    key: slug
+    fields:
+      slug: { type: text, title: Slug, required: true }
+      title: { type: text, title: Series, required: true }
+      description: { type: longText, title: What it is }
+      format: { type: choice, title: Format, options: [short, long, mixed], default: short }
+      cadence: { type: choice, title: Cadence, options: [daily, twice a week, weekly, every two weeks, monthly], default: weekly }
+      platforms: { type: text, title: Platforms }
+      episodes: { type: number, title: Episodes }
+      status: { type: choice, title: Status, options: [active, paused, ended], default: active }
+  videos:
+    title: Videos
+    description: Every video, from planned to published.
+    key: slug
+    fields:
+      slug: { type: text, title: Slug, required: true }
+      title: { type: text, title: Title, required: true }
+      format: { type: choice, title: Format, options: [short, long], default: short }
+      aspect: { type: choice, title: Aspect, options: ['9:16', '16:9', '1:1'], default: '9:16' }
+      platforms: { type: text, title: Platforms }
+      series: { type: text, title: Series }
+      idea: { type: text, title: Idea }
+      status: { type: choice, title: Status, options: [planned, scripting, voicing, visuals, editing, rendering, ready, published], default: planned }
+      length: { type: number, title: Length (s) }
+      version: { type: number, title: Version, default: 0 }
+      humanScore: { type: number, title: Reads human }
+      publishDate: { type: text, title: Publish date }
+      render: { type: text, title: Latest render }
+      thumbnail: { type: text, title: Thumbnail }
+      notes: { type: longText, title: Notes }
+  releases:
+    title: Releases
+    description: One video on one platform, with its date and where it stands.
+    key: id
+    fields:
+      id: { type: text, title: Release, required: true }
+      video: { type: text, title: Video, required: true }
+      platform: { type: choice, title: Platform, options: [youtube, shorts, tiktok, reels, linkedin, x], default: youtube }
+      date: { type: text, title: Date }
+      status: { type: choice, title: Status, options: [planned, exported, uploaded, published], default: planned }
+      title: { type: text, title: Title }
+      url: { type: text, title: Link }
+  assets:
+    title: Media
+    description: Footage, photos, music, sound and graphics, each with its source, licence and credit.
+    key: id
+    fields:
+      id: { type: text, title: Asset, required: true }
+      kind: { type: choice, title: Kind, options: [footage, photo, music, sound, logo, ai-image, motion, upload], default: footage }
+      title: { type: text, title: Title }
+      source: { type: choice, title: Source, options: [pexels, pixabay, openverse, upload, ai, studio], default: upload }
+      license: { type: text, title: Licence }
+      credit: { type: text, title: Credit }
+      creditUrl: { type: text, title: Credit link }
+      path: { type: text, title: File }
+      preview: { type: text, title: Preview }
+      length: { type: number, title: Length (s) }
+      width: { type: number, title: Width }
+      height: { type: number, title: Height }
+      video: { type: text, title: Used in }
+      query: { type: text, title: Search }
+  renders:
+    title: Renders
+    description: Each finished render of a video, with its version and file.
+    key: id
+    fields:
+      id: { type: text, title: Render, required: true }
+      video: { type: text, title: Video, required: true }
+      version: { type: number, title: Version }
+      aspect: { type: choice, title: Aspect, options: ['9:16', '16:9', '1:1'], default: '9:16' }
+      quality: { type: choice, title: Quality, options: [draft, final], default: draft }
+      file: { type: text, title: File }
+      size: { type: number, title: Size (bytes) }
+      length: { type: number, title: Length (s) }
+      encoder: { type: text, title: Encoder }
+      seconds: { type: number, title: Render time (s) }
+      status: { type: choice, title: Status, options: [done, failed, stopped], default: done }
+  thumbnails:
+    title: Thumbnails
+    description: Thumbnail variants per video, scored for reading on a phone.
+    key: id
+    fields:
+      id: { type: text, title: Thumbnail, required: true }
+      video: { type: text, title: Video, required: true }
+      variant: { type: number, title: Variant }
+      text: { type: text, title: Text }
+      file: { type: text, title: File }
+      preview: { type: text, title: Phone preview }
+      score: { type: number, title: Mobile score }
+      contrast: { type: number, title: Contrast }
+      sizeAtPhone: { type: number, title: Text height on a phone (px) }
+      words: { type: number, title: Words }
+      status: { type: choice, title: Status, options: [draft, chosen], default: draft }
+
+bundles:
+  videos:
+    title: Videos
+    description: One folder per video, with its brief, script, storyboard, voice, captions, renders and thumbnails.
+    path: videos/{slug}
+    primary: script.md
+    collection: videos
+    parts:
+      - { file: brief.md, title: Brief, by: scriptwriter }
+      - { file: hooks.md, title: Hooks, optional: true, by: strategist }
+      - { file: script.md, title: Script, by: scriptwriter }
+      - { file: scenes.json, title: Storyboard, by: director }
+      - { file: voice/segments.json, title: Voiceover }
+      - { file: 'captions/*.srt', title: Captions }
+      - { file: 'renders/*.mp4', title: Render }
+      - { file: 'thumbnails/*.png', title: Thumbnails, optional: true }
+      - { file: publish.md, title: Posting kit, optional: true, by: packager }
+
+outputs: [brand/**, plans/**, reports/**, media/**, exports/**, renders/**]
+
+workflows:
+  find-ideas:
+    title: Find ideas
+    description: Finds new video ideas for the channel, each with a hook and a score, and adds them to Ideas.
+    inputs:
+      topic: { type: text, title: Topic, description: Optional. Leave empty to work from the channel's pillars. }
+      count: { type: number, title: How many, default: 10 }
+    instructions: >-
+      Have the strategist find new video ideas (skills video-ideas and hooks) for the channel in brand/profile.md, on
+      the topic if one is given, else across the channel's pillars. Skip any idea already in the ideas or videos
+      collections. Add each to the ideas collection with a slug, title, hook, angle, format, pillar, series (if one
+      fits), score (0 to 100) and status new.
+    agents: [strategist]
+    tier: standard
+  plan-series:
+    title: Plan episodes
+    description: Plans the next episodes of a series as ideas.
+    inputs:
+      slug: { type: text, title: Series, description: The series' slug., required: true }
+      count: { type: number, title: Episodes, default: 6 }
+    instructions: >-
+      Have the strategist plan the next episodes of the series in the inputs (skills content-calendar and
+      video-ideas), following its format and description. Add each episode to the ideas collection with the series'
+      slug in its series field and status new, then update the series' episodes count.
+    agents: [strategist]
+  plan-calendar:
+    title: Plan the week
+    description: Turns the best ideas into scheduled videos and releases, and writes the week's plan.
+    inputs:
+      weeks: { type: number, title: Weeks, default: 1 }
+    instructions: >-
+      Have the strategist plan the next weeks of publishing (skill content-calendar) from the ideas collection (new
+      ideas with the highest scores first) and the active series' cadences. For each video to make, add a row to the
+      videos collection (status planned, a publishDate as YYYY-MM-DD, aspect 9:16 for short and 16:9 for long, the
+      platforms) and one releases row per platform (id <slug>-<platform>, status planned, the date), and set the idea's
+      status to planned. Write the plan to plans/<first date of the plan>.md.
+    agents: [strategist]
+  write-hooks:
+    title: Write hooks
+    description: Writes five hooks for a video or an idea, the strongest first.
+    inputs:
+      slug: { type: text, title: Video or idea, required: true }
+    instructions: >-
+      Have the strategist write five hooks (skill hooks) for the video or idea with this slug, into
+      videos/<slug>/hooks.md, the strongest first with one line on why. Put the first hook on the idea's or video's
+      row (the idea's hook field, or the video's notes).
+    agents: [strategist]
+  make-video:
+    title: Make video
+    description: The whole video, from brief and script to storyboard, voice, footage, music, a draft render, titles and thumbnails.
+    inputs:
+      title: { type: text, title: Title or topic, required: true }
+      format: { type: choice, title: Format, options: [short, long], default: short }
+      seconds: { type: number, title: Length (s), default: 30 }
+      platforms: { type: text, title: Platforms, default: 'shorts, tiktok, reels' }
+      notes: { type: longText, title: Notes, description: 'What it''s about, the facts and links to use.' }
+      slug: { type: text, title: Slug, description: 'Optional. An existing video''s slug, to continue it.' }
+      idea: { type: text, title: Idea, description: 'Optional. The idea''s slug, when it comes from Ideas.' }
+    instructions: >-
+      Make one video end to end. (1) The slug is the slug input, else made from the title (lowercase words joined by
+      hyphens, at most six). If the videos collection has no row for it, add one with the title, format, aspect (9:16
+      for short, 16:9 for long), platforms, idea, status planned and version 0; if an idea is given, set that idea's
+      status to in production. (2) Have the scriptwriter write videos/<slug>/brief.md and then videos/<slug>/script.md
+      for the format and length, from the notes, the idea and brand/profile.md, brand/voice-guide.md and
+      brand/experience.md (skills video-script, humanizer, brand-voice). Facts come only from those; never invent
+      numbers, quotes, studies or experiences. Set the video's status to scripting. (3) Run the check-script action
+      for the slug. While its score is under 80 or its length doesn't fit, have the scriptwriter revise, at most three
+      times; save the score as the video's humanScore. (4) Have the director write videos/<slug>/scenes.json (skills
+      storyboard and motion-graphics). Set the status to voicing. (5) Run the voiceover action for the slug, then
+      find-footage, then find-music; scenes without footage stay motion scenes. Set the status to editing. (6) Run the
+      render action for the slug with quality draft. (7) Have the packager write videos/<slug>/thumbnails.json and
+      videos/<slug>/publish.md (skills titles-thumbnails and publishing), then run the thumbnail action. (8) Set the
+      status to ready, and add a releases row per platform (id <slug>-<platform>, status planned, the video's
+      publishDate if it has one). Never upload or publish: that is the user's decision. End with one line: the video,
+      its length, and what's left for the user.
+    agents: [strategist, scriptwriter, director, packager]
+    tier: standard
+    maxTurns: 40
+  short-from-post:
+    title: Short from a blog post
+    description: Reads a blog post and makes a 9:16 short from its strongest point, using only what the post says.
+    inputs:
+      url: { type: text, title: Post address, required: true }
+      seconds: { type: number, title: Length (s), default: 30 }
+    instructions: >-
+      Read the blog post at the url. Pick its single strongest, most useful point for a short. Then make a short video
+      exactly as the make-video workflow does (format short, aspect 9:16, the seconds in the inputs, platforms shorts,
+      tiktok, reels), with the post's title as the title and the post's url and the facts it states as the notes.
+      Every fact in the script comes from the post; credit the post in videos/<slug>/publish.md.
+    agents: [scriptwriter, director, packager]
+    maxTurns: 40
+  write-script:
+    title: Write script
+    description: Writes the brief and the script for a planned video, and checks that it reads human.
+    inputs:
+      slug: { type: text, title: Video, required: true }
+    instructions: >-
+      Have the scriptwriter write videos/<slug>/brief.md (if missing) and videos/<slug>/script.md for the video in the
+      videos collection (skills video-script, humanizer, brand-voice), facts only from its notes, its idea and the
+      brand files. Run check-script for the slug; revise until the score is at least 80, at most three times. Save
+      the score as humanScore and set the status to scripting.
+    agents: [scriptwriter]
+  storyboard:
+    title: Storyboard
+    description: Plans the scenes, visuals and music for a video's script.
+    inputs:
+      slug: { type: text, title: Video, required: true }
+    instructions: >-
+      Have the director write videos/<slug>/scenes.json from videos/<slug>/script.md (skills storyboard and
+      motion-graphics), every spoken sentence in exactly one scene. Set the video's status to voicing.
+    agents: [director]
+  package-video:
+    title: Titles and thumbnails
+    description: Writes title and thumbnail variants, the description, tags and chapters, then renders the thumbnails.
+    inputs:
+      slug: { type: text, title: Video, required: true }
+    instructions: >-
+      Have the packager write videos/<slug>/thumbnails.json and videos/<slug>/publish.md (skills titles-thumbnails
+      and publishing) for the video, from its script and storyboard. Then run the thumbnail action for the slug.
+    agents: [packager]
+  repurpose:
+    title: Cut shorts
+    description: Finds the three best moments of a long video and turns each into a 9:16 short.
+    inputs:
+      slug: { type: text, title: Long video, required: true }
+    instructions: >-
+      For the long video in the inputs, read videos/<slug>/script.md and voice/segments.json (run transcribe on its
+      latest render first if there is no segments file). Have the director pick the three strongest self-contained
+      moments of 20 to 45 seconds. For each, add a short to the videos collection (slug <slug>-short-<n>, format short,
+      aspect 9:16, series and idea from the long video, notes naming the moment) with a script.md that is that moment's
+      words, unchanged, and a scenes.json; then run voiceover and render (draft) for it.
+    agents: [director]
+    maxTurns: 40
+
+actions:
+  check-tools:
+    title: Check tools
+    description: Finds ffmpeg, the browser, voices, the whisper model and a GPU encoder on this computer.
+    run: scripts/check-tools.mjs
+    quick: true
+    timeout: 90
+  voice-sample:
+    title: Preview voice
+    description: Speaks a short sample with a voice, for choosing one.
+    run: scripts/voice-sample.mjs
+    args: ['{{inputs.engine}}', '{{inputs.voice}}']
+    inputs:
+      engine: { type: choice, title: Engine, options: [auto, system, kokoro, piper, server], default: auto }
+      voice: { type: text, title: Voice }
+    quick: true
+    timeout: 90
+  check-script:
+    title: Check script
+    description: Scores how human a video's script reads and whether its length fits.
+    run: scripts/check-script.mjs
+    args: ['{{inputs.slug}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+    quick: true
+    timeout: 30
+  voiceover:
+    title: Make voiceover
+    description: Voices the script on this computer, with exact timings for captions.
+    run: scripts/voiceover.mjs
+    args: ['{{inputs.slug}}', '{{inputs.engine}}', '{{inputs.voice}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      engine: { type: choice, title: Engine, options: [auto, system, kokoro, piper, server], default: auto }
+      voice: { type: text, title: Voice, description: Optional. The brand kit's voice when empty. }
+    timeout: 1800
+  voiceover-cloud:
+    title: Studio voiceover
+    description: Voices the script with ElevenLabs, a paid cloud voice.
+    run: scripts/voiceover-cloud.mjs
+    args: ['{{inputs.slug}}', '{{inputs.voice}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      voice: { type: text, title: ElevenLabs voice ID, default: 21m00Tcm4TlvDq8ikWAM }
+    gate:
+      kind: money
+      label: Make the voiceover with ElevenLabs
+      cost: { amount: 0.3, currency: USD, per: '1,000 characters' }
+    keys: [ELEVENLABS_API_KEY]
+    timeout: 1800
+  transcribe:
+    title: Transcribe
+    description: Turns speech in a video or audio file into timed captions, with whisper inside ffmpeg.
+    run: scripts/transcribe.mjs
+    args: ['{{inputs.file}}', '{{inputs.slug}}', '{{inputs.language}}']
+    inputs:
+      file: { type: text, title: File, description: A video or audio file in the studio folder., required: true }
+      slug: { type: text, title: Video, description: Optional. Saves the captions to this video. }
+      language: { type: text, title: Language, default: auto }
+    timeout: 3600
+  find-footage:
+    title: Find footage
+    description: Finds free stock footage and photos for each scene of a video, with their credits.
+    run: scripts/find-footage.mjs
+    args: ['{{inputs.slug}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+    timeout: 1800
+  search-media:
+    title: Search stock
+    description: Searches free stock footage, photos or music and adds the best to Media.
+    run: scripts/search-media.mjs
+    args: ['{{inputs.query}}', '{{inputs.kind}}', '{{inputs.aspect}}', '{{inputs.count}}']
+    inputs:
+      query: { type: text, title: Search, required: true }
+      kind: { type: choice, title: Kind, options: [footage, photo, music], default: footage }
+      aspect: { type: choice, title: Shape, options: ['9:16', '16:9', '1:1'], default: '9:16' }
+      count: { type: number, title: How many, default: 6 }
+    timeout: 900
+  find-music:
+    title: Find music
+    description: Finds a free music bed (CC0 or CC BY) for a video's mood, with its credit.
+    run: scripts/find-music.mjs
+    args: ['{{inputs.slug}}', '{{inputs.mood}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      mood: { type: text, title: Mood, description: Optional. The storyboard's mood when empty. }
+    timeout: 600
+  scan-media:
+    title: Add my media
+    description: Adds the files you put in media/uploads to Media, with their size and length.
+    run: scripts/scan-media.mjs
+    timeout: 600
+  generate-image:
+    title: Make an AI image
+    description: Makes an image with your images API, for a scene or the library.
+    run: scripts/generate-image.mjs
+    args: ['{{inputs.prompt}}', '{{inputs.aspect}}', '{{inputs.slug}}', '{{inputs.scene}}']
+    inputs:
+      prompt: { type: longText, title: What to show, required: true }
+      aspect: { type: choice, title: Shape, options: ['9:16', '16:9', '1:1'], default: '9:16' }
+      slug: { type: text, title: Video, description: Optional. }
+      scene: { type: text, title: Scene, description: Optional. The scene's id in the storyboard. }
+    gate:
+      kind: money
+      label: Make an AI image with your images API
+      cost: { amount: 0.04, currency: USD, per: image }
+    keys: [IMAGE_API_KEY]
+    timeout: 300
+  preview-brand:
+    title: Preview brand
+    description: Renders the intro, the end screen and a still of each motion template in your brand.
+    run: scripts/preview-brand.mjs
+    timeout: 600
+  render:
+    title: Render
+    description: Edits and renders a video from its storyboard, voice, footage and music.
+    run: scripts/render.mjs
+    args: ['{{inputs.slug}}', '{{inputs.quality}}', '{{inputs.aspect}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      quality: { type: choice, title: Quality, options: [draft, final], default: draft }
+      aspect: { type: choice, title: Shape, options: [storyboard, '9:16', '16:9', '1:1'], default: storyboard }
+    timeout: 7200
+  thumbnail:
+    title: Make thumbnails
+    description: Renders the thumbnail variants and scores how they read on a phone.
+    run: scripts/thumbnail.mjs
+    args: ['{{inputs.slug}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+    timeout: 600
+  sample-short:
+    title: Make a sample short
+    description: Makes a 15-second sample short in your brand, with no agent, to try the studio.
+    run: scripts/sample-short.mjs
+    timeout: 900
+  export:
+    title: Export
+    description: Puts the video, thumbnail, captions, title, description and a posting checklist in a folder per platform.
+    run: scripts/export.mjs
+    args: ['{{inputs.slug}}', '{{inputs.platform}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      platform: { type: choice, title: Platform, options: [all, youtube, shorts, tiktok, reels, linkedin, x], default: all }
+    timeout: 600
+  delete-video:
+    title: Delete video
+    description: Deletes a video's folder, renders, thumbnails and rows.
+    run: scripts/delete-video.mjs
+    args: ['{{inputs.slug}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+    gate: { kind: delete, label: Delete the video and all its files }
+    timeout: 120
+  delete-render:
+    title: Delete render
+    description: Deletes one render file and its row.
+    run: scripts/delete-render.mjs
+    args: ['{{inputs.id}}']
+    inputs:
+      id: { type: text, title: Render, required: true }
+    gate: { kind: delete, label: Delete the render file }
+    timeout: 60
+
+outcomes:
+  views: { type: number, title: Views after a week }
+  liked: { type: toggle, title: It did well }

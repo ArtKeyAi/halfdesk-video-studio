@@ -1,10 +1,11 @@
 # Status
 
-**Phase 1 (research and plan), 2026-12-01 21:55.** Rules, AUTHORING, DESIGN, the manifest and examples read; 17
-permissive sources cloned to `..\_sources\video-studio\` and surveyed; `PLAN.md` (product, pages, data, workflows,
-actions, gates, keys, onboarding, engines, sources, tasks) and `DECISIONS.md` written. Now: spikes of the riskiest
-engine parts (browser frame capture, Windows voice timings, the ffmpeg edit) in `spikes/`. Next: Phase 2 once the dev
-kit is READY. Blockers: none.
+**Phase 1 (research and plan), 2026-12-01 22:10.** Rules, AUTHORING, DESIGN, the manifest and examples read; 17
+permissive sources cloned to `..\_sources\video-studio\` and surveyed; `PLAN.md`, `DECISIONS.md` and `SOURCES.md`
+written. Spikes in `spikes/` pass: Edge frame capture over CDP (about 45 ms per 1080p frame, the same frame twice is
+byte-identical), the Windows voice with word timings that match the audio's pauses, and the ffmpeg edit (xfade,
+ducked music, libass captions, logo, loudnorm; 14 s of 1080×1920 in 4 s with NVENC). Now: drafting skills, agents
+and motion templates in `drafts/` (structure-free). Next: Phase 2 once the dev kit is READY. Blockers: none.
 
 ## App issues
 

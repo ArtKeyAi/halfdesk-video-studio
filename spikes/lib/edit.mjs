@@ -4,7 +4,7 @@
 // then normalisation. ffmpeg runs in the work folder with relative paths, so Windows drive colons never need escaping
 // inside filter arguments.
 import { spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { ffmpegPath, ffprobePath } from './tools.mjs';
 
@@ -112,6 +112,13 @@ export async function sceneClip(scene, { width, height, fps, length, work, index
     const hold = scene.type === 'motion' && facts.duration < length ? `,tpad=stop_mode=clone:stop_duration=${(length - facts.duration + 0.1).toFixed(3)}` : '';
     await ffmpeg([...loop, '-ss', String(from), '-i', scene.file, '-vf', `${canvas},fps=${fps}${hold}`, ...tail], { cwd: work });
   }
+  if (scene.overlay) {
+    // A transparent motion clip (a lower third, a callout) over the scene, from `overlayAt` seconds in.
+    const base = `base-${String(index).padStart(3, '0')}.mp4`;
+    copyFileSync(join(work, out), join(work, base));
+    const at = (scene.overlayAt ?? 0.3).toFixed(3);
+    await ffmpeg(['-i', base, '-itsoffset', at, '-i', scene.overlay, '-filter_complex', '[1:v]format=rgba[o];[0:v][o]overlay=0:0:eof_action=pass:format=auto,format=yuv420p', ...tail], { cwd: work });
+  }
   return out;
 }
 
@@ -133,7 +140,10 @@ export async function renderEdit(edit, { work, out, onProgress, signal }) {
   mkdirSync(work, { recursive: true });
   const local = (file, name) => {
     const target = name ?? `${basename(file, extname(file)).replace(/[^\w.-]/g, '_')}${extname(file)}`;
-    if (!existsSync(join(work, target))) copyFileSync(file, join(work, target));
+    const into = join(work, target);
+    // Copied again whenever the source changed since (a new take of the voice, a re-rendered scene).
+    const fresh = existsSync(into) && statSync(into).size === statSync(file).size && statSync(into).mtimeMs >= statSync(file).mtimeMs;
+    if (!fresh) copyFileSync(file, into);
     return target;
   };
   // 1. Scene clips. Each but the last runs on under the next scene's transition.
@@ -141,7 +151,9 @@ export async function renderEdit(edit, { work, out, onProgress, signal }) {
   for (const [i, scene] of scenes.entries()) {
     const next = scenes[i + 1];
     const overlap = next ? Math.max(1 / fps, next.transition?.duration ?? 0) : 0;
-    const length = scene.duration + overlap;
+    // Half a second more than needed: xfade drops the extra, and a first input that ends exactly where a
+    // one-frame cut ends would end the whole chain there.
+    const length = scene.duration + overlap + 0.5;
     const prepared = scene.file ? { ...scene, file: local(scene.file, `src-${String(i).padStart(3, '0')}${extname(scene.file)}`) } : scene;
     clips.push({ file: await sceneClip(prepared, { width, height, fps, length, work, index: i }), length, scene });
     onProgress?.(0.4 * ((i + 1) / scenes.length), `Preparing scene ${i + 1} of ${scenes.length}`);
