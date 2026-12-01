@@ -45,6 +45,7 @@ const brand = {
   music: { volume: 0.14, mood: 'warm acoustic, unhurried' },
   voice: { engine: 'auto', voice: '', rate: 1 },
   platforms: ['youtube', 'shorts', 'tiktok', 'reels'],
+  onboarded: true,
 };
 write('brand/brand.json', `${JSON.stringify(brand, null, 2)}\n`);
 write('brand/profile.md', `---

@@ -338,6 +338,21 @@ workflows:
       Have the packager write videos/<slug>/thumbnails.json and videos/<slug>/publish.md (skills titles-thumbnails
       and publishing) for the video, from its script and storyboard. Then run the thumbnail action for the slug.
     agents: [packager]
+  upload-youtube:
+    title: Upload to YouTube
+    description: Uploads the latest final render to YouTube with its title, description and thumbnail. Each upload waits for your approval.
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      privacy: { type: choice, title: Visibility, options: [private, unlisted, public], default: private }
+    instructions: >-
+      Upload the video in the inputs to YouTube with the youtube server. Use its latest final render (the renders
+      collection, quality final; if there is none, stop and say to render final first), the YouTube or Shorts section of
+      videos/<slug>/publish.md for the title and description (with its credits), and the visibility in the inputs.
+      Call upload_video once; it waits for the user's approval. If the user approves and it succeeds, set the release
+      <slug>-youtube (or <slug>-shorts for a 9:16 video) to status uploaded with the link, and upload the chosen
+      thumbnail with update_video. If the youtube server isn't connected, say in one line that it's optional and that
+      Export makes the files to upload by hand.
+    maxTurns: 8
   repurpose:
     title: Cut shorts
     description: Finds the three best moments of a long video and turns each into a 9:16 short.

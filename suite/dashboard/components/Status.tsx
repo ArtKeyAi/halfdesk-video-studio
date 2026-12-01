@@ -1,0 +1,48 @@
+// A status in sentence case, with a dot only where the value is a state: done (green), needs you (amber), failed
+// (red), working (green, pulsing). Every other value stays grey text.
+import { StatusDot, type StatusTone } from '@dashagent/dashboard';
+import { sentence } from './format';
+
+const VIDEO: Record<string, { tone?: StatusTone; pulse?: boolean; label?: string }> = {
+  published: { tone: 'running', label: 'Published' },
+  ready: { tone: 'waiting', label: 'Ready to post' },
+  rendering: { tone: 'running', pulse: true, label: 'Rendering' },
+};
+
+const RELEASE: Record<string, { tone?: StatusTone; label?: string }> = {
+  published: { tone: 'running', label: 'Published' },
+  exported: { tone: 'waiting', label: 'Exported, to post' },
+  uploaded: { tone: 'waiting', label: 'Uploaded' },
+};
+
+export function StatusLabel({ value, tone, pulse, label }: { value: string; tone?: StatusTone; pulse?: boolean; label?: string }) {
+  const text = label ?? sentence(value || '–');
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2" title={text}>
+      {tone && <StatusDot tone={tone} pulse={pulse} />}
+      <span className={`truncate ${tone ? 'text-fg' : 'text-fg-secondary'}`}>{text}</span>
+    </span>
+  );
+}
+
+export function VideoStatus({ value }: { value: unknown }) {
+  const status = String(value ?? 'planned');
+  return <StatusLabel value={status} {...(VIDEO[status] ?? {})} />;
+}
+
+export function ReleaseStatus({ value }: { value: unknown }) {
+  const status = String(value ?? 'planned');
+  return <StatusLabel value={status} {...(RELEASE[status] ?? {})} />;
+}
+
+/** A score out of 100, with the failed dot under 60 and the waiting dot under 80. */
+export function Score({ value }: { value: unknown }) {
+  if (typeof value !== 'number') return <span className="text-fg-tertiary">–</span>;
+  const tone: StatusTone | undefined = value < 60 ? 'failed' : value < 80 ? 'waiting' : undefined;
+  return (
+    <span className="inline-flex items-center gap-2 tabular-nums" title={`${value} out of 100`}>
+      {tone && <StatusDot tone={tone} />}
+      {Math.round(value)}
+    </span>
+  );
+}

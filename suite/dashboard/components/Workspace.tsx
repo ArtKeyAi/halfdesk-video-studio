@@ -1,0 +1,746 @@
+// One video's workspace: its stages and next step, then Overview, Script, Storyboard, Media, Renders, Thumbnails and
+// Publish, each with the verbs that move it on.
+import {
+  ActionButton,
+  Button,
+  ChevronLeftIcon,
+  DocumentView,
+  EmptyState,
+  fileUrl,
+  formatBytes,
+  Grid,
+  Input,
+  LoadingButton,
+  Notice,
+  Page,
+  PlayIcon,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  revealFile,
+  runAction,
+  Section,
+  Skeleton,
+  StatusDot,
+  Table,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  upsertRecord,
+  useBundle,
+  useCollection,
+  useFiles,
+  useJsonFile,
+  WorkflowButton,
+  type RecordRow,
+} from '@dashagent/dashboard';
+import { useState, type ReactNode } from 'react';
+import { clock, dayLabel, field, num, PLATFORMS, platformNames, sentence } from './format';
+import { Thumb, VideoPlayer } from './Media';
+import { Stages } from './StageBar';
+import { ReleaseStatus, Score, StatusLabel, VideoStatus } from './Status';
+
+interface Scene {
+  id: string;
+  say?: string;
+  seconds?: number;
+  visual?: { kind?: string; template?: string; query?: string; asset?: string | null; credit?: string; props?: Record<string, unknown> };
+  overlay?: { template?: string };
+  transition?: string;
+  captions?: boolean;
+}
+interface Storyboard {
+  aspect?: string;
+  captions?: string;
+  music?: { mood?: string; asset?: string | null; credit?: string };
+  scenes?: Scene[];
+}
+interface Segments {
+  engine?: string;
+  duration?: number;
+  segments?: unknown[];
+}
+interface Finding {
+  line: number;
+  rule: string;
+  text: string;
+  fix: string;
+}
+interface ScriptCheck {
+  score: number;
+  words: number;
+  seconds: number;
+  target: number | null;
+  fits: boolean;
+  findings: Finding[];
+}
+
+function Facts({ items }: { items: Array<[string, ReactNode]> }) {
+  return (
+    <dl className="grid gap-x-4 gap-y-2" style={{ gridTemplateColumns: 'minmax(0, 9rem) minmax(0, 1fr)' }}>
+      {items.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-fg-secondary">{label}</dt>
+          <dd className="min-w-0 truncate" title={typeof value === 'string' ? value : undefined}>
+            {value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The video's main next step, as the page's one primary button. */
+function PrimaryStep({ row, slug }: { row: RecordRow | undefined; slug: string }) {
+  const status = field(row, 'status') || 'planned';
+  if (!row) return null;
+  if (status === 'planned' || status === 'scripting')
+    return (
+      <WorkflowButton workflow="write-script" collection="videos" record={row} inputs={{ slug }} variant="primary">
+        Write script
+      </WorkflowButton>
+    );
+  if (status === 'voicing')
+    return (
+      <ActionButton name="voiceover" collection="videos" record={row} inputs={{ slug, engine: 'auto' }} variant="primary">
+        Make voiceover
+      </ActionButton>
+    );
+  if (status === 'visuals' || status === 'editing' || status === 'rendering')
+    return (
+      <ActionButton name="render" collection="videos" record={row} inputs={{ slug, quality: 'draft', aspect: 'storyboard' }} variant="primary">
+        Render draft
+      </ActionButton>
+    );
+  if (status === 'ready')
+    return (
+      <ActionButton name="render" collection="videos" record={row} inputs={{ slug, quality: 'final', aspect: 'storyboard' }} variant="primary">
+        Render final
+      </ActionButton>
+    );
+  return (
+    <ActionButton name="export" collection="videos" record={row} inputs={{ slug, platform: 'all' }} variant="primary">
+      Export again
+    </ActionButton>
+  );
+}
+
+function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined; slug: string; storyboard: Storyboard | undefined; voice: Segments | undefined }) {
+  const bundle = useBundle('videos', slug);
+  const render = field(row, 'render');
+  const renders = useFiles(render || `videos/${slug}/renders/__none__.mp4`);
+  const exists = Boolean(render) && (renders.data?.length ?? 0) > 0;
+  const scenes = storyboard?.scenes ?? [];
+  const media = scenes.filter((s) => ['footage', 'photo', 'ai-image', 'file'].includes(s.visual?.kind ?? ''));
+  const found = media.filter((s) => s.visual?.asset).length;
+  const aspect = field(row, 'aspect') || storyboard?.aspect || '9:16';
+  return (
+    <Grid columns="main-aside" gap={8}>
+      <Section title="Latest render">
+        {exists ? (
+          <VideoPlayer path={render} aspect={aspect} version={renders.data?.[0]?.modifiedAt} maxHeight={480} />
+        ) : (
+          <EmptyState
+            icon={PlayIcon}
+            title="Not rendered yet"
+            action={
+              <ActionButton name="render" inputs={{ slug, quality: 'draft', aspect: 'storyboard' }}>
+                Render draft
+              </ActionButton>
+            }
+          >
+            A draft renders in seconds once the video has a storyboard and a voice.
+          </EmptyState>
+        )}
+      </Section>
+      <div className="flex min-w-0 flex-col gap-8">
+        <Section title="About this video">
+          <Facts
+            items={[
+              ['Length', clock(num(row, 'length'))],
+              ['Version', num(row, 'version') ? `v${num(row, 'version')}` : '–'],
+              ['Reads human', <Score key="s" value={row?.fields.humanScore} />],
+              ['Voice', voice?.engine ? `${voice.engine === 'system' ? 'System voice' : sentence(voice.engine)}, ${clock(voice.duration)}` : 'Not voiced yet'],
+              ['Scenes', scenes.length ? `${scenes.length}, ${media.length ? `${found} of ${media.length} with media` : 'all motion'}` : 'No storyboard yet'],
+              ['Music', storyboard?.music?.credit ?? (storyboard?.music?.mood ? `Not found yet (${storyboard.music.mood})` : '–')],
+              ['Series', field(row, 'series') || '–'],
+              ['Goes out', dayLabel(row?.fields.publishDate)],
+            ]}
+          />
+        </Section>
+        <Section title="Files" description={bundle.data ? `${bundle.data.done} of ${bundle.data.total} parts` : undefined}>
+          {bundle.loading && !bundle.data ? (
+            <Skeleton className="h-24 w-full" />
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {(bundle.data?.parts ?? []).map((part) => (
+                <li key={part.file} className="flex items-center gap-2">
+                  <StatusDot tone={part.present ? 'running' : 'idle'} />
+                  <span className={part.present ? 'text-fg' : 'text-fg-tertiary'}>{part.title ?? part.file}</span>
+                  {part.optional && !part.present && <span className="text-caption text-fg-tertiary">optional</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+        <div className="flex flex-wrap gap-2">
+          <WorkflowButton workflow="make-video" inputs={{ slug, title: field(row, 'title'), format: field(row, 'format') || 'short' }}>
+            Finish with the agents
+          </WorkflowButton>
+          <Button variant="ghost" onClick={() => void revealFile({ path: `videos/${slug}` }).catch(() => undefined)}>
+            Show folder
+          </Button>
+          <ActionButton name="delete-video" inputs={{ slug }} variant="ghost">
+            Delete video
+          </ActionButton>
+        </div>
+      </div>
+    </Grid>
+  );
+}
+
+function ScriptTab({ slug, row }: { slug: string; row: RecordRow | undefined }) {
+  const files = useFiles(`videos/${slug}/*.md`);
+  const has = (name: string) => (files.data ?? []).some((f) => f.path.endsWith(`/${name}`));
+  const [check, setCheck] = useState<ScriptCheck | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = () => {
+    setChecking(true);
+    setError(null);
+    runAction('check-script', { slug })
+      .then((result) => {
+        if (result.kind !== 'quick') return;
+        if (result.ok) setCheck(result.output as ScriptCheck);
+        else setError(result.error ?? result.summary ?? 'The check failed.');
+      })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setChecking(false));
+  };
+  if (files.loading && !files.data) return <Skeleton className="h-40 w-full" />;
+  if (!has('script.md')) {
+    return (
+      <EmptyState
+        icon={PlayIcon}
+        title="No script yet"
+        action={
+          row && (
+            <WorkflowButton workflow="write-script" collection="videos" record={row} inputs={{ slug }}>
+              Write script
+            </WorkflowButton>
+          )
+        }
+      >
+        The scriptwriter writes the brief and a script that sounds like you, from the idea, your notes and your brand files. It never invents facts.
+      </EmptyState>
+    );
+  }
+  return (
+    <Grid columns="main-aside" gap={8}>
+      <Section
+        title="Script"
+        actions={
+          <div className="flex gap-2">
+            <LoadingButton loading={checking} onClick={run} size="sm">
+              Check script
+            </LoadingButton>
+            {row && (
+              <WorkflowButton workflow="write-script" collection="videos" record={row} inputs={{ slug }} size="sm">
+                Rewrite
+              </WorkflowButton>
+            )}
+          </div>
+        }
+      >
+        <DocumentView path={`videos/${slug}/script.md`} />
+      </Section>
+      <div className="flex min-w-0 flex-col gap-8">
+        <Section title="Reads human" description="How natural the script sounds aloud, and whether it fits its length.">
+          {error && <Notice tone="failed">{error}</Notice>}
+          {!check && !error && (
+            <p className="text-fg-secondary">
+              {typeof row?.fields.humanScore === 'number' ? `Last check: ${row.fields.humanScore} out of 100. ` : ''}Check script lists the lines to fix.
+            </p>
+          )}
+          {check && (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-baseline gap-4">
+                <span className="text-title tabular-nums">{check.score}</span>
+                <span className="text-fg-secondary">
+                  {check.words} words · about {clock(check.seconds)}
+                  {check.target ? ` for ${clock(check.target)}` : ''}
+                </span>
+                {!check.fits && <StatusLabel value="long" tone="waiting" label="Length doesn't fit" />}
+              </div>
+              {check.findings.length === 0 ? (
+                <p className="text-fg-secondary">Nothing to fix.</p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-border">
+                  {check.findings.slice(0, 8).map((f, i) => (
+                    <li key={`${f.line}-${i}`} className="flex flex-col gap-1 py-2">
+                      <span className="text-label">
+                        Line {f.line} · {f.rule}
+                      </span>
+                      <span className="line-clamp-2 text-fg-secondary" title={f.text}>
+                        {f.text}
+                      </span>
+                      <span className="text-caption text-fg-tertiary">{f.fix}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </Section>
+        {has('brief.md') && (
+          <Section title="Brief">
+            <DocumentView path={`videos/${slug}/brief.md`} />
+          </Section>
+        )}
+        {has('hooks.md') && (
+          <Section title="Hooks">
+            <DocumentView path={`videos/${slug}/hooks.md`} />
+          </Section>
+        )}
+      </div>
+    </Grid>
+  );
+}
+
+function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string; row: RecordRow | undefined; storyboard: Storyboard | undefined; loading: boolean; voice: Segments | undefined }) {
+  const assets = useCollection('assets', { where: { video: slug }, limit: 500 });
+  const voiceFile = useFiles(`videos/${slug}/voice/voiceover.wav`);
+  const previewOf = (asset: string | null | undefined) => (assets.data ?? []).find((a) => field(a, 'path') === asset);
+  const scenes = storyboard?.scenes ?? [];
+  const actions = (
+    <div className="flex flex-wrap gap-2">
+      <ActionButton name="voiceover" inputs={{ slug, engine: 'auto' }} size="sm">
+        {voice ? 'Voice again' : 'Make voiceover'}
+      </ActionButton>
+      <ActionButton name="find-footage" inputs={{ slug }} size="sm">
+        Find footage
+      </ActionButton>
+      <ActionButton name="find-music" inputs={{ slug }} size="sm">
+        Find music
+      </ActionButton>
+      {row && (
+        <WorkflowButton workflow="storyboard" collection="videos" record={row} inputs={{ slug }} size="sm">
+          {scenes.length ? 'Storyboard again' : 'Storyboard'}
+        </WorkflowButton>
+      )}
+    </div>
+  );
+  if (loading) return <Skeleton className="h-40 w-full" />;
+  return (
+    <div className="flex flex-col gap-8">
+      <Section title="Voice" description={voice?.engine ? `${voice.engine === 'system' ? 'System voice' : sentence(voice.engine)}, ${clock(voice.duration)}, ${voice.segments?.length ?? 0} sentences` : 'Not voiced yet.'} actions={actions}>
+        {(voiceFile.data?.length ?? 0) > 0 ? (
+          <audio src={`${fileUrl(`videos/${slug}/voice/voiceover.wav`)}?v=${voiceFile.data?.[0]?.modifiedAt ?? ''}`} controls preload="metadata" className="w-full" />
+        ) : (
+          <p className="text-fg-secondary">Make voiceover speaks the script on this computer and times every word for the captions.</p>
+        )}
+      </Section>
+      <Section title="Scenes" description={storyboard?.music?.credit ? `Music: ${storyboard.music.credit}` : storyboard?.music?.mood ? `Music mood: ${storyboard.music.mood}` : undefined}>
+        <Table<Scene>
+          rows={scenes}
+          rowKey={(scene, i) => `${scene.id}-${i}`}
+          columns={[
+            { key: 'n', title: '#', width: '56px', numeric: true, value: (s) => scenes.indexOf(s) + 1, render: (s) => scenes.indexOf(s) + 1 },
+            {
+              key: 'media',
+              title: 'Picture',
+              width: '120px',
+              sortable: false,
+              render: (s) => {
+                const asset = previewOf(s.visual?.asset);
+                return <Thumb path={s.visual?.asset ?? undefined} preview={field(asset, 'preview') || undefined} kind={s.visual?.kind} ratio={(storyboard?.aspect ?? '9:16') === '16:9' ? '16 / 9' : '9 / 16'} className="w-16" />;
+              },
+            },
+            {
+              key: 'say',
+              title: 'Says',
+              value: (s) => s.say ?? '',
+              render: (s) => (
+                <span className="line-clamp-3" title={s.say ?? ''}>
+                  {s.say ?? (s.seconds ? `${s.seconds} s, no voice` : '–')}
+                </span>
+              ),
+            },
+            {
+              key: 'visual',
+              title: 'Visual',
+              width: '200px',
+              value: (s) => s.visual?.kind ?? '',
+              render: (s) => {
+                const v = s.visual ?? {};
+                const label = v.kind === 'motion' ? `Motion: ${v.template ?? ''}` : v.kind === 'color' ? 'Brand colour' : `${sentence(v.kind ?? 'none')}: ${v.query ?? ''}`;
+                const missing = ['footage', 'photo', 'ai-image'].includes(v.kind ?? '') && !v.asset;
+                return (
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate" title={label}>
+                      {label}
+                    </span>
+                    {missing && <span className="text-caption text-fg-tertiary">Not found yet; shows its words</span>}
+                    {s.overlay?.template && <span className="text-caption text-fg-tertiary">Over it: {s.overlay.template}</span>}
+                  </span>
+                );
+              },
+            },
+            { key: 'transition', title: 'Into it', width: '100px', value: (s) => s.transition ?? 'cut', render: (s) => sentence(s.transition ?? 'cut') },
+          ]}
+          empty={
+            <EmptyState
+              icon={PlayIcon}
+              title="No storyboard yet"
+              action={
+                row && (
+                  <WorkflowButton workflow="storyboard" collection="videos" record={row} inputs={{ slug }}>
+                    Storyboard
+                  </WorkflowButton>
+                )
+              }
+            >
+              The director turns the script into scenes: footage, photos and motion graphics, paced for the platform.
+            </EmptyState>
+          }
+        />
+      </Section>
+    </div>
+  );
+}
+
+function MediaTab({ slug }: { slug: string }) {
+  const assets = useCollection('assets', { where: { video: slug }, limit: 500 });
+  if (assets.error) return <Notice tone="failed">{assets.error}</Notice>;
+  if (assets.loading && !assets.data) return <Skeleton className="h-32 w-full" />;
+  const rows = assets.data ?? [];
+  if (rows.length === 0) {
+    return (
+      <EmptyState icon={PlayIcon} title="No media for this video yet" action={<ActionButton name="find-footage" inputs={{ slug }}>Find footage</ActionButton>}>
+        Find footage fills the storyboard's footage and photo scenes from Pexels and Pixabay (free keys in Connect), each with its credit.
+      </EmptyState>
+    );
+  }
+  return (
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+      {rows.map((row) => (
+        <div key={row.id} className="flex min-w-0 flex-col gap-2 rounded-md border border-border p-3">
+          <Thumb path={field(row, 'path')} preview={field(row, 'preview') || undefined} kind={field(row, 'kind')} />
+          <span className="line-clamp-2 font-medium" title={field(row, 'title')}>
+            {field(row, 'title')}
+          </span>
+          <span className="truncate text-caption text-fg-tertiary" title={field(row, 'credit')}>
+            {field(row, 'credit')}
+          </span>
+          <span className="text-caption text-fg-secondary">
+            {sentence(field(row, 'kind'))} · {field(row, 'license')}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RendersTab({ slug, aspect }: { slug: string; aspect: string }) {
+  const renders = useCollection('renders', { where: { video: slug }, limit: 200 });
+  const [playing, setPlaying] = useState<RecordRow | null>(null);
+  const rows = [...(renders.data ?? [])].sort((a, b) => (num(b, 'version') ?? 0) - (num(a, 'version') ?? 0));
+  const current = playing ?? rows.find((r) => field(r, 'status') === 'done') ?? null;
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap gap-2">
+        <ActionButton name="render" inputs={{ slug, quality: 'draft' }}>
+          Render draft
+        </ActionButton>
+        <ActionButton name="render" inputs={{ slug, quality: 'final' }}>
+          Render final
+        </ActionButton>
+        <ActionButton name="render" inputs={{ slug, quality: 'final', aspect: aspect === '16:9' ? '9:16' : '16:9' }}>
+          {aspect === '16:9' ? 'Render a 9:16 cut' : 'Render a 16:9 cut'}
+        </ActionButton>
+      </div>
+      <Grid columns="main-aside" gap={8}>
+        <Section title={current ? `v${num(current, 'version')} · ${field(current, 'aspect')} ${field(current, 'quality')}` : 'Versions'}>
+          {current && field(current, 'file') ? (
+            <VideoPlayer path={field(current, 'file')} aspect={field(current, 'aspect')} version={current.updatedAt} maxHeight={460} />
+          ) : (
+            <p className="text-fg-secondary">No finished render yet.</p>
+          )}
+        </Section>
+        <Section title="Versions">
+          <Table<RecordRow>
+            rows={rows}
+            loading={renders.loading && !renders.data}
+            rowKey={(row) => row.id}
+            selectedKey={current?.id ?? null}
+            onRowClick={(row) => field(row, 'status') === 'done' && setPlaying(row)}
+            columns={[
+              { key: 'v', title: 'Version', value: (r) => num(r, 'version') ?? 0, render: (r) => `v${num(r, 'version') ?? '–'} · ${field(r, 'aspect')} ${field(r, 'quality')}` },
+              { key: 'size', title: 'Size', width: '96px', numeric: true, value: (r) => num(r, 'size') ?? 0, render: (r) => (field(r, 'status') === 'failed' ? <StatusLabel value="failed" tone="failed" label="Failed" /> : num(r, 'size') ? formatBytes(num(r, 'size') ?? 0) : '–') },
+            ]}
+            empty="No renders yet."
+          />
+        </Section>
+      </Grid>
+    </div>
+  );
+}
+
+function ThumbnailsTab({ slug, row }: { slug: string; row: RecordRow | undefined }) {
+  const thumbs = useCollection('thumbnails', { where: { video: slug }, limit: 50 });
+  const [busy, setBusy] = useState<string | null>(null);
+  const rows = [...(thumbs.data ?? [])].sort((a, b) => (num(a, 'variant') ?? 0) - (num(b, 'variant') ?? 0));
+  const choose = async (chosen: RecordRow) => {
+    setBusy(chosen.id);
+    try {
+      for (const t of rows) {
+        const status = t.id === chosen.id ? 'chosen' : 'draft';
+        if (field(t, 'status') !== status) await upsertRecord({ collection: 'thumbnails', id: t.id, fields: { status } });
+      }
+      await upsertRecord({ collection: 'videos', id: slug, fields: { thumbnail: field(chosen, 'file') } });
+    } finally {
+      setBusy(null);
+    }
+  };
+  const actions = (
+    <div className="flex flex-wrap gap-2">
+      {row && (
+        <WorkflowButton workflow="package-video" collection="videos" record={row} inputs={{ slug }}>
+          Titles and thumbnails
+        </WorkflowButton>
+      )}
+      <ActionButton name="thumbnail" inputs={{ slug }}>
+        Make thumbnails
+      </ActionButton>
+    </div>
+  );
+  if (thumbs.loading && !thumbs.data) return <Skeleton className="h-40 w-full" />;
+  if (rows.length === 0) {
+    return (
+      <EmptyState icon={PlayIcon} title="No thumbnails yet" action={actions}>
+        Titles and thumbnails writes the text variants; Make thumbnails renders them and scores how each reads on a phone.
+      </EmptyState>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-6">
+      {actions}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {rows.map((t) => {
+          const chosen = field(t, 'status') === 'chosen';
+          return (
+            <div key={t.id} className={`flex min-w-0 flex-col gap-3 rounded-md border p-3 ${chosen ? 'border-border-strong bg-bg-subtle' : 'border-border'}`}>
+              <img src={`${fileUrl(field(t, 'file'))}?v=${encodeURIComponent(t.updatedAt)}`} alt={field(t, 'text')} className="block w-full rounded-sm" style={{ background: 'var(--bg-muted)' }} />
+              <div className="flex items-start gap-3">
+                {field(t, 'preview') && (
+                  <div className="flex shrink-0 flex-col gap-1">
+                    <img src={`${fileUrl(field(t, 'preview'))}?v=${encodeURIComponent(t.updatedAt)}`} alt="On a phone" className="block rounded-xs" style={{ width: 96, background: 'var(--bg-muted)' }} />
+                    <span className="text-caption text-fg-tertiary">On a phone</span>
+                  </div>
+                )}
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="truncate font-medium" title={field(t, 'text')}>
+                    {field(t, 'text')}
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <Score value={t.fields.score} /> <span className="text-caption text-fg-tertiary">on a phone</span>
+                  </span>
+                  <span className="text-caption text-fg-tertiary tabular-nums">
+                    {num(t, 'words')} words · contrast {num(t, 'contrast')}:1 · text {num(t, 'sizeAtPhone')} px tall
+                  </span>
+                </div>
+              </div>
+              <div>
+                {chosen ? (
+                  <StatusLabel value="chosen" tone="running" label="Chosen" />
+                ) : (
+                  <LoadingButton size="sm" loading={busy === t.id} onClick={() => void choose(t)}>
+                    Use this one
+                  </LoadingButton>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function MarkPublished({ release }: { release: RecordRow }) {
+  const [url, setUrl] = useState(field(release, 'url'));
+  const [saving, setSaving] = useState(false);
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button size="sm" variant="ghost">
+          {field(release, 'status') === 'published' ? 'Edit link' : 'Mark published'}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-full max-w-xs">
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSaving(true);
+            void upsertRecord({ collection: 'releases', id: release.id, fields: { status: 'published', url: url.trim() } }).finally(() => setSaving(false));
+          }}
+        >
+          <span className="text-label">Where it's live</span>
+          <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" aria-label="Link" />
+          <LoadingButton type="submit" size="sm" loading={saving}>
+            Save
+          </LoadingButton>
+        </form>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function PublishTab({ slug, row }: { slug: string; row: RecordRow | undefined }) {
+  const releases = useCollection('releases', { where: { video: slug }, limit: 50 });
+  const files = useFiles(`videos/${slug}/publish.md`);
+  const exported = useFiles(`exports/${slug}/*/CHECKLIST.md`);
+  return (
+    <div className="flex flex-col gap-8">
+      <Section
+        title="Where it goes"
+        description="Export puts the video, thumbnail, captions, post text, credits and a checklist in a folder per platform. You post it."
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <ActionButton name="export" inputs={{ slug, platform: 'all' }}>
+              Export
+            </ActionButton>
+            {(exported.data?.length ?? 0) > 0 && (
+              <Button variant="ghost" onClick={() => void revealFile({ path: `exports/${slug}` }).catch(() => undefined)}>
+                Open export folder
+              </Button>
+            )}
+            {row && (
+              <WorkflowButton workflow="upload-youtube" collection="videos" record={row} inputs={{ slug }}>
+                Upload to YouTube
+              </WorkflowButton>
+            )}
+          </div>
+        }
+      >
+        <Table<RecordRow>
+          rows={releases.data}
+          loading={releases.loading && !releases.data}
+          rowKey={(r) => r.id}
+          columns={[
+            { key: 'platform', title: 'Platform', width: '140px', value: (r) => field(r, 'platform'), render: (r) => PLATFORMS[field(r, 'platform')] ?? field(r, 'platform') },
+            { key: 'date', title: 'Date', width: '130px', value: (r) => field(r, 'date'), render: (r) => dayLabel(r.fields.date) },
+            { key: 'status', title: 'Status', width: '170px', value: (r) => field(r, 'status'), render: (r) => <ReleaseStatus value={r.fields.status} /> },
+            {
+              key: 'url',
+              title: 'Link',
+              value: (r) => field(r, 'url'),
+              render: (r) =>
+                field(r, 'url') ? (
+                  <a href={field(r, 'url')} target="_blank" rel="noreferrer" className="block truncate underline" title={field(r, 'url')}>
+                    {field(r, 'url')}
+                  </a>
+                ) : (
+                  '–'
+                ),
+            },
+            { key: 'mark', title: '', width: '140px', sortable: false, sticky: true, render: (r) => <MarkPublished release={r} /> },
+          ]}
+          empty={`No releases planned. Plan the week adds one per platform (${platformNames(row?.fields.platforms)}).`}
+        />
+      </Section>
+      <Section title="Post text" description="Titles, descriptions, tags, chapters and credits, per platform.">
+        {(files.data?.length ?? 0) > 0 ? (
+          <DocumentView path={`videos/${slug}/publish.md`} />
+        ) : (
+          <p className="text-fg-secondary">Titles and thumbnails writes it, with the credits for every clip and track.</p>
+        )}
+      </Section>
+    </div>
+  );
+}
+
+export function Workspace({ slug, onBack }: { slug: string; onBack: () => void }) {
+  const videos = useCollection('videos', { where: { slug }, limit: 1 });
+  const row = videos.data?.[0];
+  const storyboard = useJsonFile<Storyboard>(`videos/${slug}/scenes.json`);
+  const voice = useJsonFile<Segments>(`videos/${slug}/voice/segments.json`);
+  const [tab, setTab] = useState('overview');
+  const aspect = field(row, 'aspect') || storyboard.data?.aspect || '9:16';
+  if (videos.loading && !videos.data) {
+    return (
+      <Page title=" ">
+        <Skeleton className="h-64 w-full" />
+      </Page>
+    );
+  }
+  if (!row) {
+    return (
+      <Page title="Video not found">
+        <Notice action={<Button onClick={onBack}>All videos</Button>}>There's no video "{slug}". It may have been deleted.</Notice>
+      </Page>
+    );
+  }
+  return (
+    <Page
+      title={
+        <span className="flex min-w-0 flex-col gap-2">
+          <Button variant="ghost" size="sm" onClick={onBack} className="w-fit">
+            <ChevronLeftIcon width={14} height={14} />
+            All videos
+          </Button>
+          <span className="line-clamp-2" title={field(row, 'title')}>
+            {field(row, 'title')}
+          </span>
+        </span>
+      }
+      description={
+        <span className="inline-flex flex-wrap items-center gap-3">
+          <VideoStatus value={row.fields.status} />
+          <span>{`${field(row, 'format') === 'long' ? 'Long' : 'Short'}, ${aspect}`}</span>
+          <span>{platformNames(row.fields.platforms)}</span>
+          <span>{row.fields.publishDate ? `Goes out ${dayLabel(row.fields.publishDate)}` : 'Not scheduled'}</span>
+        </span>
+      }
+      actions={<PrimaryStep row={row} slug={slug} />}
+    >
+      <Stages status={row.fields.status} />
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="script">Script</TabsTrigger>
+          <TabsTrigger value="storyboard">Storyboard</TabsTrigger>
+          <TabsTrigger value="media">Media</TabsTrigger>
+          <TabsTrigger value="renders">Renders</TabsTrigger>
+          <TabsTrigger value="thumbnails">Thumbnails</TabsTrigger>
+          <TabsTrigger value="publish">Publish</TabsTrigger>
+        </TabsList>
+        <div className="pt-6">
+          <TabsContent value="overview">
+            <Overview row={row} slug={slug} storyboard={storyboard.data} voice={voice.data} />
+          </TabsContent>
+          <TabsContent value="script">
+            <ScriptTab slug={slug} row={row} />
+          </TabsContent>
+          <TabsContent value="storyboard">
+            <StoryboardTab slug={slug} row={row} storyboard={storyboard.data} loading={storyboard.loading && !storyboard.data && !storyboard.error} voice={voice.data} />
+          </TabsContent>
+          <TabsContent value="media">
+            <MediaTab slug={slug} />
+          </TabsContent>
+          <TabsContent value="renders">
+            <RendersTab slug={slug} aspect={aspect} />
+          </TabsContent>
+          <TabsContent value="thumbnails">
+            <ThumbnailsTab slug={slug} row={row} />
+          </TabsContent>
+          <TabsContent value="publish">
+            <PublishTab slug={slug} row={row} />
+          </TabsContent>
+        </div>
+      </Tabs>
+    </Page>
+  );
+}

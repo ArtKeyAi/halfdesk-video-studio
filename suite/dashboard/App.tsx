@@ -1,52 +1,67 @@
 import {
+  ActivityIcon,
+  CalendarIcon,
+  FolderIcon,
   HomeIcon,
-  Page,
+  LayersIcon,
+  LightbulbIcon,
   Pages,
-  Parameters,
+  PenIcon,
+  PlayIcon,
   RunPanel,
-  Schedules,
-  Section,
   SettingsIcon,
   StatusDot,
-  useApprovals,
-  useSuite,
-  type PageEntry,
+  useActiveRuns,
 } from '@dashagent/dashboard';
-import { Home } from './pages/Home';
+import { StudioProvider } from './components/studio';
+import { useWaiting } from './components/Waiting';
+import { Activity } from './pages/Activity';
+import { BrandKit } from './pages/BrandKit';
+import { Calendar } from './pages/Calendar';
+import { Ideas } from './pages/Ideas';
+import { Media } from './pages/Media';
+import { Renders } from './pages/Renders';
+import { Setup } from './pages/Setup';
+import { Studio } from './pages/Studio';
+import { Videos } from './pages/Videos';
 
-/** How the work is done and when it runs on its own: the parameters (when the suite has some) and the schedules. */
-function Settings() {
-  const hasParameters = (useSuite().data?.parameters.length ?? 0) > 0;
-  return (
-    <Page title="Settings" description="How the work is done, and when it runs on its own.">
-      {hasParameters && (
-        <Section title="Preferences" description="Saving updates the instructions to match, as one change you can undo.">
-          <Parameters />
-        </Section>
-      )}
-      <Section title="Schedules" description="The app runs these on its own, once you turn them on there.">
-        <Schedules />
-      </Section>
-    </Page>
-  );
-}
-
-/**
- * The dashboard's entry: the pages in a sidebar, the product's name on top, and the run panel over every page. Add a
- * page with a file under pages/ and an entry in `pages` below. Imports: only react, @dashagent/dashboard and files
- * under dashboard/.
- */
 export default function App() {
-  const suite = useSuite();
-  const waiting = (useApprovals().data?.length ?? 0) > 0;
-  const pages: PageEntry[] = [
-    { id: 'home', title: 'Pipeline', icon: <HomeIcon />, content: <Home />, badge: waiting ? <StatusDot tone="waiting" /> : undefined },
-    { id: 'settings', title: 'Settings', icon: <SettingsIcon />, group: 'secondary', content: <Settings /> },
-  ];
+  // The waiting dot sits where the decision is: an upload on Videos, a cost on the studio.
+  const upload = useWaiting(['publish', 'delete']);
+  const cost = useWaiting(['money']);
+  const rendering = (useActiveRuns().data ?? []).some((run) => run.status === 'running' && (run.action?.name === 'render' || run.action?.name === 'sample-short'));
   return (
-    <>
-      <Pages layout="sidebar" header={{ title: suite.data?.name ?? '' }} pages={pages} />
-      <RunPanel labels={{ 'score-leads': 'Scoring the leads', 'send-follow-up': 'Writing the follow-up' }} />
-    </>
+    <StudioProvider>
+      <Pages
+        layout="sidebar"
+        header={{ title: 'Video Studio' }}
+        pages={[
+          { id: 'studio', title: 'Studio', icon: <HomeIcon />, content: <Studio />, badge: cost ? <StatusDot tone="waiting" /> : undefined },
+          { id: 'ideas', title: 'Ideas', icon: <LightbulbIcon />, content: <Ideas /> },
+          { id: 'calendar', title: 'Calendar', icon: <CalendarIcon />, content: <Calendar /> },
+          { id: 'videos', title: 'Videos', icon: <LayersIcon />, content: <Videos />, badge: upload ? <StatusDot tone="waiting" /> : undefined },
+          { id: 'media', title: 'Media', icon: <FolderIcon />, content: <Media /> },
+          { id: 'renders', title: 'Renders', icon: <PlayIcon />, content: <Renders />, badge: rendering ? <StatusDot tone="running" pulse /> : undefined },
+          { id: 'brand', title: 'Brand kit', icon: <PenIcon />, content: <BrandKit /> },
+          { id: 'setup', title: 'Setup', icon: <SettingsIcon />, group: 'secondary', content: <Setup /> },
+          { id: 'activity', title: 'Activity', icon: <ActivityIcon />, group: 'secondary', content: <Activity /> },
+        ]}
+      />
+      <RunPanel
+        labels={{
+          strategist: 'Planning',
+          scriptwriter: 'Writing the script',
+          director: 'Storyboarding',
+          packager: 'Titles and thumbnails',
+          voiceover: 'Voicing',
+          'find-footage': 'Finding footage',
+          'find-music': 'Finding music',
+          render: 'Rendering',
+          thumbnail: 'Making thumbnails',
+          'check-script': 'Checking the script',
+        }}
+        outputs={{ videos: 'video' }}
+      />
+    </StudioProvider>
   );
 }
