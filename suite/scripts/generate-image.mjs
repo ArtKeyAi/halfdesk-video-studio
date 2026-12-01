@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { download } from './lib/stock.mjs';
-import { arg, done, fail, main, readJson, rel, ROOT, upsert, videoDir, writeJson } from './lib/studio.mjs';
+import { arg, done, fail, main, readJson, rel, ROOT, setting, upsert, videoDir, writeJson } from './lib/studio.mjs';
 
 const SIZES = { '9:16': '1024x1536', '16:9': '1536x1024', '1:1': '1024x1024' };
 
@@ -17,7 +17,7 @@ await main(async () => {
   const sceneId = arg(3);
   const key = process.env.IMAGE_API_KEY;
   if (!key || key.startsWith('dev-placeholder-')) fail('Add your image API key in Connect first.');
-  const base = (process.env.IMAGE_API_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
+  const base = (setting('IMAGE_API_URL') || 'https://api.openai.com/v1').replace(/\/+$/, '');
   const response = await fetch(`${base}/images/generations`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json' },

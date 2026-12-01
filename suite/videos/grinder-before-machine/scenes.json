@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "aspect": "16:9",
+  "intro": false,
+  "outro": true,
+  "captions": "clean",
+  "music": {
+    "mood": "warm acoustic",
+    "asset": null,
+    "volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "say": "If you have money for one coffee upgrade, don't buy the machine. Buy the grinder.",
+      "visual": {
+        "kind": "motion",
+        "template": "title",
+        "props": {
+          "title": "Buy the grinder first",
+          "subtitle": "The one upgrade that changes the cup"
+        }
+      }
+    },
+    {
+      "id": "blade",
+      "say": "A blade grinder smashes beans into dust and boulders. The dust turns bitter, and the boulders stay sour.",
+      "visual": {
+        "kind": "motion",
+        "template": "compare",
+        "props": {
+          "left": "Dust and boulders",
+          "right": "Even pieces",
+          "leftLabel": "Blade",
+          "rightLabel": "Burr"
+        }
+      },
+      "transition": "fade"
+    },
+    {
+      "id": "burr",
+      "say": "A burr grinder cuts every piece to the same size, so the whole cup brews at the same speed.",
+      "visual": {
+        "kind": "footage",
+        "query": "coffee grinder close up",
+        "asset": null
+      },
+      "overlay": {
+        "template": "lower-third",
+        "props": {
+          "name": "Burr grinder",
+          "role": "every piece the same size"
+        }
+      },
+      "transition": "fade"
+    },
+    {
+      "id": "proof",
+      "say": "I switched from a blade grinder to a hand burr grinder in 2021. It was the biggest change I ever made at home.",
+      "visual": {
+        "kind": "motion",
+        "template": "quote",
+        "props": {
+          "quote": "The biggest change I ever made at home.",
+          "by": "Maya Torres"
+        }
+      }
+    },
+    {
+      "id": "buy",
+      "say": "You don't need an electric one. A good hand grinder does the job, and it's quiet.",
+      "visual": {
+        "kind": "motion",
+        "template": "list",
+        "props": {
+          "title": "What to buy",
+          "items": [
+            "A hand burr grinder",
+            "Not a blade grinder",
+            "Electric is optional"
+          ]
+        }
+      }
+    },
+    {
+      "id": "close",
+      "say": "Next week, I'll show you the three cheap tools that matter after this one.",
+      "visual": {
+        "kind": "motion",
+        "template": "kinetic",
+        "props": {
+          "emphasis": [
+            "three",
+            "cheap"
+          ]
+        }
+      }
+    }
+  ]
+}

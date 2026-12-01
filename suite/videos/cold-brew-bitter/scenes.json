@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "aspect": "9:16",
+  "intro": false,
+  "outro": true,
+  "captions": "pop",
+  "music": {
+    "mood": "calm instrumental",
+    "asset": null,
+    "volume": 0.14
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "say": "Your cold brew tastes bitter because you made it too fast.",
+      "visual": {
+        "kind": "motion",
+        "template": "kinetic",
+        "props": {
+          "emphasis": [
+            "bitter",
+            "fast"
+          ]
+        }
+      },
+      "captions": false
+    },
+    {
+      "id": "grind",
+      "say": "Grind coarse, like sea salt.",
+      "visual": {
+        "kind": "footage",
+        "query": "coffee grinder",
+        "asset": null
+      },
+      "transition": "fade"
+    },
+    {
+      "id": "ratio",
+      "say": "Use cold, filtered water, one part coffee to eight parts water.",
+      "visual": {
+        "kind": "motion",
+        "template": "stat",
+        "props": {
+          "value": "1:8",
+          "label": "coffee to water, by weight",
+          "source": "Slow Coffee Club test kitchen"
+        }
+      }
+    },
+    {
+      "id": "steps",
+      "say": "Then leave it in the fridge for 14 hours, and strain it twice.",
+      "visual": {
+        "kind": "motion",
+        "template": "list",
+        "props": {
+          "title": "Then",
+          "items": [
+            "14 hours, in the fridge",
+            "Strain twice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "payoff",
+      "say": "Sweet, smooth, and it keeps for a week.",
+      "visual": {
+        "kind": "color",
+        "color": "accent"
+      },
+      "overlay": {
+        "template": "callout",
+        "props": {
+          "text": "Smooth"
+        }
+      },
+      "transition": "fade"
+    }
+  ]
+}

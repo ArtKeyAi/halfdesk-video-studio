@@ -1,0 +1,622 @@
+{
+  "engine": "system",
+  "duration": 38.236875,
+  "createdAt": "2026-12-01T15:00:00.000Z",
+  "segments": [
+    {
+      "text": "If you have money for one coffee upgrade, don't buy the machine.",
+      "start": 0,
+      "end": 4.04,
+      "words": [
+        {
+          "text": "If",
+          "start": 0.085,
+          "end": 0.215
+        },
+        {
+          "text": "you",
+          "start": 0.215,
+          "end": 0.335
+        },
+        {
+          "text": "have",
+          "start": 0.335,
+          "end": 0.505
+        },
+        {
+          "text": "money",
+          "start": 0.505,
+          "end": 0.775
+        },
+        {
+          "text": "for",
+          "start": 0.775,
+          "end": 0.955
+        },
+        {
+          "text": "one",
+          "start": 0.955,
+          "end": 1.165
+        },
+        {
+          "text": "coffee",
+          "start": 1.165,
+          "end": 1.54
+        },
+        {
+          "text": "upgrade,",
+          "start": 1.54,
+          "end": 2.4
+        },
+        {
+          "text": "don't",
+          "start": 2.4,
+          "end": 2.625
+        },
+        {
+          "text": "buy",
+          "start": 2.625,
+          "end": 2.81
+        },
+        {
+          "text": "the",
+          "start": 2.81,
+          "end": 2.895
+        },
+        {
+          "text": "machine.",
+          "start": 2.895,
+          "end": 4.04
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "Buy the grinder.",
+      "start": 4.32,
+      "end": 5.765,
+      "words": [
+        {
+          "text": "Buy",
+          "start": 4.405,
+          "end": 4.575
+        },
+        {
+          "text": "the",
+          "start": 4.575,
+          "end": 4.66
+        },
+        {
+          "text": "grinder.",
+          "start": 4.66,
+          "end": 5.765
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "A blade grinder smashes beans into dust and boulders.",
+      "start": 6.315,
+      "end": 9.735,
+      "words": [
+        {
+          "text": "A",
+          "start": 6.4,
+          "end": 6.48
+        },
+        {
+          "text": "blade",
+          "start": 6.48,
+          "end": 6.75
+        },
+        {
+          "text": "grinder",
+          "start": 6.75,
+          "end": 7.135
+        },
+        {
+          "text": "smashes",
+          "start": 7.135,
+          "end": 7.63
+        },
+        {
+          "text": "beans",
+          "start": 7.63,
+          "end": 7.925
+        },
+        {
+          "text": "into",
+          "start": 7.925,
+          "end": 8.17
+        },
+        {
+          "text": "dust",
+          "start": 8.17,
+          "end": 8.41
+        },
+        {
+          "text": "and",
+          "start": 8.41,
+          "end": 8.56
+        },
+        {
+          "text": "boulders.",
+          "start": 8.56,
+          "end": 9.735
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "The dust turns bitter, and the boulders stay sour.",
+      "start": 10.015,
+      "end": 13.33,
+      "words": [
+        {
+          "text": "The",
+          "start": 10.1,
+          "end": 10.195
+        },
+        {
+          "text": "dust",
+          "start": 10.195,
+          "end": 10.425
+        },
+        {
+          "text": "turns",
+          "start": 10.425,
+          "end": 10.71
+        },
+        {
+          "text": "bitter,",
+          "start": 10.71,
+          "end": 11.4
+        },
+        {
+          "text": "and",
+          "start": 11.4,
+          "end": 11.53
+        },
+        {
+          "text": "the",
+          "start": 11.53,
+          "end": 11.605
+        },
+        {
+          "text": "boulders",
+          "start": 11.605,
+          "end": 11.985
+        },
+        {
+          "text": "stay",
+          "start": 11.985,
+          "end": 12.225
+        },
+        {
+          "text": "sour.",
+          "start": 12.225,
+          "end": 13.33
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "A burr grinder cuts every piece to the same size, so the whole cup brews at the same speed.",
+      "start": 13.61,
+      "end": 18.96,
+      "words": [
+        {
+          "text": "A",
+          "start": 13.695,
+          "end": 13.775
+        },
+        {
+          "text": "burr",
+          "start": 13.775,
+          "end": 13.935
+        },
+        {
+          "text": "grinder",
+          "start": 13.935,
+          "end": 14.32
+        },
+        {
+          "text": "cuts",
+          "start": 14.32,
+          "end": 14.595
+        },
+        {
+          "text": "every",
+          "start": 14.595,
+          "end": 14.86
+        },
+        {
+          "text": "piece",
+          "start": 14.86,
+          "end": 15.135
+        },
+        {
+          "text": "to",
+          "start": 15.135,
+          "end": 15.23
+        },
+        {
+          "text": "the",
+          "start": 15.23,
+          "end": 15.305
+        },
+        {
+          "text": "same",
+          "start": 15.305,
+          "end": 15.575
+        },
+        {
+          "text": "size,",
+          "start": 15.575,
+          "end": 16.35
+        },
+        {
+          "text": "so",
+          "start": 16.35,
+          "end": 16.55
+        },
+        {
+          "text": "the",
+          "start": 16.55,
+          "end": 16.64
+        },
+        {
+          "text": "whole",
+          "start": 16.64,
+          "end": 16.87
+        },
+        {
+          "text": "cup",
+          "start": 16.87,
+          "end": 17.1
+        },
+        {
+          "text": "brews",
+          "start": 17.1,
+          "end": 17.39
+        },
+        {
+          "text": "at",
+          "start": 17.39,
+          "end": 17.51
+        },
+        {
+          "text": "the",
+          "start": 17.51,
+          "end": 17.58
+        },
+        {
+          "text": "same",
+          "start": 17.58,
+          "end": 17.845
+        },
+        {
+          "text": "speed.",
+          "start": 17.845,
+          "end": 18.96
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "I switched from a blade grinder to a hand burr grinder in 2021.",
+      "start": 19.51,
+      "end": 23.81,
+      "words": [
+        {
+          "text": "I",
+          "start": 19.595,
+          "end": 19.705
+        },
+        {
+          "text": "switched",
+          "start": 19.705,
+          "end": 20.06
+        },
+        {
+          "text": "from",
+          "start": 20.06,
+          "end": 20.235
+        },
+        {
+          "text": "a",
+          "start": 20.235,
+          "end": 20.29
+        },
+        {
+          "text": "blade",
+          "start": 20.29,
+          "end": 20.565
+        },
+        {
+          "text": "grinder",
+          "start": 20.565,
+          "end": 20.95
+        },
+        {
+          "text": "to",
+          "start": 20.95,
+          "end": 21.1
+        },
+        {
+          "text": "a",
+          "start": 21.1,
+          "end": 21.16
+        },
+        {
+          "text": "hand",
+          "start": 21.16,
+          "end": 21.395
+        },
+        {
+          "text": "burr",
+          "start": 21.395,
+          "end": 21.555
+        },
+        {
+          "text": "grinder",
+          "start": 21.555,
+          "end": 21.955
+        },
+        {
+          "text": "in 2021",
+          "start": 21.955,
+          "end": 22.095
+        },
+        {
+          "text": "in 2021",
+          "start": 22.095,
+          "end": 22.445
+        },
+        {
+          "text": "in 2021",
+          "start": 22.445,
+          "end": 22.82
+        },
+        {
+          "text": "in 2021",
+          "start": 22.82,
+          "end": 23.81
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "It was the biggest change I ever made at home.",
+      "start": 24.09,
+      "end": 26.855,
+      "words": [
+        {
+          "text": "It",
+          "start": 24.175,
+          "end": 24.295
+        },
+        {
+          "text": "was",
+          "start": 24.295,
+          "end": 24.465
+        },
+        {
+          "text": "the",
+          "start": 24.465,
+          "end": 24.545
+        },
+        {
+          "text": "biggest",
+          "start": 24.545,
+          "end": 24.89
+        },
+        {
+          "text": "change",
+          "start": 24.89,
+          "end": 25.205
+        },
+        {
+          "text": "I",
+          "start": 25.205,
+          "end": 25.325
+        },
+        {
+          "text": "ever",
+          "start": 25.325,
+          "end": 25.54
+        },
+        {
+          "text": "made",
+          "start": 25.54,
+          "end": 25.755
+        },
+        {
+          "text": "at",
+          "start": 25.755,
+          "end": 25.87
+        },
+        {
+          "text": "home.",
+          "start": 25.87,
+          "end": 26.855
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "You don't need an electric one.",
+      "start": 27.405,
+      "end": 29.525,
+      "words": [
+        {
+          "text": "You",
+          "start": 27.49,
+          "end": 27.62
+        },
+        {
+          "text": "don't",
+          "start": 27.62,
+          "end": 27.84
+        },
+        {
+          "text": "need",
+          "start": 27.84,
+          "end": 28.02
+        },
+        {
+          "text": "an",
+          "start": 28.02,
+          "end": 28.11
+        },
+        {
+          "text": "electric",
+          "start": 28.11,
+          "end": 28.55
+        },
+        {
+          "text": "one.",
+          "start": 28.55,
+          "end": 29.525
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "A good hand grinder does the job, and it's quiet.",
+      "start": 29.805,
+      "end": 33.132,
+      "words": [
+        {
+          "text": "A",
+          "start": 29.89,
+          "end": 29.97
+        },
+        {
+          "text": "good",
+          "start": 29.97,
+          "end": 30.155
+        },
+        {
+          "text": "hand",
+          "start": 30.155,
+          "end": 30.375
+        },
+        {
+          "text": "grinder",
+          "start": 30.375,
+          "end": 30.734
+        },
+        {
+          "text": "does",
+          "start": 30.734,
+          "end": 30.947
+        },
+        {
+          "text": "the",
+          "start": 30.947,
+          "end": 31.051
+        },
+        {
+          "text": "job,",
+          "start": 31.051,
+          "end": 31.777
+        },
+        {
+          "text": "and",
+          "start": 31.777,
+          "end": 31.907
+        },
+        {
+          "text": "it's",
+          "start": 31.907,
+          "end": 32.057
+        },
+        {
+          "text": "quiet.",
+          "start": 32.057,
+          "end": 33.132
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "Next week, I'll show you the three cheap tools that matter after this one.",
+      "start": 33.682,
+      "end": 38.037,
+      "words": [
+        {
+          "text": "Next",
+          "start": 33.767,
+          "end": 34.057
+        },
+        {
+          "text": "week,",
+          "start": 34.057,
+          "end": 34.702
+        },
+        {
+          "text": "I'll",
+          "start": 34.702,
+          "end": 34.852
+        },
+        {
+          "text": "show",
+          "start": 34.852,
+          "end": 35.097
+        },
+        {
+          "text": "you",
+          "start": 35.097,
+          "end": 35.237
+        },
+        {
+          "text": "the",
+          "start": 35.237,
+          "end": 35.322
+        },
+        {
+          "text": "three",
+          "start": 35.322,
+          "end": 35.592
+        },
+        {
+          "text": "cheap",
+          "start": 35.592,
+          "end": 35.847
+        },
+        {
+          "text": "tools",
+          "start": 35.847,
+          "end": 36.167
+        },
+        {
+          "text": "that",
+          "start": 36.167,
+          "end": 36.322
+        },
+        {
+          "text": "matter",
+          "start": 36.322,
+          "end": 36.612
+        },
+        {
+          "text": "after",
+          "start": 36.612,
+          "end": 36.877
+        },
+        {
+          "text": "this",
+          "start": 36.877,
+          "end": 37.062
+        },
+        {
+          "text": "one.",
+          "start": 37.062,
+          "end": 38.037
+        }
+      ],
+      "timing": "engine"
+    }
+  ]
+}

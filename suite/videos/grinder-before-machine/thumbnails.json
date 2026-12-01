@@ -1,0 +1,17 @@
+[
+  {
+    "text": "Grinder first",
+    "layout": "left",
+    "image": "frame"
+  },
+  {
+    "text": "*Skip* the machine",
+    "layout": "right",
+    "image": "frame"
+  },
+  {
+    "text": "Buy a grinder before a machine",
+    "layout": "center",
+    "image": "brand"
+  }
+]

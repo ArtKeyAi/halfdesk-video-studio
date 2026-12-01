@@ -25,10 +25,14 @@ export function rowOf(name, id) {
 }
 
 /** Records a change to a row; the app applies the changes when the action ends well. */
+/** Each collection's key field (suite.yaml): a new row must carry it. */
+const KEYS = { ideas: 'slug', series: 'slug', videos: 'slug', releases: 'id', assets: 'id', renders: 'id', thumbnails: 'id' };
+
 export function upsert(collection, id, fields) {
   const out = process.env.DASHAGENT_RECORDS_OUT;
   if (!out) return;
-  appendFileSync(out, `${JSON.stringify({ collection, op: 'upsert', id, fields: clean(fields) })}\n`);
+  const key = KEYS[collection];
+  appendFileSync(out, `${JSON.stringify({ collection, op: 'upsert', id, fields: clean({ ...(key ? { [key]: id } : {}), ...fields }) })}\n`);
 }
 
 export function remove(collection, id) {
@@ -131,6 +135,12 @@ export function frontmatter(text) {
     fields[kv[1]] = value;
   }
   return { fields, body: text.slice(m[0].length) };
+}
+
+/** A key's value, or null when it's unset or a dev placeholder (dashagent dev gives every key one). */
+export function setting(name) {
+  const value = process.env[name];
+  return value && !value.startsWith('dev-placeholder-') ? value : null;
 }
 
 export const today = () => new Date().toISOString().slice(0, 10);

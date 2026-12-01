@@ -326,6 +326,8 @@
     }
     el('div', 'thumb-scrim', null, box);
     const text = el('div', 'thumb-text', null, box);
+    // The words sit in a block inside the flex box, so they keep their spaces and wrap.
+    const block = el('div', 'thumb-words', null, text);
     // *word* marks the word to light; else the longest word does.
     const raw = String(props.text ?? '').trim();
     const marked = /\*([^*]+)\*/.exec(raw)?.[1];
@@ -333,8 +335,8 @@
     const parts = plain.split(/\s+/).filter(Boolean);
     const light = (marked ?? [...parts].sort((a, b) => b.length - a.length)[0] ?? '').toLowerCase();
     parts.forEach((word, i) => {
-      const span = el('span', word.toLowerCase() === light ? 'hl' : null, word, text);
-      if (i < parts.length - 1) text.appendChild(document.createTextNode(' '));
+      const span = el('span', word.toLowerCase() === light ? 'hl' : null, word, block);
+      if (i < parts.length - 1) block.appendChild(document.createTextNode(' '));
       void span;
     });
     const margin = Math.round(Math.min(ctx.width, ctx.height) * 0.07);
@@ -365,7 +367,7 @@
     tl.hold(0.04);
     window.__thumb = () => {
       const range = document.createRange();
-      range.selectNodeContents(text);
+      range.selectNodeContents(block);
       const rects = [...range.getClientRects()];
       const left = Math.min(...rects.map((r) => r.left));
       const top = Math.min(...rects.map((r) => r.top));

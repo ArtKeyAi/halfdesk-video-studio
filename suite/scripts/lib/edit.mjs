@@ -5,7 +5,7 @@
 // inside filter arguments.
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { basename, extname, join } from 'node:path';
+import { basename, dirname, extname, join } from 'node:path';
 import { ffmpegPath, ffprobePath } from './tools.mjs';
 
 /** Runs ffmpeg in `cwd`, reporting progress (0..1) from `-progress` against `total` seconds. */
@@ -61,16 +61,20 @@ export async function pickEncoder(cacheFile) {
     }
   }
   let encoder = 'libx264';
+  const tried = [];
   for (const candidate of ['h264_nvenc', 'h264_qsv', 'h264_amf']) {
     try {
-      await ffmpeg(['-f', 'lavfi', '-i', 'color=black:s=320x240:d=0.2', '-c:v', candidate, '-f', 'null', '-']);
+      await ffmpeg(['-f', 'lavfi', '-i', 'color=black:s=640x360:d=0.2', '-c:v', candidate, '-f', 'null', '-']);
       encoder = candidate;
       break;
-    } catch {
-      // Not here.
+    } catch (error) {
+      tried.push({ encoder: candidate, error: String(error.message).slice(0, 300) });
     }
   }
-  if (cacheFile) writeFileSync(cacheFile, JSON.stringify({ encoder, checkedAt: new Date().toISOString() }));
+  if (cacheFile) {
+    mkdirSync(dirname(cacheFile), { recursive: true });
+    writeFileSync(cacheFile, JSON.stringify({ encoder, tried, checkedAt: new Date().toISOString() }));
+  }
   return encoder;
 }
 

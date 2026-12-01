@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch } from './lib/browser.mjs';
-import { loadBrand } from './lib/compose.mjs';
+import { loadBrand, placeScenes } from './lib/compose.mjs';
 import { ffmpeg, probe } from './lib/edit.mjs';
 import { STAGE } from './lib/motion.mjs';
 import { ffmpegPath } from './lib/tools.mjs';
@@ -66,12 +66,22 @@ await main(async () => {
   mkdirSync(out, { recursive: true });
   // Backgrounds: a frame from the latest render (a third of the way in), or the video's first photo.
   const render = row?.render && existsSync(join(ROOT, row.render)) ? join(ROOT, row.render) : null;
+  // A frame from the middle of a footage or photo scene: a frame of a text scene behind the words reads as noise.
   let frame = null;
-  if (render) {
-    frame = join(out, 'frame.jpg');
-    const length = (await probe(render).catch(() => ({ duration: 6 }))).duration || 6;
-    await ffmpeg(['-ss', (length * 0.33).toFixed(2), '-i', render, '-frames:v', '1', '-q:v', '2', frame]).catch(() => (frame = null));
+  const storyboard = readJson(join(dir, 'scenes.json'), null);
+  const voice = readJson(join(dir, 'voice', 'segments.json'), null);
+  if (render && storyboard?.scenes && voice?.segments) {
+    const { scenes } = placeScenes(storyboard.scenes, voice.segments.flatMap((seg) => seg.words), voice.duration);
+    const visual = scenes.find((sc) => sc.voiced && ['footage', 'photo', 'ai-image', 'file'].includes(sc.visual?.kind) && sc.visual.asset && existsSync(join(ROOT, sc.visual.asset)));
+    if (visual) {
+      const brandKit = loadBrand(ROOT);
+      const offset = storyboard.intro !== false && brandKit.intro?.enabled ? brandKit.intro.seconds ?? 2.6 : 0;
+      frame = join(out, 'frame.jpg');
+      const at = offset + (visual.start + visual.end) / 2;
+      await ffmpeg(['-ss', at.toFixed(2), '-i', render, '-frames:v', '1', '-q:v', '2', frame]).catch(() => (frame = null));
+    }
   }
+  void probe;
   const photo = rowsOf('assets').find((a) => a.video === slug && a.kind === 'photo' && a.path && existsSync(join(ROOT, a.path)));
   const imageFor = (choice) => (choice === 'frame' && frame ? frame : choice === 'stock' && photo ? join(ROOT, photo.path) : choice === 'brand' ? null : frame ?? (photo ? join(ROOT, photo.path) : null));
   const browser = await launch();
@@ -97,10 +107,11 @@ await main(async () => {
       const capAtPhone = m.fontSize * 0.72 * scale;
       const corner = { x: width * 0.78, y: height * 0.82 };
       const clearsCorner = !(m.box.x + m.box.w > corner.x && m.box.y + m.box.h > corner.y);
-      const sizeScore = Math.max(0, Math.min(40, ((capAtPhone - 4) / 8) * 40));
-      const contrastScore = Math.max(0, Math.min(35, ((ratio - 2) / 5) * 35));
-      const wordScore = m.words <= 4 ? 15 : m.words === 5 ? 8 : 0;
-      const score = Math.round(sizeScore + contrastScore + wordScore + (clearsCorner ? 10 : 0));
+      // Size 30, contrast 30, words 25, the timestamp corner 15.
+      const sizeScore = Math.max(0, Math.min(30, ((capAtPhone - 4) / 8) * 30));
+      const contrastScore = Math.max(0, Math.min(30, ((ratio - 2) / 5) * 30));
+      const wordScore = m.words <= 3 ? 25 : m.words === 4 ? 18 : m.words === 5 ? 8 : 0;
+      const score = Math.round(sizeScore + contrastScore + wordScore + (clearsCorner ? 15 : 0));
       const preview = join(out, `${i + 1}-phone.png`);
       await ffmpeg(['-i', file, '-vf', `scale=${PHONE[aspect] * 2}:-2:flags=area`, preview]);
       const id = `${slug}-${i + 1}`;

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "aspect": "9:16",
+  "intro": false,
+  "outro": true,
+  "captions": "pop",
+  "music": {
+    "mood": "light morning",
+    "asset": null,
+    "volume": 0.14
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "say": "The sludge in your French press is the grind, not the press.",
+      "visual": {
+        "kind": "motion",
+        "template": "kinetic",
+        "props": {
+          "emphasis": [
+            "grind"
+          ]
+        }
+      },
+      "captions": false
+    },
+    {
+      "id": "grind",
+      "say": "Grind coarser than you think. After four minutes, skim the crust off the top with a spoon.",
+      "visual": {
+        "kind": "photo",
+        "query": "french press",
+        "asset": "media/stock/french-press.jpg"
+      },
+      "transition": "fade"
+    },
+    {
+      "id": "press",
+      "say": "Then press slowly, and pour gently. Leave the last sip in the pot.",
+      "visual": {
+        "kind": "motion",
+        "template": "list",
+        "props": {
+          "items": [
+            "Press slowly",
+            "Pour gently",
+            "Leave the last sip"
+          ]
+        }
+      }
+    },
+    {
+      "id": "payoff",
+      "say": "Clean cup, same press.",
+      "visual": {
+        "kind": "motion",
+        "template": "callout",
+        "props": {
+          "text": "Clean cup"
+        }
+      }
+    }
+  ]
+}

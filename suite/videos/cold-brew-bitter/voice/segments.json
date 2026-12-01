@@ -1,0 +1,287 @@
+{
+  "engine": "system",
+  "duration": 19.41375,
+  "createdAt": "2026-12-01T15:00:00.000Z",
+  "segments": [
+    {
+      "text": "Your cold brew tastes bitter because you made it too fast.",
+      "start": 0,
+      "end": 3.397,
+      "words": [
+        {
+          "text": "Your",
+          "start": 0.085,
+          "end": 0.25
+        },
+        {
+          "text": "cold",
+          "start": 0.25,
+          "end": 0.545
+        },
+        {
+          "text": "brew",
+          "start": 0.545,
+          "end": 0.74
+        },
+        {
+          "text": "tastes",
+          "start": 0.74,
+          "end": 1.072
+        },
+        {
+          "text": "bitter",
+          "start": 1.072,
+          "end": 1.343
+        },
+        {
+          "text": "because",
+          "start": 1.343,
+          "end": 1.677
+        },
+        {
+          "text": "you",
+          "start": 1.677,
+          "end": 1.772
+        },
+        {
+          "text": "made",
+          "start": 1.772,
+          "end": 1.972
+        },
+        {
+          "text": "it",
+          "start": 1.972,
+          "end": 2.092
+        },
+        {
+          "text": "too",
+          "start": 2.092,
+          "end": 2.262
+        },
+        {
+          "text": "fast.",
+          "start": 2.262,
+          "end": 3.397
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "Grind coarse, like sea salt.",
+      "start": 3.947,
+      "end": 6.582,
+      "words": [
+        {
+          "text": "Grind",
+          "start": 4.032,
+          "end": 4.347
+        },
+        {
+          "text": "coarse,",
+          "start": 4.347,
+          "end": 5.097
+        },
+        {
+          "text": "like",
+          "start": 5.097,
+          "end": 5.277
+        },
+        {
+          "text": "sea",
+          "start": 5.277,
+          "end": 5.457
+        },
+        {
+          "text": "salt.",
+          "start": 5.457,
+          "end": 6.582
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "Use cold, filtered water, one part coffee to eight parts water.",
+      "start": 6.862,
+      "end": 11.462,
+      "words": [
+        {
+          "text": "Use",
+          "start": 6.947,
+          "end": 7.182
+        },
+        {
+          "text": "cold,",
+          "start": 7.182,
+          "end": 7.922
+        },
+        {
+          "text": "filtered",
+          "start": 7.922,
+          "end": 8.262
+        },
+        {
+          "text": "water,",
+          "start": 8.262,
+          "end": 8.982
+        },
+        {
+          "text": "one",
+          "start": 8.982,
+          "end": 9.172
+        },
+        {
+          "text": "part",
+          "start": 9.172,
+          "end": 9.427
+        },
+        {
+          "text": "coffee",
+          "start": 9.427,
+          "end": 9.797
+        },
+        {
+          "text": "to",
+          "start": 9.797,
+          "end": 9.947
+        },
+        {
+          "text": "eight",
+          "start": 9.947,
+          "end": 10.117
+        },
+        {
+          "text": "parts",
+          "start": 10.117,
+          "end": 10.407
+        },
+        {
+          "text": "water.",
+          "start": 10.407,
+          "end": 11.462
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "Then leave it in the fridge for 14 hours, and strain it twice.",
+      "start": 11.742,
+      "end": 15.814,
+      "words": [
+        {
+          "text": "Then",
+          "start": 11.827,
+          "end": 12.027
+        },
+        {
+          "text": "leave",
+          "start": 12.027,
+          "end": 12.222
+        },
+        {
+          "text": "it",
+          "start": 12.222,
+          "end": 12.322
+        },
+        {
+          "text": "in",
+          "start": 12.322,
+          "end": 12.432
+        },
+        {
+          "text": "the",
+          "start": 12.432,
+          "end": 12.474
+        },
+        {
+          "text": "fridge",
+          "start": 12.474,
+          "end": 12.745
+        },
+        {
+          "text": "for",
+          "start": 12.745,
+          "end": 12.891
+        },
+        {
+          "text": "14",
+          "start": 12.891,
+          "end": 13.339
+        },
+        {
+          "text": "hours,",
+          "start": 13.339,
+          "end": 14.104
+        },
+        {
+          "text": "and",
+          "start": 14.104,
+          "end": 14.239
+        },
+        {
+          "text": "strain",
+          "start": 14.239,
+          "end": 14.574
+        },
+        {
+          "text": "it",
+          "start": 14.574,
+          "end": 14.689
+        },
+        {
+          "text": "twice.",
+          "start": 14.689,
+          "end": 15.814
+        }
+      ],
+      "timing": "engine"
+    },
+    {
+      "text": "Sweet, smooth, and it keeps for a week.",
+      "start": 16.364,
+      "end": 19.214,
+      "words": [
+        {
+          "text": "Sweet,",
+          "start": 16.449,
+          "end": 16.934
+        },
+        {
+          "text": "smooth,",
+          "start": 16.934,
+          "end": 17.494
+        },
+        {
+          "text": "and",
+          "start": 17.494,
+          "end": 17.619
+        },
+        {
+          "text": "it",
+          "start": 17.619,
+          "end": 17.734
+        },
+        {
+          "text": "keeps",
+          "start": 17.734,
+          "end": 17.989
+        },
+        {
+          "text": "for",
+          "start": 17.989,
+          "end": 18.159
+        },
+        {
+          "text": "a",
+          "start": 18.159,
+          "end": 18.229
+        },
+        {
+          "text": "week.",
+          "start": 18.229,
+          "end": 19.214
+        }
+      ],
+      "timing": "engine"
+    }
+  ]
+}

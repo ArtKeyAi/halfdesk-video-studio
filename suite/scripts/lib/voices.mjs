@@ -4,7 +4,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, join } from 'node:path';
-import { ROOT, readJson } from './studio.mjs';
+import { ROOT, readJson, setting } from './studio.mjs';
 
 const exe = process.platform === 'win32' ? '.exe' : '';
 
@@ -87,7 +87,7 @@ function findIn(dir, name, depth = 3) {
 /** Each engine and whether it's ready here: { id, title, ready, detail }. */
 export async function engines(settings = voiceSettings()) {
   const list = [];
-  const server = process.env.TTS_SERVER_URL;
+  const server = setting('TTS_SERVER_URL');
   let serverReady = false;
   if (server) {
     try {

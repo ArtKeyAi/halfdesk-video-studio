@@ -36,7 +36,7 @@ function windowsGuesses(name, env = process.env) {
 }
 
 function find(name, env = process.env) {
-  const override = env.FFMPEG_PATH;
+  const override = env.FFMPEG_PATH && !env.FFMPEG_PATH.startsWith('dev-placeholder-') ? env.FFMPEG_PATH : null;
   if (override) {
     // FFMPEG_PATH may name ffmpeg itself or its folder; ffprobe sits beside it.
     const dir = /ffmpeg(\.exe)?$/i.test(override) ? dirname(override) : override;

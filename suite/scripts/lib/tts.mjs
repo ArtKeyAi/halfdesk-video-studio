@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ffmpegPath } from './tools.mjs';
+import { setting } from './studio.mjs';
 import { joinWavs, readWav } from './wav.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -181,7 +182,7 @@ async function kokoroVoice(sentences, { voice = '0', modelDir, dir, rate = 0, pr
 }
 
 /** A local OpenAI-compatible speech server (Kokoro-FastAPI and others): POST <url>/audio/speech. */
-async function serverVoice(sentences, { voice = 'af_heart', rate = 0, dir, url = process.env.TTS_SERVER_URL }) {
+async function serverVoice(sentences, { voice = 'af_heart', rate = 0, dir, url = setting('TTS_SERVER_URL') }) {
   if (!url) throw new Error('Set the TTS server address (TTS_SERVER_URL) in Connect, such as http://127.0.0.1:8880/v1.');
   const base = url.replace(/\/+$/, '');
   const parts = [];
@@ -256,6 +257,7 @@ export async function speak({ text, engine = 'system', out, workDir, onProgress,
   const sentences = splitSentences(text);
   if (sentences.length === 0) throw new Error('The script has nothing to say.');
   mkdirSync(workDir, { recursive: true });
+  mkdirSync(dirname(out), { recursive: true });
   onProgress?.(0.05, `Voicing ${sentences.length} sentences`);
   const parts = await speakEngine(sentences, { ...options, dir: workDir });
   onProgress?.(0.85, 'Joining the voice');

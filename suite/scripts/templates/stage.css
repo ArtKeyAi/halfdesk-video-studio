@@ -395,6 +395,9 @@ body.transparent .callout-text {
   text-wrap: balance;
   text-shadow: 0 0.04em 0.1em rgb(0 0 0 / 0.5);
 }
+.thumb-words {
+  width: 100%;
+}
 .thumb-text .hl {
   color: var(--accent);
 }
