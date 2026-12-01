@@ -102,7 +102,7 @@ export function MonthGrid({
           const items = byDay.get(iso) ?? [];
           const more = items.length - SHOWN;
           const cell: CSSProperties = {
-            minHeight: 116,
+            minHeight: 108,
             borderRight: i % 7 === 6 ? undefined : '1px solid var(--border)',
             borderBottom: i >= days.length - 7 ? undefined : '1px solid var(--border)',
           };

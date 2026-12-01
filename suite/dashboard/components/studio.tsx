@@ -7,10 +7,13 @@ interface StudioState {
   setVideo: (slug: string | null) => void;
 }
 
+/** For reviewing screenshots only: a video (and its tab) to open on load. Always null in the suite. */
+export const REVIEW: { video: string | null; tab: string } = { video: null, tab: 'overview' };
+
 const StudioContext = createContext<StudioState>({ video: null, setVideo: () => undefined });
 
 export function StudioProvider({ children }: { children: ReactNode }) {
-  const [video, setVideo] = useState<string | null>(null);
+  const [video, setVideo] = useState<string | null>(REVIEW.video);
   const value = useMemo(() => ({ video, setVideo }), [video]);
   return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;
 }

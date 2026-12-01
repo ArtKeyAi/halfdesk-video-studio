@@ -44,21 +44,21 @@ function NextStep({ row }: { row: RecordRow }) {
   }
   if (status === 'voicing') {
     return (
-      <ActionButton name="voiceover" collection="videos" record={row} inputs={{ slug, engine: 'auto' }} size="sm">
+      <ActionButton name="voiceover" collection="videos" record={row} inputs={{ slug, engine: 'auto' }} size="sm" variant="secondary">
         Make voiceover
       </ActionButton>
     );
   }
   if (status === 'visuals' || status === 'editing' || status === 'rendering') {
     return (
-      <ActionButton name="render" collection="videos" record={row} inputs={{ slug, quality: 'draft', aspect: 'storyboard' }} size="sm">
+      <ActionButton name="render" collection="videos" record={row} inputs={{ slug, quality: 'draft', aspect: 'storyboard' }} size="sm" variant="secondary">
         Render draft
       </ActionButton>
     );
   }
   if (status === 'ready') {
     return (
-      <ActionButton name="export" collection="videos" record={row} inputs={{ slug, platform: 'all' }} size="sm">
+      <ActionButton name="export" collection="videos" record={row} inputs={{ slug, platform: 'all' }} size="sm" variant="secondary">
         Export
       </ActionButton>
     );
@@ -136,7 +136,12 @@ function ThisWeek() {
   });
   const titleOf = (slug: string) => videos.data?.find((v) => v.id === slug)?.fields.title ?? slug;
   if (releases.loading) return <Skeleton className="h-32 w-full" />;
-  const byDay = days.map((day) => ({ day, items: (releases.data ?? []).filter((r) => field(r, 'date') === day) }));
+  // One line per video a day, with its platforms together.
+  const byDay = days.map((day) => {
+    const groups = new Map<string, RecordRow[]>();
+    for (const r of (releases.data ?? []).filter((r) => field(r, 'date') === day)) groups.set(field(r, 'video'), [...(groups.get(field(r, 'video')) ?? []), r]);
+    return { day, items: [...groups.entries()].map(([video, list]) => ({ id: `${day}-${video}`, video, platforms: list.map((r) => PLATFORMS[field(r, 'platform')] ?? field(r, 'platform')).join(', '), published: list.every((r) => field(r, 'status') === 'published') })) };
+  });
   const any = byDay.some((d) => d.items.length > 0);
   return (
     <div className="flex flex-col gap-2">
@@ -150,12 +155,14 @@ function ThisWeek() {
                 <span className="text-caption text-fg-disabled">–</span>
               ) : (
                 items.map((item) => (
-                  <button key={item.id} type="button" onClick={() => openVideo(field(item, 'video'))} className="flex min-w-0 items-center gap-2 text-left cursor-pointer">
-                    {field(item, 'status') === 'published' && <StatusDot tone="running" />}
-                    <span className="shrink-0 text-caption text-fg-secondary">{PLATFORMS[field(item, 'platform')] ?? field(item, 'platform')}</span>
-                    <span className="truncate" title={String(titleOf(field(item, 'video')))}>
-                      {String(titleOf(field(item, 'video')))}
+                  <button key={item.id} type="button" onClick={() => openVideo(item.video)} className="flex min-w-0 flex-col text-left cursor-pointer">
+                    <span className="flex min-w-0 items-center gap-2">
+                      {item.published && <StatusDot tone="running" />}
+                      <span className="truncate" title={String(titleOf(item.video))}>
+                        {String(titleOf(item.video))}
+                      </span>
                     </span>
+                    <span className="truncate text-caption text-fg-tertiary">{item.platforms}</span>
                   </button>
                 ))
               )}
@@ -182,8 +189,8 @@ export function Studio() {
   const rows = videos.data ?? [];
   const inProduction = rows.filter((r) => IN_PRODUCTION.includes(field(r, 'status'))).length;
   const ready = rows.filter((r) => field(r, 'status') === 'ready').length;
-  const month = isoDay(new Date()).slice(0, 7);
-  const published = rows.filter((r) => field(r, 'status') === 'published' && field(r, 'publishDate').startsWith(month));
+  const since = isoDay(new Date(Date.now() - 30 * 86_400_000));
+  const published = rows.filter((r) => field(r, 'status') === 'published' && field(r, 'publishDate') >= since);
   const minutes = published.reduce((sum, r) => sum + (num(r, 'length') ?? 0), 0);
   const loading = videos.loading && videos.data === undefined;
   const name = typeof brand.data.name === 'string' ? brand.data.name : 'Studio';
@@ -200,7 +207,7 @@ export function Studio() {
       <Metrics>
         <Metric label="In production" value={loading ? '–' : count(inProduction)} hint="Scripted, voiced or editing" />
         <Metric label="Ready to post" value={loading ? '–' : count(ready)} hint={ready > 0 ? 'Rendered; export or upload' : 'Nothing waiting to post'} />
-        <Metric label="Published this month" value={loading ? '–' : count(published.length)} hint={published.length > 0 ? `${clock(minutes)} of video` : 'None yet this month'} />
+        <Metric label="Published, last 30 days" value={loading ? '–' : count(published.length)} hint={published.length > 0 ? `${clock(minutes)} of video` : 'Nothing published lately'} />
         <Metric
           label="Waiting for you"
           value={<span className="inline-flex items-center gap-2">{formatCount(waiting)}{waiting > 0 && <StatusDot tone="waiting" />}</span>}
@@ -216,7 +223,7 @@ export function Studio() {
         </div>
       </Section>
       <Waiting kinds={['money']} title="Costs to approve" description="Paid voices and images wait for your yes, with their price." />
-      <Section title="In production" description="Each video and the one thing it needs next.">
+      <Section title="In the works" description="Each video, planned or in production, and the one thing it needs next.">
         <InProduction />
       </Section>
       <Grid columns="main-aside" gap={8}>

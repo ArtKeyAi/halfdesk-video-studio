@@ -40,6 +40,7 @@ import { clock, dayLabel, field, num, PLATFORMS, platformNames, sentence } from 
 import { Thumb, VideoPlayer } from './Media';
 import { Stages } from './StageBar';
 import { ReleaseStatus, Score, StatusLabel, VideoStatus } from './Status';
+import { REVIEW } from './studio';
 
 interface Scene {
   id: string;
@@ -139,7 +140,7 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
     <Grid columns="main-aside" gap={8}>
       <Section title="Latest render">
         {exists ? (
-          <VideoPlayer path={render} aspect={aspect} version={renders.data?.[0]?.modifiedAt} maxHeight={480} />
+          <VideoPlayer path={render} aspect={aspect} version={renders.data?.[0]?.modifiedAt} maxHeight={480} poster={field(row, 'thumbnail') || undefined} />
         ) : (
           <EmptyState
             icon={PlayIcon}
@@ -311,17 +312,19 @@ function ScriptTab({ slug, row }: { slug: string; row: RecordRow | undefined }) 
 function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string; row: RecordRow | undefined; storyboard: Storyboard | undefined; loading: boolean; voice: Segments | undefined }) {
   const assets = useCollection('assets', { where: { video: slug }, limit: 500 });
   const voiceFile = useFiles(`videos/${slug}/voice/voiceover.wav`);
+  const stills = useFiles('brand/previews/*.png');
+  const stillOf = (template: string | undefined) => (stills.data ?? []).find((f) => f.path === `brand/previews/${template ?? ''}.png`)?.path;
   const previewOf = (asset: string | null | undefined) => (assets.data ?? []).find((a) => field(a, 'path') === asset);
   const scenes = storyboard?.scenes ?? [];
   const actions = (
     <div className="flex flex-wrap gap-2">
-      <ActionButton name="voiceover" inputs={{ slug, engine: 'auto' }} size="sm">
+      <ActionButton name="voiceover" inputs={{ slug, engine: 'auto' }} size="sm" variant="secondary">
         {voice ? 'Voice again' : 'Make voiceover'}
       </ActionButton>
-      <ActionButton name="find-footage" inputs={{ slug }} size="sm">
+      <ActionButton name="find-footage" inputs={{ slug }} size="sm" variant="secondary">
         Find footage
       </ActionButton>
-      <ActionButton name="find-music" inputs={{ slug }} size="sm">
+      <ActionButton name="find-music" inputs={{ slug }} size="sm" variant="secondary">
         Find music
       </ActionButton>
       {row && (
@@ -354,7 +357,8 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
               sortable: false,
               render: (s) => {
                 const asset = previewOf(s.visual?.asset);
-                return <Thumb path={s.visual?.asset ?? undefined} preview={field(asset, 'preview') || undefined} kind={s.visual?.kind} ratio={(storyboard?.aspect ?? '9:16') === '16:9' ? '16 / 9' : '9 / 16'} className="w-16" />;
+                const still = s.visual?.kind === 'motion' ? stillOf(s.visual.template) : undefined;
+                return <Thumb path={s.visual?.asset ?? undefined} preview={still ?? (field(asset, 'preview') || undefined)} kind={s.visual?.kind} ratio="16 / 9" className="w-16" />;
               },
             },
             {
@@ -662,12 +666,12 @@ function PublishTab({ slug, row }: { slug: string; row: RecordRow | undefined })
   );
 }
 
-export function Workspace({ slug, onBack }: { slug: string; onBack: () => void }) {
+export function Workspace({ slug, onBack, initialTab = REVIEW.tab }: { slug: string; onBack: () => void; initialTab?: string }) {
   const videos = useCollection('videos', { where: { slug }, limit: 1 });
   const row = videos.data?.[0];
   const storyboard = useJsonFile<Storyboard>(`videos/${slug}/scenes.json`);
   const voice = useJsonFile<Segments>(`videos/${slug}/voice/segments.json`);
-  const [tab, setTab] = useState('overview');
+  const [tab, setTab] = useState(initialTab);
   const aspect = field(row, 'aspect') || storyboard.data?.aspect || '9:16';
   if (videos.loading && !videos.data) {
     return (

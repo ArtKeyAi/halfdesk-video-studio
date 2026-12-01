@@ -330,8 +330,10 @@ if (media) {
     ['videos/cold-brew-bitter/renders/cold-brew-bitter-v3-9x16-final.mp4', 'videos/cold-brew-bitter/renders/cold-brew-bitter-v2-9x16-draft.mp4'],
     ['videos/cold-brew-bitter/renders/cold-brew-bitter-v3-9x16-final.mp4', 'videos/cold-brew-bitter/renders/cold-brew-bitter-v1-9x16-draft.mp4'],
   ]) copyFileSync(join(SUITE, from), join(SUITE, to));
-  // Thumbnails, by the thumbnail action itself, given the demo rows as the app would.
   const { spawnSync } = await import('node:child_process');
+  // The brand's previews (intro, end screen, template stills), by the preview-brand action itself.
+  spawnSync(process.execPath, ['scripts/preview-brand.mjs'], { cwd: SUITE, stdio: 'inherit' });
+  // Thumbnails, by the thumbnail action itself, given the demo rows as the app would.
   const recordsIn = join(SUITE, 'renders', '.cache', 'demo-records.json');
   mkdirSync(join(SUITE, 'renders', '.cache'), { recursive: true });
   writeFileSync(recordsIn, JSON.stringify({ videos: videos.map((v) => ({ id: v.slug, ...v })), assets: [], thumbnails: [] }));
@@ -339,5 +341,16 @@ if (media) {
     spawnSync(process.execPath, ['scripts/thumbnail.mjs', slug], { cwd: SUITE, env: { ...process.env, DASHAGENT_RECORDS_IN: recordsIn }, stdio: 'inherit' });
   }
 }
+// A few finished jobs, so the render queue has a history.
+const jobs = [
+  { id: '20261201091200-render-1', kind: 'render', video: 'grinder-before-machine', title: 'Buy a grinder before a machine · v2 · 16:9 draft', status: 'done', stage: 'Done', progress: 1, startedAt: NOW - 5_400_000, heartbeat: NOW - 5_386_000, finishedAt: NOW - 5_386_000, file: 'videos/grinder-before-machine/renders/grinder-before-machine-v2-16x9-draft.mp4', size: 3_120_554, length: 46.2, encoder: 'h264_nvenc' },
+  { id: '20261201083000-voiceover-2', kind: 'voiceover', video: 'french-press-sludge', title: 'Voiceover · No more French press sludge', status: 'done', stage: 'Done', progress: 1, startedAt: NOW - 7_800_000, heartbeat: NOW - 7_797_000, finishedAt: NOW - 7_797_000 },
+  { id: '20261130171000-render-3', kind: 'render', video: 'cold-brew-bitter', title: 'Why your cold brew tastes bitter · v3 · 9:16 final', status: 'done', stage: 'Done', progress: 1, startedAt: NOW - 79_200_000, heartbeat: NOW - 79_179_000, finishedAt: NOW - 79_179_000, file: 'videos/cold-brew-bitter/renders/cold-brew-bitter-v3-9x16-final.mp4', size: 5_840_112, length: 27.4, encoder: 'h264_nvenc' },
+  { id: '20261130164500-render-4', kind: 'render', video: 'grinder-before-machine', title: 'Buy a grinder before a machine · v1 · 16:9 draft', status: 'failed', stage: 'Failed', progress: 0.4, startedAt: NOW - 80_700_000, heartbeat: NOW - 80_694_000, finishedAt: NOW - 80_694_000, error: 'This video has no voiceover yet. Make the voiceover first.' },
+];
+rmSync(join(SUITE, 'renders', 'jobs'), { recursive: true, force: true });
+mkdirSync(join(SUITE, 'renders', 'jobs'), { recursive: true });
+for (const job of jobs) writeFileSync(join(SUITE, 'renders', 'jobs', `${job.id}.json`), `${JSON.stringify(job, null, 2)}
+`);
 void existsSync;
 console.log('Demo data written.');

@@ -7,7 +7,7 @@ const isAudio = (path: string) => /\.(mp3|wav|m4a|ogg|flac)$/i.test(path);
 const isImage = (path: string) => /\.(png|jpe?g|webp|gif)$/i.test(path);
 
 /** A render or a clip, with controls, in its own shape (9:16 stays narrow). */
-export function VideoPlayer({ path, aspect = '16:9', version, maxHeight = 520 }: { path: string; aspect?: string; version?: string | number; maxHeight?: number }) {
+export function VideoPlayer({ path, aspect = '16:9', version, maxHeight = 520, poster }: { path: string; aspect?: string; version?: string | number; maxHeight?: number; poster?: string }) {
   const portrait = aspect === '9:16';
   const style: CSSProperties = {
     aspectRatio: portrait ? '9 / 16' : aspect === '1:1' ? '1 / 1' : '16 / 9',
@@ -17,7 +17,17 @@ export function VideoPlayer({ path, aspect = '16:9', version, maxHeight = 520 }:
     maxWidth: '100%',
     background: 'var(--bg-emphasis)',
   };
-  return <video key={`${path}${version ?? ''}`} src={`${fileUrl(path)}${version ? `?v=${version}` : ''}`} controls preload="metadata" className="block rounded-md" style={style} />;
+  return (
+    <video
+      key={`${path}${version ?? ''}`}
+      src={`${fileUrl(path)}${version ? `?v=${version}` : ''}`}
+      poster={poster ? fileUrl(poster) : undefined}
+      controls
+      preload="metadata"
+      className="block rounded-md"
+      style={style}
+    />
+  );
 }
 
 /** A small preview of any media file, or its kind's icon when there's nothing to show. */
