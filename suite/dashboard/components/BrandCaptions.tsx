@@ -32,9 +32,9 @@ function Line({ top, children, style }: { top: number; children: ReactNode; styl
 function Look({ style, accent }: { style: CaptionStyle; accent: string }) {
   if (style === 'pop') {
     return (
-      <Line top={0.62} style={{ fontFamily: "'Arial Black', 'Segoe UI', sans-serif", fontWeight: 900, fontSize: 0.072 * HEIGHT, lineHeight: 1.05, textTransform: 'uppercase', color: '#fff', textShadow: outline(1.5) }}>
+      <Line top={0.62} style={{ fontFamily: "'Arial Black', 'Segoe UI', sans-serif", fontWeight: 900, fontSize: 0.072 * HEIGHT, lineHeight: 1.05, textTransform: 'uppercase', color: '#fff', textShadow: outline(1.5), whiteSpace: 'nowrap' }}>
         <span>
-          Your <span style={{ color: accent }}>captions</span>
+          It <span style={{ color: accent }}>pops</span>
         </span>
       </Line>
     );
@@ -52,9 +52,9 @@ function Look({ style, accent }: { style: CaptionStyle; accent: string }) {
   }
   if (style === 'karaoke') {
     return (
-      <Line top={0.78} style={{ fontFamily: "'Segoe UI Black', 'Segoe UI', sans-serif", fontWeight: 900, fontSize: 0.058 * HEIGHT, lineHeight: 1.1, color: '#fff', textShadow: outline(1) }}>
+      <Line top={0.78} style={{ fontFamily: "'Segoe UI Black', 'Segoe UI', sans-serif", fontWeight: 900, fontSize: 0.058 * HEIGHT, lineHeight: 1.1, color: '#fff', textShadow: outline(1), whiteSpace: 'nowrap' }}>
         <span>
-          <span style={{ color: accent }}>This is how</span> your captions look
+          <span style={{ color: accent }}>Word by</span> word
         </span>
       </Line>
     );
@@ -62,8 +62,8 @@ function Look({ style, accent }: { style: CaptionStyle; accent: string }) {
   if (style === 'boxed') {
     return (
       <Line top={0.8}>
-        <span style={{ fontFamily: "'Segoe UI Semibold', 'Segoe UI', sans-serif", fontWeight: 700, fontSize: 0.055 * HEIGHT, lineHeight: 1.25, color: '#fff', background: 'rgba(0, 0, 0, 0.78)', padding: '3px 6px', borderRadius: 3 }}>
-          This is <span style={{ color: accent }}>your</span> caption
+        <span style={{ fontFamily: "'Segoe UI Semibold', 'Segoe UI', sans-serif", fontWeight: 700, fontSize: 0.055 * HEIGHT, lineHeight: 1.25, color: '#fff', background: 'rgba(0, 0, 0, 0.78)', padding: '3px 6px', borderRadius: 3, whiteSpace: 'nowrap' }}>
+          Reads <span style={{ color: accent }}>anywhere</span>
         </span>
       </Line>
     );

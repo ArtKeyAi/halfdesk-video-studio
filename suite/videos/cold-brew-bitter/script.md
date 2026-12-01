@@ -1,7 +1,7 @@
 ---
 title: Why your cold brew tastes bitter
 format: short
-seconds: 30
+seconds: 20
 words: 48
 ---
 # Hook

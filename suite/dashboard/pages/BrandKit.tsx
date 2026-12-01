@@ -384,7 +384,7 @@ export function BrandKit() {
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   {logoFile ? (
-                    <span className="truncate text-mono" title={logoFile.path}>
+                    <span className="truncate font-mono text-mono" title={logoFile.path}>
                       {logoFile.path}
                     </span>
                   ) : (

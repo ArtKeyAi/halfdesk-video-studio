@@ -1,7 +1,7 @@
 ---
 title: No more French press sludge
 format: short
-seconds: 30
+seconds: 20
 words: 46
 ---
 # Hook

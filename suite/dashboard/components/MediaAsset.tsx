@@ -168,7 +168,7 @@ export function AssetDetails({ row, videoTitle, onOpenVideo }: { row: RecordRow;
         )}
         <Fact label="File">
           {path ? (
-            <span className="block truncate text-mono" title={path}>
+            <span className="block truncate font-mono text-mono" title={path}>
               {path}
             </span>
           ) : (

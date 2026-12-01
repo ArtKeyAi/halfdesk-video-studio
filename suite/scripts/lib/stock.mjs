@@ -115,7 +115,8 @@ const OPENVERSE_LICENSES = { cc0: 'CC0', pdm: 'Public domain', by: 'CC BY' };
 
 /** Music or sound from Openverse, CC0 / public domain / CC BY only: [{ id, title, url, duration, credit, creditUrl, license }]. */
 export async function searchAudio(query, { category = 'music', minSeconds = 20 } = {}) {
-  const params = new URLSearchParams({ q: query, license: 'cc0,pdm,by', page_size: '30', ...(category ? { category } : {}) });
+  // Anonymous requests may ask for at most 20 results (more needs Openverse credentials).
+  const params = new URLSearchParams({ q: query, license: 'cc0,pdm,by', page_size: '20', ...(category ? { category } : {}) });
   const body = await getJson(`${apiBase('https://api.openverse.org/v1/audio/')}?${params}`, { headers: { 'User-Agent': 'VideoStudio/0.1 (Dashagent suite)' } }, 'Openverse');
   return (body.results ?? [])
     .filter((r) => r.url && OPENVERSE_LICENSES[r.license] && (!r.duration || r.duration / 1000 >= minSeconds) && !/\.(mid|midi)$/i.test(r.url))
@@ -150,5 +151,9 @@ export async function download(url, file) {
 export function extensionOf(item) {
   const fromUrl = /\.(mp4|mov|webm|jpe?g|png|webp|mp3|ogg|wav|flac|m4a)(\?|$)/i.exec(item.url)?.[1]?.toLowerCase();
   if (fromUrl) return fromUrl === 'jpeg' ? 'jpg' : fromUrl;
-  return item.kind === 'footage' ? 'mp4' : item.kind === 'photo' ? 'jpg' : (item.filetype ?? 'mp3');
+  if (item.kind === 'footage') return 'mp4';
+  if (item.kind === 'photo') return 'jpg';
+  // Openverse names Jamendo's MP3s "mp32"; anything unknown is treated as MP3 (ffmpeg reads it by content anyway).
+  const type = String(item.filetype ?? '').toLowerCase();
+  return ['ogg', 'wav', 'flac', 'm4a', 'opus'].find((t) => type.startsWith(t)) ?? 'mp3';
 }

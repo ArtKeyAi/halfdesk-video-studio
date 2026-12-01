@@ -54,7 +54,7 @@ function Link({ href, children }: { href: string; children: ReactNode }) {
 
 function Path({ value }: { value: string }) {
   return (
-    <span className="block truncate text-mono" title={value}>
+    <span className="block truncate font-mono text-mono" title={value}>
       {value}
     </span>
   );
@@ -374,8 +374,8 @@ function buildChecks(out: ToolsOutput): { needed: Check[]; better: Check[]; keys
         Free. Get a key at <Link href="https://pixabay.com/api/docs/">pixabay.com/api/docs</Link>, then add it {CONNECT}.
       </>,
     ),
-    key('elevenlabs', 'ElevenLabs', Boolean(keys.ELEVENLABS_API_KEY), 'Optional studio voices, paid per character. Each use asks you to approve its cost first.', <>Paid and optional. Add your key {CONNECT}.</>),
-    key('images', 'Images API', Boolean(keys.IMAGE_API_KEY), 'Optional AI images, paid per image. Each image asks you to approve its cost first.', <>Paid and optional. Add an OpenAI-compatible images key {CONNECT}, and its address if it isn’t OpenAI’s.</>),
+    key('elevenlabs', 'ElevenLabs', Boolean(keys.ELEVENLABS_API_KEY), 'Optional studio voices, paid per character. Each use asks you to approve its cost first.', <>Add your key {CONNECT}.</>),
+    key('images', 'Images API', Boolean(keys.IMAGE_API_KEY), 'Optional AI images, paid per image. Each image asks you to approve its cost first.', <>Add an OpenAI-compatible images key {CONNECT}, and its address if it isn’t OpenAI’s.</>),
   ];
   return { needed, better, keys: keyChecks };
 }

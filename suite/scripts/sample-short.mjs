@@ -49,7 +49,7 @@ await main(async () => {
     mkdirSync(join(dir, 'renders'), { recursive: true });
     const started = Date.now();
     const result = await composeVideo({ root: ROOT, dir, out, quality: 'draft', aspect: '9:16', onProgress: (p, s) => job.update(0.2 + p * 0.8, s) }).catch(async (error) => {
-      if (!/nvenc|qsv|amf|allocate memory|device/i.test(String(error?.message))) throw error;
+      if (!/ffmpeg failed|nvenc|qsv|amf|allocate memory|device/i.test(String(error?.message))) throw error;
       return composeVideo({ root: ROOT, dir, out, quality: 'draft', aspect: '9:16', encoder: 'libx264', onProgress: (p, s) => job.update(0.2 + p * 0.8, s) });
     });
     const seconds = Math.round((Date.now() - started) / 1000);

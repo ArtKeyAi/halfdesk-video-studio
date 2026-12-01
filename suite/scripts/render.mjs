@@ -31,7 +31,7 @@ await main(async () => {
       result = await composeVideo({ root: ROOT, dir, out, quality, aspect, onProgress: progress });
     } catch (error) {
       // A hardware encoder can fail under load or with an old driver: try once more on the CPU.
-      if (/nvenc|qsv|amf|allocate memory|device/i.test(String(error?.message))) {
+      if (/ffmpeg failed|nvenc|qsv|amf|allocate memory|device/i.test(String(error?.message))) {
         job.update(0.35, 'Retrying on the CPU encoder');
         result = await composeVideo({ root: ROOT, dir, out, quality, aspect, encoder: 'libx264', onProgress: progress });
       } else {

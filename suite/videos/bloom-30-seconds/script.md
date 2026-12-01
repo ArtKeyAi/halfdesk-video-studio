@@ -1,7 +1,7 @@
 ---
 title: What the 30-second bloom does
 format: short
-seconds: 25
+seconds: 20
 words: 47
 ---
 # Hook

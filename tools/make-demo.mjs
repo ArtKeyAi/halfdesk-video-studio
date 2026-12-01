@@ -171,7 +171,7 @@ writeCollection('thumbnails', [
 
 // Documents of a few videos.
 const scripts = {
-  'cold-brew-bitter': { format: 'short', seconds: 30, text: `# Hook
+  'cold-brew-bitter': { format: 'short', seconds: 20, text: `# Hook
 Your cold brew tastes bitter because you made it too fast.
 
 # Fix
@@ -197,7 +197,7 @@ You don't need an electric one. A good hand grinder does the job, and it's quiet
 # Close
 Next week, I'll show you the three cheap tools that matter after this one.
 ` },
-  'french-press-sludge': { format: 'short', seconds: 30, text: `# Hook
+  'french-press-sludge': { format: 'short', seconds: 20, text: `# Hook
 The sludge in your French press is the grind, not the press.
 
 # Fix
@@ -207,7 +207,7 @@ Then press slowly, and pour gently. Leave the last sip in the pot.
 # Payoff
 Clean cup, same press.
 ` },
-  'bloom-30-seconds': { format: 'short', seconds: 25, text: `# Hook
+  'bloom-30-seconds': { format: 'short', seconds: 20, text: `# Hook
 Those first thirty seconds change the whole cup.
 
 # Body

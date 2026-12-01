@@ -116,7 +116,7 @@ export function BrandDocuments() {
             <div className="flex flex-col gap-4 pt-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-col gap-0.5" style={{ maxWidth: 560 }}>
-                  <span className="text-mono text-fg-secondary">{doc.path}</span>
+                  <span className="font-mono text-mono text-fg-secondary">{doc.path}</span>
                   <p className="text-fg-secondary">{doc.about}</p>
                 </div>
                 <Button

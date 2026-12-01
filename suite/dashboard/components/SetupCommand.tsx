@@ -1,6 +1,6 @@
 // Setup's pieces: a copyable command or path (Copy, or the text selected for Ctrl+C when the frame can't reach the
 // clipboard), and one checklist row with its state dot, what it is, what was found and how to fix it.
-import { Button, ChevronDownIcon, CopyIcon, StatusDot, type StatusTone } from '@dashagent/dashboard';
+import { Button, ChevronDownIcon, ChevronUpIcon, CopyIcon, StatusDot, type StatusTone } from '@dashagent/dashboard';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export function Command({ text, label }: { text: string; label?: string }) {
@@ -31,7 +31,7 @@ export function Command({ text, label }: { text: string; label?: string }) {
   };
   return (
     <div className="flex w-full min-w-0 items-center gap-2 rounded-sm border border-border bg-bg-subtle py-1 pl-3 pr-1" style={{ maxWidth: 640 }}>
-      <code ref={ref} className="min-w-0 flex-1 select-text truncate text-mono" title={text} onClick={select}>
+      <code ref={ref} className="min-w-0 flex-1 select-text truncate font-mono text-mono" title={text} onClick={select}>
         {text}
       </code>
       <Button size="sm" variant="ghost" className="shrink-0" aria-label={label ? `Copy ${label}` : 'Copy'} onClick={() => void copy()}>
@@ -82,17 +82,15 @@ export function CheckRow({ check }: { check: Check }) {
           <span className={check.tone === 'failed' ? 'shrink-0 text-caption text-fg' : 'shrink-0 text-caption text-fg-secondary'}>{check.status}</span>
         </div>
         {check.detail && <div className="min-w-0 text-fg-secondary">{check.detail}</div>}
-        {check.fix &&
-          (open ? (
-            <div className="mt-2 flex min-w-0 flex-col gap-3 pb-1">{check.fix}</div>
-          ) : (
-            <div>
-              <Button size="sm" variant="ghost" className="-ml-2" aria-expanded={false} onClick={() => setOpen(true)}>
-                How to add it
-                <ChevronDownIcon width={14} height={14} />
-              </Button>
-            </div>
-          ))}
+        {check.fix && check.tone !== 'failed' && (
+          <div>
+            <Button size="sm" variant="ghost" className="-ml-2" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? 'Hide the steps' : 'How to add it'}
+              {open ? <ChevronUpIcon width={14} height={14} /> : <ChevronDownIcon width={14} height={14} />}
+            </Button>
+          </div>
+        )}
+        {check.fix && open && <div className="mt-1 flex min-w-0 flex-col gap-3 pb-1">{check.fix}</div>}
       </div>
     </div>
   );

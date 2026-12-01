@@ -55,9 +55,10 @@ function spokenLines(source) {
     }
     const line = raw.trim();
     if (!line || line.startsWith('#') || /^[[(].*[\])]$/.test(line) || line.startsWith('<!--')) return;
-    out.push({ n: i + 1, text: line.replace(/\[[^\]]*\]/g, '').replace(/[*_`]/g, '').trim() });
+    // A line waiting for a source keeps that fact, so the check can flag it.
+    out.push({ n: i + 1, text: line.replace(/\[[^\]]*\]/g, '').replace(/[*_`]/g, '').trim(), unsourced: /\[needs source\]/i.test(line) });
   });
-  return out.filter((l) => l.text);
+  return out.filter((l) => l.text || l.unsourced);
 }
 
 const PACE = { relaxed: 135, natural: 155, brisk: 175 };
@@ -87,7 +88,7 @@ export function checkScript(source, { target = null, pace = 'natural', format = 
     if (/[—]|\s--\s/.test(t)) add(l.n, 'Em dash', t, 'Use a full stop or a comma: a dash reads as a pause nobody takes.', 3);
     if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(t)) add(l.n, 'Emoji in a script', t, 'Spoken words have no emoji; cut it.', 5);
     if (count(t, /!/g) > 1) add(l.n, 'Hype punctuation', t, 'One exclamation at most, and only for a real surprise.', 4);
-    if (/\[needs source\]/i.test(t) || /\bneeds source\b/i.test(t)) add(l.n, 'Unsourced fact', t, 'Find the source or drop the line before voicing.', 10);
+    if (l.unsourced) add(l.n, 'Unsourced fact', t, 'Find the source, or drop the line: it is left out of the voice until then.', 10);
     for (const s of t.split(/(?<=[.!?])\s+/)) {
       const n = wordsOf(s).length;
       if (n > 32) add(l.n, 'Too long to say in one breath', s, 'Split it: spoken sentences work best under 25 words.', 3);

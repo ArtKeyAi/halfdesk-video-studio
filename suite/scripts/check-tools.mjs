@@ -52,6 +52,7 @@ await main(async () => {
       keys,
       blockers,
       platform: process.platform,
+      runtime: { node: process.versions.node, electron: process.versions.electron ?? null, webSocket: typeof WebSocket === 'function' },
       checkedAt: new Date().toISOString(),
       voicesHomeExists: existsSync(voicesHome()),
     },

@@ -1,7 +1,7 @@
 // Live work: renders, voiceovers and searches in progress, read from the progress files the actions keep under
 // renders/jobs/ (the app pushes each change, so the bars move without polling).
 import { Button, formatAgo, formatBytes, formatDuration, Meter, Skeleton, StatusDot, useFiles, useJsonFile, useNow, type DashboardFile } from '@dashagent/dashboard';
-import { useStudio } from './studio';
+import { useOpenVideo } from './studio';
 import { clock } from './format';
 
 export interface Job {
@@ -38,7 +38,7 @@ export function JobRow({ path, onOpen }: { path: string; onOpen?: (job: Job) => 
   const file = useJsonFile<Job>(path);
   const job = file.data;
   const now = useNow(Boolean(job && (job.status === 'running' || job.status === 'queued')));
-  const { setVideo } = useStudio();
+  const openVideo = useOpenVideo();
   if (!job) return <Skeleton className="h-12 w-full" />;
   const stale = isStale(job, now);
   const active = !stale && (job.status === 'running' || job.status === 'queued');
@@ -66,7 +66,7 @@ export function JobRow({ path, onOpen }: { path: string; onOpen?: (job: Job) => 
           </Button>
         )}
         {job.video && !onOpen && (
-          <Button size="sm" variant="ghost" onClick={() => setVideo(job.video)}>
+          <Button size="sm" variant="ghost" onClick={() => job.video && openVideo(job.video)}>
             Open
           </Button>
         )}

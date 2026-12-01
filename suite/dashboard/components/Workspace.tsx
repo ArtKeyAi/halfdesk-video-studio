@@ -189,6 +189,11 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
           <WorkflowButton workflow="make-video" inputs={{ slug, title: field(row, 'title'), format: field(row, 'format') || 'short' }}>
             Finish with the agents
           </WorkflowButton>
+          {field(row, 'format') === 'long' && row && (
+            <WorkflowButton workflow="repurpose" collection="videos" record={row} inputs={{ slug }}>
+              Cut shorts
+            </WorkflowButton>
+          )}
           <Button variant="ghost" onClick={() => void revealFile({ path: `videos/${slug}` }).catch(() => undefined)}>
             Show folder
           </Button>
@@ -321,6 +326,9 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
       <ActionButton name="voiceover" inputs={{ slug, engine: 'auto' }} size="sm" variant="secondary">
         {voice ? 'Voice again' : 'Make voiceover'}
       </ActionButton>
+      <ActionButton name="voiceover-cloud" inputs={{ slug }} size="sm" variant="secondary">
+        Studio voice (paid)
+      </ActionButton>
       <ActionButton name="find-footage" inputs={{ slug }} size="sm" variant="secondary">
         Find footage
       </ActionButton>
@@ -414,6 +422,18 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
   );
 }
 
+/** Your own recording for this video: its speech becomes the video's captions and timings. */
+function Recording({ slug }: { slug: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <ActionButton name="transcribe" inputs={{ slug, language: 'auto' }} variant="secondary">
+        Transcribe a recording
+      </ActionButton>
+      <span className="text-caption text-fg-tertiary">Your own voice or talking-head file: its speech becomes timed captions (needs a whisper model; Setup shows how).</span>
+    </div>
+  );
+}
+
 function MediaTab({ slug }: { slug: string }) {
   const assets = useCollection('assets', { where: { video: slug }, limit: 500 });
   if (assets.error) return <Notice tone="failed">{assets.error}</Notice>;
@@ -421,13 +441,18 @@ function MediaTab({ slug }: { slug: string }) {
   const rows = assets.data ?? [];
   if (rows.length === 0) {
     return (
-      <EmptyState icon={PlayIcon} title="No media for this video yet" action={<ActionButton name="find-footage" inputs={{ slug }}>Find footage</ActionButton>}>
-        Find footage fills the storyboard's footage and photo scenes from Pexels and Pixabay (free keys in Connect), each with its credit.
-      </EmptyState>
+      <div className="flex flex-col gap-6">
+        <EmptyState icon={PlayIcon} title="No media for this video yet" action={<ActionButton name="find-footage" inputs={{ slug }}>Find footage</ActionButton>}>
+          Find footage fills the storyboard's footage and photo scenes from Pexels and Pixabay (free keys in Connect), each with its credit.
+        </EmptyState>
+        <Recording slug={slug} />
+      </div>
     );
   }
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+    <div className="flex flex-col gap-6">
+      <Recording slug={slug} />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
       {rows.map((row) => (
         <div key={row.id} className="flex min-w-0 flex-col gap-2 rounded-md border border-border p-3">
           <Thumb path={field(row, 'path')} preview={field(row, 'preview') || undefined} kind={field(row, 'kind')} />
@@ -442,6 +467,7 @@ function MediaTab({ slug }: { slug: string }) {
           </span>
         </div>
       ))}
+      </div>
     </div>
   );
 }
