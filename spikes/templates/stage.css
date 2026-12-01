@@ -1,0 +1,101 @@
+/* The stage every motion scene draws on. Brand colours and the font come in as variables. */
+:root {
+  --ink: #101114;
+  --paper: #f4f1ea;
+  --accent: #ff5a1f;
+  --accent-ink: #101114;
+  --font: 'Segoe UI Variable Display', 'Segoe UI', Bahnschrift, 'Helvetica Neue', Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  background: #000;
+  overflow: hidden;
+}
+body.transparent,
+html[style*='transparent'] {
+  background: transparent;
+}
+#stage {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--paper);
+  background: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+body.transparent #stage {
+  background: transparent;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+}
+.w {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Title card */
+.title-card {
+  padding: 0 9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35em;
+}
+.title-card .bar {
+  width: 14%;
+  height: 0.9%;
+  min-height: 8px;
+  background: var(--accent);
+  transform-origin: left center;
+  margin-bottom: 2.2%;
+}
+.title-card h1 {
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+}
+.title-card p {
+  font-weight: 500;
+  line-height: 1.25;
+  color: color-mix(in srgb, var(--paper) 72%, transparent);
+}
+
+/* Kinetic words */
+.kinetic {
+  padding: 0 8%;
+}
+.kinetic .screen {
+  position: absolute;
+  inset: 0;
+  padding: 0 8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.kinetic .line {
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+}
+.kinetic .w.em {
+  color: var(--accent-ink);
+  background: var(--accent);
+  padding: 0 0.14em;
+  border-radius: 0.08em;
+}
