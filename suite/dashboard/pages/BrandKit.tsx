@@ -144,7 +144,7 @@ function merged(raw: Raw, brand: Brand, logo: string): Raw {
   };
 }
 
-const isMissing = (error: string | null) => Boolean(error && /not found|no such|enoent|missing|does ?n[o']t exist|can.t find|cannot find|no file/i.test(error));
+const isMissing = (error: string | null) => Boolean(error && /there is no|there.s no|not found|no such|enoent|missing|does ?n[o'’]t exist|isn.t there|can.t find|cannot find|no file/i.test(error));
 
 /** A section's form, capped at 640px. */
 function Form({ children }: { children: ReactNode }) {

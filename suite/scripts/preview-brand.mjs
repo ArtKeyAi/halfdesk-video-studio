@@ -15,6 +15,9 @@ const STILLS = [
   ['stat', 2.4, { value: '1:8', label: 'one number that matters', source: 'Where it comes from' }],
   ['list', 4.8, { title: 'Three steps', items: ['First, this', 'Then that', 'Last, the payoff'] }],
   ['quote', 3.5, { quote: 'A real line from a real person.', by: 'Who said it' }],
+  ['compare', 3.0, { left: 'Before', right: 'After', leftLabel: 'This', rightLabel: 'That' }],
+  ['callout', 1.0, { text: 'One word' }],
+  ['end-screen', 2.0, { title: 'Watch this next', cta: 'Subscribe for more', seconds: 4 }],
 ];
 
 await main(async () => {

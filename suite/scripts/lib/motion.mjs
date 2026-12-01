@@ -21,7 +21,17 @@ function write(stream, chunk) {
  * Renders one scene. `transparent` gives a .mov with alpha (PNG frames), else an H.264 .mp4 (JPEG frames).
  * `onProgress(done, total)` is called as frames go. Returns { duration, frames, msPerFrame }.
  */
-export async function renderScene({ template, props = {}, width, height, fps = 30, brand = {}, transparent = false, out, duration: wanted, onProgress, browser: shared }) {
+/** Renders a scene, once more on a fresh page if the first try fails (a renderer can crash when memory is short). */
+export async function renderScene(options) {
+  try {
+    return await renderSceneOnce(options);
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    return renderSceneOnce(options);
+  }
+}
+
+async function renderSceneOnce({ template, props = {}, width, height, fps = 30, brand = {}, transparent = false, out, duration: wanted, onProgress, browser: shared }) {
   const own = shared ? null : await launch();
   const browser = shared ?? own;
   let ffmpeg;
