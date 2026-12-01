@@ -162,5 +162,5 @@ export function apiBase(real) {
   const fake = process.env.STUDIO_API_BASE;
   if (!fake) return real;
   const url = new URL(real);
-  return `${fake.replace(/\/+$/, '')}/${url.host}${url.pathname.replace(/\/+$/, '')}`;
+  return `${fake.replace(/\/+$/, '')}/${url.host}${url.pathname}`;
 }

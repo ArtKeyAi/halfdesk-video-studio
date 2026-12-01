@@ -6,7 +6,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch } from './browser.mjs';
 import { groupWords, STYLES, toAss, toSrt } from './captions.mjs';
-import { pickEncoder, renderEdit } from './edit.mjs';
+import { pickEncoder, probe, renderEdit } from './edit.mjs';
 import { renderScene, STAGE } from './motion.mjs';
 
 export const SIZES = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080] };
@@ -133,7 +133,15 @@ export async function composeVideo({ root, dir, out, quality = 'draft', aspect: 
       const duration = scene.voiced ? scene.end - scene.start : scene.seconds ?? 3;
       const visual = scene.visual ?? { kind: 'color' };
       const transition = scene.transition && scene.transition !== 'cut' ? { type: scene.transition, duration: 0.35 } : { type: 'cut' };
-      const asset = visual.asset ? resolve(root, visual.asset) : null;
+      let asset = visual.asset ? resolve(root, visual.asset) : null;
+      // A file that isn't readable media (a cut-off download) shows the scene's words instead of failing the render.
+      if (asset && existsSync(asset) && ['footage', 'photo', 'ai-image', 'file'].includes(visual.kind)) {
+        const facts = await probe(asset).catch(() => null);
+        if (!facts || !facts.width) {
+          warnings.push(`Scene "${scene.id}": ${visual.asset} isn't readable media, so it shows its words.`);
+          asset = null;
+        }
+      }
       let clip;
       if ((visual.kind === 'footage' || visual.kind === 'file') && asset && existsSync(asset)) {
         clip = { type: 'footage', file: asset, from: visual.from ?? 0 };

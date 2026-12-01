@@ -36,7 +36,8 @@ await main(async () => {
       });
     }
     job.finish({ added: picks.length });
-    done(picks.length ? `Added ${picks.length} ${kind === 'music' ? 'tracks' : kind === 'photo' ? 'photos' : 'clips'} for "${query}".` : `Nothing new found for "${query}".`, { added: picks.length });
+    const noun = { music: ['track', 'tracks'], photo: ['photo', 'photos'], footage: ['clip', 'clips'] }[kind];
+    done(picks.length ? `Added ${picks.length} ${picks.length === 1 ? noun[0] : noun[1]} for "${query}".` : `Nothing new found for "${query}".`, { added: picks.length });
   } catch (error) {
     job.failed(error);
     throw error;

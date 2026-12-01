@@ -1,7 +1,8 @@
 // Find footage: for each footage or photo scene of a video's storyboard that has no media yet, finds free stock
 // footage or a photo for its query (Pexels, then Pixabay), downloads it with its credit, and fills the scene.
 // Scenes it can't fill stay as they are (the render shows their words). `node scripts/find-footage.mjs <slug>`.
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
+import { probe } from './lib/edit.mjs';
 import { join } from 'node:path';
 import { startJob } from './lib/jobs.mjs';
 import { download, extensionOf, keysSet, searchStock } from './lib/stock.mjs';
@@ -45,6 +46,13 @@ await main(async () => {
       const target = join(dir, 'media', `${pick.id}.${extensionOf(pick)}`);
       job.update((i + 0.5) / wanted.length, `Downloading ${pick.credit}`);
       await download(pick.url, target);
+      // Keep only files that are real media.
+      const facts = await probe(target).catch(() => null);
+      if (!facts?.width) {
+        rmSync(target, { force: true });
+        problems.push(`The file for "${query}" wasn't readable media.`);
+        continue;
+      }
       let preview = null;
       if (pick.preview) {
         preview = join(ROOT, 'media', 'previews', `${pick.id}.jpg`);
