@@ -102,7 +102,10 @@ export function BrandDocuments() {
   const [tab, setTab] = useState('profile');
   const [error, setError] = useState<string | null>(null);
   return (
-    <Section title="Channel and voice" description="What the writers read before every script. Edit them in your own editor; this page updates as you save.">
+    <Section
+      title="Channel and voice"
+      description="What the writers read before every script. Experience is the only place first-hand stories come from: the studio never invents them. Edit them in your own editor; this page updates as you save."
+    >
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           {DOCS.map((doc) => (

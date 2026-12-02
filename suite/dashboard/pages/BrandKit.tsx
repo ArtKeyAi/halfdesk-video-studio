@@ -179,14 +179,20 @@ function Toggle({ id, label, hint, checked, onChange }: { id: string; label: str
   );
 }
 
-/** A colour: the picker and its hex, which takes #rgb or #rrggbb. */
+/** A colour: the picker and its hex. Six digits apply as you type; #rgb expands when you leave the field. */
 function ColorField({ id, label, hint, value, onChange }: { id: string; label: string; hint: string; value: string; onChange: (value: string) => void }) {
   const [text, setText] = useState(value);
-  useEffect(() => setText(value), [value]);
+  const [editing, setEditing] = useState(false);
+  // The picker (or Discard) changes the value: show it, unless you're typing in the field.
+  useEffect(() => {
+    if (!editing) setText(value);
+  }, [value, editing]);
   const expand = (t: string) => (/^#[0-9a-f]{3}$/i.test(t) ? `#${t[1]}${t[1]}${t[2]}${t[2]}${t[3]}${t[3]}` : t);
-  const valid = HEX.test(expand(text.trim()));
+  const full = expand(text.trim());
+  const valid = HEX.test(full);
+  const showError = !valid && (!editing || text.trim().length >= 7);
   return (
-    <Field id={id} label={label} hint={hint} error={valid ? null : 'A colour is # and six hex digits, such as #16120f.'}>
+    <Field id={id} label={label} hint={hint} error={showError ? 'A colour is # and six hex digits, such as #16120f.' : null}>
       <div className="flex items-center gap-2">
         <input
           type="color"
@@ -201,18 +207,54 @@ function ColorField({ id, label, hint, value, onChange }: { id: string; label: s
           value={text}
           spellCheck={false}
           maxLength={7}
-          invalid={!valid}
-          className="text-mono"
+          invalid={showError}
+          className="font-mono text-mono"
           style={{ maxWidth: 120 }}
+          onFocus={() => setEditing(true)}
           onChange={(event) => {
             const next = event.target.value;
             setText(next);
-            const full = expand(next.trim());
-            if (HEX.test(full)) onChange(full.toLowerCase());
+            if (HEX.test(next.trim())) onChange(next.trim().toLowerCase());
+          }}
+          onBlur={() => {
+            setEditing(false);
+            if (valid) {
+              onChange(full.toLowerCase());
+              setText(full.toLowerCase());
+            }
           }}
         />
       </div>
     </Field>
+  );
+}
+
+/** A number typed freely (empty or a lone minus while you type), kept within its range when it parses. */
+function NumberField({ id, value, min, max, step, onChange }: { id: string; value: number; min: number; max: number; step: number; onChange: (value: number) => void }) {
+  const [text, setText] = useState(String(value));
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    if (!editing) setText(String(value));
+  }, [value, editing]);
+  return (
+    <Input
+      id={id}
+      type="number"
+      inputMode="decimal"
+      min={min}
+      max={max}
+      step={step}
+      value={text}
+      style={{ maxWidth: 120 }}
+      onFocus={() => setEditing(true)}
+      onChange={(event) => {
+        const next = event.target.value;
+        setText(next);
+        const number = Number(next);
+        if (next.trim() !== '' && Number.isFinite(number)) onChange(Math.min(max, Math.max(min, number)));
+      }}
+      onBlur={() => setEditing(false)}
+    />
   );
 }
 
@@ -256,11 +298,13 @@ function FormSkeleton() {
 
 export function BrandKit() {
   const file = useJsonFile<Raw>(PATH);
-  const logos = useFiles('brand/logo.*');
+  const brandFiles = useFiles('brand/*');
   const raw = obj(file.data);
   const rawKey = JSON.stringify(raw);
-  const settled = !file.loading || file.data !== undefined || file.error !== null;
-  const missing = !file.data && isMissing(file.error);
+  // Missing: the folder's listing has no brand.json (or the read said so), so the form starts from the defaults.
+  const listed = brandFiles.data ? brandFiles.data.some((f) => f.path === PATH) : null;
+  const missing = !file.data && (listed === false || isMissing(file.error));
+  const settled = missing || !file.loading || file.data !== undefined || file.error !== null;
   const readError = file.error && !missing ? file.error : null;
 
   const [draft, setDraft] = useState<Brand | null>(null);
@@ -281,7 +325,7 @@ export function BrandKit() {
   }, [rawKey, settled]);
 
   const dirty = draft !== null && JSON.stringify(draft) !== base;
-  const logoFile = (logos.data ?? []).find((f) => /\.(png|jpe?g|webp|svg)$/i.test(f.path)) ?? null;
+  const logoFile = (brandFiles.data ?? []).find((f) => /^brand\/logo\.(png|jpe?g|webp|svg)$/i.test(f.path)) ?? null;
   const logoSrc = logoFile ? `${fileUrl(logoFile.path)}${bust(logoFile.modifiedAt)}` : null;
 
   const set = (change: (brand: Brand) => Brand) => {
@@ -428,16 +472,7 @@ export function BrandKit() {
               <Toggle id="intro-on" label="Open with an intro" hint="Your channel’s name over your colours, before the first word." checked={draft.intro.enabled} onChange={(on) => set((b) => ({ ...b, intro: { ...b.intro, enabled: on } }))} />
               {draft.intro.enabled && (
                 <Field id="intro-seconds" label="Intro length" hint="In seconds. Short openers keep people watching: 2 to 3 is plenty.">
-                  <Input
-                    id="intro-seconds"
-                    type="number"
-                    min={1}
-                    max={8}
-                    step={0.1}
-                    value={draft.intro.seconds}
-                    style={{ maxWidth: 120 }}
-                    onChange={(e) => set((b) => ({ ...b, intro: { ...b.intro, seconds: numOr(e.target.valueAsNumber, b.intro.seconds) } }))}
-                  />
+                  <NumberField id="intro-seconds" min={1} max={8} step={0.1} value={draft.intro.seconds} onChange={(v) => set((b) => ({ ...b, intro: { ...b.intro, seconds: v } }))} />
                 </Field>
               )}
               <div className="border-t border-border" />
@@ -451,16 +486,7 @@ export function BrandKit() {
                     <Input id="outro-cta" value={draft.outro.cta} maxLength={100} placeholder="Subscribe for more" onChange={(e) => set((b) => ({ ...b, outro: { ...b.outro, cta: e.target.value } }))} />
                   </Field>
                   <Field id="outro-seconds" label="End screen length" hint="In seconds.">
-                    <Input
-                      id="outro-seconds"
-                      type="number"
-                      min={1}
-                      max={10}
-                      step={0.5}
-                      value={draft.outro.seconds}
-                      style={{ maxWidth: 120 }}
-                      onChange={(e) => set((b) => ({ ...b, outro: { ...b.outro, seconds: numOr(e.target.valueAsNumber, b.outro.seconds) } }))}
-                    />
+                    <NumberField id="outro-seconds" min={1} max={10} step={0.5} value={draft.outro.seconds} onChange={(v) => set((b) => ({ ...b, outro: { ...b.outro, seconds: v } }))} />
                   </Field>
                 </>
               )}
@@ -509,16 +535,7 @@ export function BrandKit() {
                 <Input id="voice-name" value={draft.voice.voice} spellCheck={false} placeholder="The engine’s default" onChange={(e) => set((b) => ({ ...b, voice: { ...b.voice, voice: e.target.value } }))} />
               </Field>
               <Field id="voice-rate" label="Speed" hint="From −10 (slow) to 10 (fast); 0 is the voice’s own pace.">
-                <Input
-                  id="voice-rate"
-                  type="number"
-                  min={-10}
-                  max={10}
-                  step={1}
-                  value={draft.voice.rate}
-                  style={{ maxWidth: 120 }}
-                  onChange={(e) => set((b) => ({ ...b, voice: { ...b.voice, rate: Math.max(-10, Math.min(10, numOr(e.target.valueAsNumber, b.voice.rate))) } }))}
-                />
+                <NumberField id="voice-rate" min={-10} max={10} step={1} value={draft.voice.rate} onChange={(v) => set((b) => ({ ...b, voice: { ...b.voice, rate: Math.round(v) } }))} />
               </Field>
               <VoicePreview engine={draft.voice.engine} voice={draft.voice.voice} />
             </Form>

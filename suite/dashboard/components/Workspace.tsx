@@ -601,6 +601,10 @@ function ThumbnailsTab({ slug, row }: { slug: string; row: RecordRow | undefined
 function MarkPublished({ release }: { release: RecordRow }) {
   const [url, setUrl] = useState(field(release, 'url'));
   const [saving, setSaving] = useState(false);
+  const save = () => {
+    setSaving(true);
+    void upsertRecord({ collection: 'releases', id: release.id, fields: { status: 'published', url: url.trim() } }).finally(() => setSaving(false));
+  };
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -609,20 +613,25 @@ function MarkPublished({ release }: { release: RecordRow }) {
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-full max-w-xs">
-        <form
-          className="flex flex-col gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSaving(true);
-            void upsertRecord({ collection: 'releases', id: release.id, fields: { status: 'published', url: url.trim() } }).finally(() => setSaving(false));
-          }}
-        >
+        {/* No <form>: the app's frame doesn't allow form submission, so Save is a click or Enter. */}
+        <div className="flex flex-col gap-2">
           <span className="text-label">Where it's live</span>
-          <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" aria-label="Link" />
-          <LoadingButton type="submit" size="sm" loading={saving}>
+          <Input
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                save();
+              }
+            }}
+            placeholder="https://"
+            aria-label="Link"
+          />
+          <LoadingButton size="sm" loading={saving} onClick={save}>
             Save
           </LoadingButton>
-        </form>
+        </div>
       </PopoverContent>
     </Popover>
   );

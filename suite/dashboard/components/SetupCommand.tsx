@@ -67,8 +67,9 @@ export interface Check {
 }
 
 export function CheckRow({ check }: { check: Check }) {
-  // What's needed shows its fix at once; an optional item keeps it behind "How to add it".
-  const [open, setOpen] = useState(check.tone === 'failed');
+  // What's missing and needed shows its fix at once; an optional item keeps it behind "How to add it".
+  const [open, setOpen] = useState(false);
+  const shown = check.tone === 'failed' || open;
   return (
     <div className="flex min-w-0 gap-3 px-4 py-3">
       <span className="flex shrink-0 items-center" style={{ height: 20 }}>
@@ -90,7 +91,7 @@ export function CheckRow({ check }: { check: Check }) {
             </Button>
           </div>
         )}
-        {check.fix && open && <div className="mt-1 flex min-w-0 flex-col gap-3 pb-1">{check.fix}</div>}
+        {check.fix && shown && <div className="mt-1 flex min-w-0 flex-col gap-3 pb-1">{check.fix}</div>}
       </div>
     </div>
   );
