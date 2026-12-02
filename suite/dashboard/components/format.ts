@@ -111,7 +111,28 @@ export function slugify(text: string): string {
   );
 }
 
+/** A slug no other row uses: "bloom", then "bloom-2", "bloom-3"… */
+export function uniqueSlug(base: string, taken: Iterable<string>): string {
+  const used = new Set(taken);
+  if (!used.has(base)) return base;
+  let n = 2;
+  while (used.has(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
+}
+
 export const sentence = (value: string) => (value ? value.charAt(0).toUpperCase() + value.slice(1) : value);
+
+/** A slug read as words, for a row whose title we don't have: "why-things-dont-break" → "Why things dont break". */
+export const humanize = (slug: string) => sentence(slug.replace(/[-_]+/g, ' ').trim());
+
+/**
+ * An idea's score out of 100, the ideas collection's scale. A row scored on the rubric's 1–10 scale (8.3) reads as 83,
+ * so older rows and new ones compare.
+ */
+export function ideaScore(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null;
+  return Math.round(Math.min(100, value <= 10 ? value * 10 : value));
+}
 
 /** A cache-busting file URL suffix, so a re-rendered file with the same name plays its new version. */
 export const bust = (modifiedAt: number | string | undefined) => (modifiedAt ? `?v=${encodeURIComponent(String(modifiedAt))}` : '');

@@ -1,7 +1,7 @@
 // A status in sentence case, with a dot only where the value is a state: done (green), needs you (amber), failed
 // (red), working (green, pulsing). Every other value stays grey text.
 import { StatusDot, type StatusTone } from '@halfdesk/dashboard';
-import { sentence } from './format';
+import { ideaScore, sentence } from './format';
 
 const VIDEO: Record<string, { tone?: StatusTone; pulse?: boolean; label?: string }> = {
   published: { tone: 'running', label: 'Published' },
@@ -35,7 +35,21 @@ export function ReleaseStatus({ value }: { value: unknown }) {
   return <StatusLabel value={status} {...(RELEASE[status] ?? {})} />;
 }
 
-/** A score out of 100, with the failed dot under 60 and the waiting dot under 80. */
+/**
+ * An idea's strength out of 100, as plain figures: a weak idea isn't a failure, so no dot. A row written on the
+ * rubric's 1–10 scale (8.3) reads as 83.
+ */
+export function IdeaScore({ value }: { value: unknown }) {
+  const score = ideaScore(value);
+  if (score === null) return <span className="text-fg-tertiary">–</span>;
+  return (
+    <span className="tabular-nums" title={`${score} out of 100`}>
+      {score}
+    </span>
+  );
+}
+
+/** A check's score out of 100 (reads human, a thumbnail on a phone), with the failed dot under 60 and the waiting dot under 80. */
 export function Score({ value }: { value: unknown }) {
   if (typeof value !== 'number') return <span className="text-fg-tertiary">–</span>;
   const tone: StatusTone | undefined = value < 60 ? 'failed' : value < 80 ? 'waiting' : undefined;

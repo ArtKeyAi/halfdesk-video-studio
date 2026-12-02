@@ -1,5 +1,7 @@
 // The first run: welcome, the channel, its look, the tools on this computer, and a first video in about a minute.
-// It writes brand/profile.md and brand/brand.json, which every agent and action reads.
+// It writes brand/profile.md and brand/brand.json, which every agent and action reads. Coming back to it (after Back,
+// or a visit to another page) shows what's already saved, and saving changes only what it asks: the brand kit's other
+// settings and the profile's pillars stay as they are.
 import {
   ActionButton,
   Button,
@@ -15,6 +17,7 @@ import {
   Skeleton,
   StatusDot,
   Textarea,
+  useFile,
   useFiles,
   WorkflowButton,
   writeFile,
@@ -22,8 +25,10 @@ import {
 } from '@halfdesk/dashboard';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PLATFORMS } from './format';
+import { errorText, PlatformPicker } from './Forms';
 import { JobRow, useFreshFiles, useJobFiles } from './Jobs';
 import { VideoPlayer } from './Media';
+import { mergeProfile, parseProfile, TONES, type Tone } from './profile';
 
 type Preset = { id: string; label: string; ink: string; paper: string; accent: string; accentInk: string };
 const PRESETS: [Preset, ...Preset[]] = [
@@ -34,7 +39,6 @@ const PRESETS: [Preset, ...Preset[]] = [
   { id: 'paper', label: 'Paper', ink: '#f7f5f0', paper: '#151515', accent: '#e0443a', accentInk: '#ffffff' },
   { id: 'mono', label: 'Mono', ink: '#0f0f10', paper: '#f2f2f2', accent: '#ffffff', accentInk: '#0f0f10' },
 ];
-const TONES = ['conversational', 'energetic', 'calm', 'authoritative', 'playful'] as const;
 const CAPTIONS = [
   { value: 'pop', label: 'Pop' },
   { value: 'clean', label: 'Clean' },
@@ -42,29 +46,64 @@ const CAPTIONS = [
   { value: 'boxed', label: 'Boxed' },
 ] as const;
 const STEPS = ['Welcome', 'Your channel', 'Your look', 'Tools', 'First video'];
+const ALL_PLATFORMS = ['youtube', 'shorts', 'tiktok', 'reels'];
 
 interface Draft {
   name: string;
   topic: string;
   audience: string;
   platforms: string[];
-  tone: (typeof TONES)[number];
+  tone: Tone;
   preset: string;
   captions: string;
 }
 
-function profileText(d: Draft): string {
-  const platforms = d.platforms.map((p) => PLATFORMS[p]).join(', ') || 'not chosen yet';
-  return `---\nname: ${d.name}\ntone: ${d.tone}\n---\n# ${d.name}\n\n${d.topic.trim() || '(What the channel makes: add a line.)'}\n\n## Who it's for\n${d.audience.trim() || '(Who watches: add a line.)'}\n\n## Platforms\n${platforms}\n\n## Tone\n${d.tone.charAt(0).toUpperCase()}${d.tone.slice(1)}.\n\n## Pillars\n(The three or four topics the channel keeps coming back to. Find ideas uses them.)\n`;
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** The brand's own colours as a preset, when they aren't one of ours (the brand kit changed them). */
+function customPreset(colors: unknown): Preset | null {
+  if (!isRecord(colors)) return null;
+  const { ink, paper, accent, accentInk } = colors;
+  if (![ink, paper, accent].every((c) => typeof c === 'string' && HEX.test(c))) return null;
+  if (PRESETS.some((p) => p.ink === ink && p.paper === paper && p.accent === accent)) return null;
+  return { id: 'custom', label: 'Your colours', ink: ink as string, paper: paper as string, accent: accent as string, accentInk: typeof accentInk === 'string' && HEX.test(accentInk) ? accentInk : (ink as string) };
 }
 
-function Step({ title, children, footer }: { title: string; children: ReactNode; footer: ReactNode }) {
+function presetOf(colors: unknown): string {
+  if (customPreset(colors)) return 'custom';
+  const c = isRecord(colors) ? colors : {};
+  return PRESETS.find((p) => p.ink === c.ink && p.paper === c.paper && p.accent === c.accent)?.id ?? 'ember';
+}
+
+/** What brand.json already says, as the form's starting point. */
+function draftFrom(existing: Record<string, unknown> | null): Draft {
+  const platforms = Array.isArray(existing?.platforms) ? existing.platforms.filter((p): p is string => typeof p === 'string' && p in PLATFORMS) : null;
+  return {
+    name: typeof existing?.name === 'string' ? existing.name : '',
+    topic: '',
+    audience: '',
+    platforms: platforms ?? ALL_PLATFORMS,
+    tone: 'conversational',
+    preset: presetOf(existing?.colors),
+    captions: typeof existing?.captions === 'string' ? existing.captions : 'pop',
+  };
+}
+
+/** One step: a form, so Enter in a field does what the step's main button does. */
+function Step({ title, children, footer, onSubmit }: { title: string; children: ReactNode; footer: ReactNode; onSubmit: () => void }) {
   return (
-    <div className="flex flex-col gap-6">
+    <form
+      className="flex flex-col gap-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit();
+      }}
+    >
       <h2 className="text-title">{title}</h2>
       <div className="flex flex-col gap-4">{children}</div>
       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">{footer}</div>
-    </div>
+    </form>
   );
 }
 
@@ -204,75 +243,122 @@ function FirstVideo() {
 }
 
 export function Onboarding({ existing }: { existing: Record<string, unknown> | null }) {
-  const [step, setStep] = useState(0);
+  const [step, setStepNow] = useState(0);
+  const [furthest, setFurthest] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Draft>({
-    name: typeof existing?.name === 'string' ? existing.name : '',
-    topic: '',
-    audience: '',
-    platforms: ['youtube', 'shorts', 'tiktok', 'reels'],
-    tone: 'conversational',
-    preset: 'ember',
-    captions: typeof existing?.captions === 'string' ? existing.captions : 'pop',
-  });
+  // brand.json is loaded before this shows; the profile fills in the channel's words once, when it arrives.
+  const [draft, setDraft] = useState<Draft>(() => draftFrom(existing));
+  const [custom] = useState<Preset | null>(() => customPreset(existing?.colors));
+  const profile = useFile('brand/profile.md');
+  const [hydrated, setHydrated] = useState(false);
+  // The channel step was seen, so its answers are the user's: only then does saving touch the profile.
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (hydrated || (profile.data === undefined && !profile.error)) return;
+    setHydrated(true);
+    if (typeof profile.data !== 'string') return;
+    const saved = parseProfile(profile.data, PLATFORMS);
+    setDraft((d) => ({
+      ...d,
+      name: d.name || saved.name,
+      topic: d.topic || saved.topic,
+      audience: d.audience || saved.audience,
+      tone: saved.tone ?? d.tone,
+    }));
+  }, [hydrated, profile.data, profile.error]);
   const logo = useFiles('brand/logo.*').data?.[0];
-  const preset = PRESETS.find((p) => p.id === draft.preset) ?? PRESETS[0];
+  const presets = custom ? [custom, ...PRESETS] : PRESETS;
+  const preset = presets.find((p) => p.id === draft.preset) ?? PRESETS[0];
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
+  const setStep = (next: number) => {
+    setError(null);
+    if (next >= 1) setTouched(true);
+    setStepNow(next);
+    setFurthest((f) => Math.max(f, next));
+  };
   const save = async (onboarded: boolean) => {
+    if (saving) return false;
     setSaving(true);
     setError(null);
     try {
-      if (draft.name.trim()) await writeFile({ path: 'brand/profile.md', text: profileText({ ...draft, name: draft.name.trim() }) });
+      const name = draft.name.trim();
+      if (touched && name) {
+        const current = typeof profile.data === 'string' ? profile.data : null;
+        const text = mergeProfile(current, { name, topic: draft.topic, audience: draft.audience, platforms: draft.platforms, tone: draft.tone }, PLATFORMS);
+        if (text !== current) await writeFile({ path: 'brand/profile.md', text });
+      }
+      const base = existing ?? {};
+      // The defaults fill only what brand.json doesn't say yet: the brand kit's own settings stay.
       await writeJsonFile({
         path: 'brand/brand.json',
         data: {
-          ...(existing ?? {}),
-          name: draft.name.trim() || 'My channel',
-          colors: { ink: preset.ink, paper: preset.paper, accent: preset.accent, accentInk: preset.accentInk },
           logo: logo?.path ?? 'brand/logo.png',
           logoPosition: 'top-right',
           logoOnVideo: Boolean(logo),
-          captions: draft.captions,
           intro: { enabled: false, seconds: 2.6 },
           outro: { enabled: true, title: 'Watch this next', cta: 'Subscribe for more', seconds: 3 },
           music: { volume: 0.14, mood: draft.tone === 'energetic' ? 'upbeat, light' : 'warm, unhurried' },
           voice: { engine: 'auto', voice: '', rate: 0 },
+          ...base,
+          name: name || (typeof base.name === 'string' && base.name ? base.name : 'My channel'),
+          colors: { ...(isRecord(base.colors) ? base.colors : {}), ink: preset.ink, paper: preset.paper, accent: preset.accent, accentInk: preset.accentInk },
+          captions: draft.captions,
           platforms: draft.platforms,
           onboarded,
         },
       });
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(`Couldn't save your settings: ${errorText(e)}`);
       return false;
     } finally {
       setSaving(false);
     }
   };
-  const back = step > 0 ? <Button variant="ghost" onClick={() => setStep(step - 1)}>Back</Button> : null;
+  const back =
+    step > 0 ? (
+      <Button variant="ghost" onClick={() => setStep(step - 1)}>
+        Back
+      </Button>
+    ) : null;
+  const canReach = (i: number) => i !== step && i <= furthest && (i <= 1 || draft.name.trim() !== '');
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 py-6">
       <ol className="flex flex-wrap items-center gap-2" aria-label="Setup steps">
-        {STEPS.map((label, i) => (
-          <li key={label} className={`inline-flex items-center gap-1 rounded-sm px-2 py-1 text-label ${i === step ? 'bg-bg-emphasis text-fg' : i < step ? 'text-fg-secondary' : 'text-fg-tertiary'}`}>
-            {i < step && <CheckIcon width={12} height={12} />}
-            {label}
-          </li>
-        ))}
+        {STEPS.map((label, i) => {
+          const className = `inline-flex items-center gap-1 rounded-sm px-2 py-1 text-label ${i === step ? 'bg-bg-emphasis text-fg' : i < furthest || i < step ? 'text-fg-secondary' : 'text-fg-tertiary'}`;
+          const mark = i < furthest && i !== step && <CheckIcon width={12} height={12} />;
+          return (
+            <li key={label} aria-current={i === step ? 'step' : undefined}>
+              {canReach(i) ? (
+                <button type="button" className={`${className} cursor-pointer transition-colors duration-120`} onClick={() => setStep(i)}>
+                  {mark}
+                  {label}
+                </button>
+              ) : (
+                <span className={className}>
+                  {mark}
+                  {label}
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ol>
       <div className="rounded-md border border-border p-6">
         {step === 0 && (
           <Step
             title="Your video studio, on this computer"
+            onSubmit={() => setStep(1)}
             footer={
               <>
-                <Button variant="primary" onClick={() => setStep(1)}>
+                <Button type="submit" variant="primary">
                   Set up your channel
                 </Button>
-                <Button variant="ghost" onClick={() => void save(true)}>
+                <LoadingButton variant="ghost" loading={saving} onClick={() => void save(true)}>
                   Skip for now
-                </Button>
+                </LoadingButton>
               </>
             }
           >
@@ -287,10 +373,11 @@ export function Onboarding({ existing }: { existing: Record<string, unknown> | n
         {step === 1 && (
           <Step
             title="Your channel"
+            onSubmit={() => draft.name.trim() && setStep(2)}
             footer={
               <>
                 {back}
-                <Button variant="primary" disabled={!draft.name.trim()} onClick={() => setStep(2)}>
+                <Button type="submit" variant="primary" disabled={!draft.name.trim()}>
                   Continue
                 </Button>
               </>
@@ -298,7 +385,7 @@ export function Onboarding({ existing }: { existing: Record<string, unknown> | n
           >
             <div className="flex max-w-[640px] flex-col gap-4">
               <Field id="ob-name" label="Channel or business name">
-                <Input id="ob-name" value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder="Slow Coffee Club" />
+                <Input id="ob-name" value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder="Slow Coffee Club" autoFocus />
               </Field>
               <Field id="ob-topic" label="What you make" hint="One or two lines. The studio's ideas and scripts start from it.">
                 <Textarea id="ob-topic" rows={2} value={draft.topic} onChange={(e) => set('topic', e.target.value)} placeholder="Home coffee, done patiently: one method or one variable at a time." />
@@ -307,17 +394,7 @@ export function Onboarding({ existing }: { existing: Record<string, unknown> | n
                 <Input id="ob-audience" value={draft.audience} onChange={(e) => set('audience', e.target.value)} placeholder="People with a grinder and a kettle who want better coffee at home" />
               </Field>
               <Field id="ob-platforms" label="Where you post">
-                <div className="flex flex-wrap gap-2" id="ob-platforms">
-                  {Object.entries(PLATFORMS).map(([id, label]) => {
-                    const on = draft.platforms.includes(id);
-                    return (
-                      <Button key={id} size="sm" variant={on ? 'secondary' : 'ghost'} aria-pressed={on} className={on ? 'bg-bg-emphasis' : ''} onClick={() => set('platforms', on ? draft.platforms.filter((p) => p !== id) : [...draft.platforms, id])}>
-                        {on && <CheckIcon width={12} height={12} />}
-                        {label}
-                      </Button>
-                    );
-                  })}
-                </div>
+                <PlatformPicker id="ob-platforms" value={draft.platforms} onChange={(value) => set('platforms', value)} />
               </Field>
               <Field id="ob-tone" label="How it sounds">
                 <Segmented aria-label="Tone" value={draft.tone} onValueChange={(v) => set('tone', v)} options={TONES.map((t) => ({ value: t, label: t.charAt(0).toUpperCase() + t.slice(1) }))} />
@@ -328,16 +405,11 @@ export function Onboarding({ existing }: { existing: Record<string, unknown> | n
         {step === 2 && (
           <Step
             title="Your look"
+            onSubmit={() => void save(false).then((ok) => ok && setStep(3))}
             footer={
               <>
                 {back}
-                <LoadingButton
-                  variant="primary"
-                  loading={saving}
-                  onClick={() => {
-                    void save(false).then((ok) => ok && setStep(3));
-                  }}
-                >
+                <LoadingButton type="submit" variant="primary" loading={saving}>
                   Save and continue
                 </LoadingButton>
               </>
@@ -347,7 +419,7 @@ export function Onboarding({ existing }: { existing: Record<string, unknown> | n
               <div className="flex min-w-0 flex-1 flex-col gap-4">
                 <Field id="ob-colours" label="Colours">
                   <div className="flex flex-wrap gap-2" id="ob-colours">
-                    {PRESETS.map((p) => (
+                    {presets.map((p) => (
                       <button
                         key={p.id}
                         type="button"
@@ -383,16 +455,16 @@ export function Onboarding({ existing }: { existing: Record<string, unknown> | n
               </div>
               <LookPreview preset={preset} captions={draft.captions} name={draft.name} />
             </div>
-            {error && <Notice tone="failed">{error}</Notice>}
           </Step>
         )}
         {step === 3 && (
           <Step
             title="Tools on this computer"
+            onSubmit={() => setStep(4)}
             footer={
               <>
                 {back}
-                <Button variant="primary" onClick={() => setStep(4)}>
+                <Button type="submit" variant="primary">
                   Continue
                 </Button>
               </>
@@ -404,10 +476,11 @@ export function Onboarding({ existing }: { existing: Record<string, unknown> | n
         {step === 4 && (
           <Step
             title="Make your first video"
+            onSubmit={() => void save(true)}
             footer={
               <>
                 {back}
-                <LoadingButton loading={saving} onClick={() => void save(true)}>
+                <LoadingButton type="submit" loading={saving}>
                   Go to the studio
                 </LoadingButton>
               </>
@@ -417,6 +490,11 @@ export function Onboarding({ existing }: { existing: Record<string, unknown> | n
           </Step>
         )}
       </div>
+      {error && (
+        <Notice tone="failed" action={<Button onClick={() => setError(null)}>Dismiss</Button>}>
+          {error}
+        </Notice>
+      )}
     </div>
   );
 }

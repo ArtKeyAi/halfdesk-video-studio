@@ -37,6 +37,7 @@ import {
 } from '@halfdesk/dashboard';
 import { useState, type ReactNode } from 'react';
 import { clock, dayLabel, field, num, PLATFORMS, platformNames, sentence } from './format';
+import { seriesName, useSeriesNames } from './IdeaForms';
 import { Thumb, VideoPlayer } from './Media';
 import { Stages } from './StageBar';
 import { ReleaseStatus, Score, StatusLabel, VideoStatus } from './Status';
@@ -136,6 +137,7 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
   const media = scenes.filter((s) => ['footage', 'photo', 'ai-image', 'file'].includes(s.visual?.kind ?? ''));
   const found = media.filter((s) => s.visual?.asset).length;
   const aspect = field(row, 'aspect') || storyboard?.aspect || '9:16';
+  const names = useSeriesNames();
   return (
     <Grid columns="main-aside" gap={8}>
       <Section title="Latest render">
@@ -165,7 +167,7 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
               ['Voice', voice?.engine ? `${voice.engine === 'system' ? 'System voice' : sentence(voice.engine)}, ${clock(voice.duration)}` : 'Not voiced yet'],
               ['Scenes', scenes.length ? `${scenes.length}, ${media.length ? `${found} of ${media.length} with media` : 'all motion'}` : 'No storyboard yet'],
               ['Music', storyboard?.music?.credit ?? (storyboard?.music?.mood ? `Not found yet (${storyboard.music.mood})` : '–')],
-              ['Series', field(row, 'series') || '–'],
+              ['Series', seriesName(names, field(row, 'series')) || '–'],
               ['Goes out', dayLabel(row?.fields.publishDate)],
             ]}
           />

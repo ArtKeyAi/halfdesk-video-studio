@@ -3,6 +3,7 @@
   "private": true,
   "description": "Video Studio: an AI Suite for Halfdesk. The suite is in suite/.",
   "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/*.test.ts\"",
     "validate": "halfdesk validate",
     "dev": "halfdesk dev",
     "pack": "halfdesk pack"
