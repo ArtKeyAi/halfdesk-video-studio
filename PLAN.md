@@ -111,6 +111,7 @@ titles-thumbnails, publishing.
 | `storyboard` | slug | director writes `scenes.json` |
 | `package-video` | slug | packager: title and thumbnail variants, description, tags, chapters, `publish.md` |
 | `repurpose` | slug | long video → 3 shorts: `transcribe` if needed, director picks moments, renders 9:16 cuts |
+| `upload-youtube` | slug, privacy | uploads the latest final render with the YouTube MCP server's `upload_video` (a `publish` gate); sets the release uploaded |
 
 ### Actions (Node scripts, zero npm dependencies, run with the app's own Node)
 
@@ -125,7 +126,9 @@ titles-thumbnails, publishing.
 | `find-footage` | – | `PEXELS_API_KEY`, `PIXABAY_API_KEY` | per scene query: best clip or photo for the aspect, downloaded with credit and licence, `assets` rows, `scenes.json` filled |
 | `find-music` | – | – | Openverse audio, CC0 and CC BY only (commercial use), downloaded with credit |
 | `generate-image` | **money** "Make an AI image with your provider" ($0.04 per image) | `IMAGE_API_KEY` (reserved) | OpenAI-compatible images API |
-| `render-motion` | – | – | one HTML motion template → clip (mp4, or mov with alpha for overlays) |
+| `search-media` | – | `PEXELS_API_KEY`, `PIXABAY_API_KEY` | library search: footage, photos (Pexels, Pixabay) or music (Openverse), with credits |
+| `scan-media` | – | – | adds the user's own files in `media/uploads/` to Media |
+| `preview-brand` | – | – | renders the intro, end screen and a still of each motion template in the brand |
 | `render` | – | – | the edit: scenes → clips (footage cropped, photos with Ken Burns, motion scenes), xfade, voice, ducked music, captions burned, logo, intro and outro, loudnorm; queue lock; progress file; GPU encoder when it works |
 | `thumbnail` | – | – | thumbnail variants from HTML templates (a frame grab or a stock photo behind), mobile readability score, phone-size preview |
 | `sample-short` | – | – | the onboarding's first win, without an agent |
@@ -141,7 +144,7 @@ label: "Upload the video to YouTube" } } }`, and the read tools are `read`. With
 `PEXELS_API_KEY`, `PIXABAY_API_KEY` (free), `ELEVENLABS_API_KEY` (reserved by `voiceover-cloud`), `IMAGE_API_KEY`
 (reserved by `generate-image`), `IMAGE_API_URL` (not secret, default OpenAI's), `TTS_SERVER_URL` (not secret: a local
 OpenAI-compatible TTS server such as Kokoro-FastAPI), `FFMPEG_PATH` (not secret, when ffmpeg isn't on PATH),
-`STUDIO_API_BASE` (not secret, test only: points Pexels, Pixabay, Openverse and ElevenLabs at the fake sink).
+Tests point the scripts at the fake services with the environment variable `STUDIO_API_BASE` (not a declared key).
 
 **Requirements:** `tools: [ffmpeg]`, `gpu: helps`, notes on the browser and voices. Edge isn't on PATH and the app's
 `chrome` check doesn't count Edge, so the browser isn't declared: `check-tools` reports it.
@@ -184,7 +187,7 @@ for shorts.
   older than 30 s; jobs wait as `queued`.
 - **Thumbnails (`lib/thumbnail.mjs`):** HTML templates at 1280×720 (or 1080×1920 covers); readability measured in the
   page (text box height at 320 px wide, contrast of text vs the pixels behind it, words, the timestamp corner).
-- **Fake path:** `test-sink/sink.mjs` on 127.0.0.1:9620 fakes Pexels, Pixabay, Openverse and ElevenLabs with fixtures;
+- **Fake path:** `tools/test-sink.mjs` on 127.0.0.1:9621 fakes Pexels, Pixabay, Openverse and ElevenLabs with fixtures;
   `STUDIO_API_BASE` points the scripts at it.
 
 ## Sources (what we copy from where)
@@ -207,7 +210,7 @@ Clones are in `..\_sources\video-studio\<repo>\` (commits in `THIRD_PARTY.md`).
 | unconv/captacity (MIT) | lib/captions.mjs | caption grouping (fit function, no partial sentences) |
 | mifi/editly (MIT) | lib/edit.mjs | audio mixing approach (amix weights, normalisation) |
 | tungs/timesnap (BSD-3) | – (reference) | the seek-per-frame capture idea; our seek is our own timeline |
-| francozanardi/pycaps (MIT) | templates/captions-*.css | animated caption looks, for the HTML caption overlay |
+| francozanardi/pycaps (MIT) | – (reference) | caption looks; not copied |
 
 **Used as external programs only (never bundled):** ffmpeg (LGPL/GPL builds), Edge or Chrome, Kokoro through
 sherpa-onnx (Apache-2.0, but its espeak-ng parts are GPL-3) or Kokoro-FastAPI (Apache-2.0, espeak inside), Piper
@@ -225,27 +228,28 @@ Phase 1 (research and plan)
 - [x] Read the rules, AUTHORING, DESIGN, manifest, examples
 - [x] Clone sources, check licences, survey skills and code
 - [x] PLAN.md, DECISIONS.md, STATUS.md, sources table
-- [ ] Spikes: CDP frame capture (ms per frame at 16:9 and 9:16, same frame twice → same pixels), Windows voice with
+- [x] Spikes: CDP frame capture (ms per frame at 16:9 and 9:16, same frame twice → same pixels), Windows voice with
   word timings, ffmpeg edit with xfade, ducking, captions and progress
 
 Phase 2 (build, once the kit is READY)
-- [ ] `dashagent new`; move spike code into `suite/scripts/lib/`
-- [ ] `suite.yaml`: collections, bundle, workflows, actions, gates, keys, requirements, parameters, outputs
-- [ ] AGENTS.md (SOP), 4 agents, 10 skills (copied and adapted, with attribution)
-- [ ] Scripts: check-tools, voice-sample, check-script, voiceover, voiceover-cloud, transcribe, find-footage,
-  find-music, generate-image, render-motion, render, thumbnail, sample-short, export, delete-video, delete-render
-- [ ] Motion templates: title card, kinetic words, lower third, quote, list, stat callout, intro, outro, end screen,
+- [x] `dashagent new`; move spike code into `suite/scripts/lib/`
+- [x] `suite.yaml`: collections, bundle, workflows, actions, gates, keys, requirements, parameters, outputs
+- [x] AGENTS.md (SOP), 4 agents, 10 skills (copied and adapted, with attribution)
+- [x] Scripts: check-tools, voice-sample, check-script, voiceover, voiceover-cloud, transcribe, find-footage,
+  find-music, search-media, scan-media, generate-image, preview-brand, render, thumbnail, sample-short, export,
+  delete-video, delete-render
+- [x] Motion templates: title card, kinetic words, lower third, quote, list, stat callout, intro, outro, end screen,
   caption overlay
-- [ ] Test sink with fixtures; `.gitignore` for media
-- [ ] Demo data: a realistic channel with ideas, series, videos at every stage, releases, assets, renders and
+- [x] Test sink with fixtures; `.gitignore` for media
+- [x] Demo data: a realistic channel with ideas, series, videos at every stage, releases, assets, renders and
   thumbnails (small media made by our own pipeline)
-- [ ] Dashboard: App, Studio (+ onboarding), Ideas, Calendar, Videos (+ workspace), Media, Renders, Brand kit,
+- [x] Dashboard: App, Studio (+ onboarding), Ideas, Calendar, Videos (+ workspace), Media, Renders, Brand kit,
   Setup, Activity; components (Status, Waiting, StageBar, VideoPlayer, CalendarGrid, ProgressRow)
-- [ ] `dashagent validate` green
+- [x] `dashagent validate` green
 
 Phase 3 (prove it)
 - [ ] Screenshots of every page and the onboarding, light and dark, 1024 / 1280 / 1920, demo and empty; review against
   DESIGN.md
 - [ ] Test instance import: Setup and Connect show only real blockers; onboarding works
 - [ ] A real end-to-end run on the free path with Codex or OpenCode (short prompt), gates held
-- [ ] THIRD_PARTY.md, README.md, `.dsuite` packed; final report to the orchestrator
+- [x] THIRD_PARTY.md, README.md, `.dsuite` packed; final report to the orchestrator

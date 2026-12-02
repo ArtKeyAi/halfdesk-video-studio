@@ -48,3 +48,19 @@
     `delete-video` and `delete-render` wait at a `delete` gate.
 13. **Phase 1 spikes.** The engine scripts don't depend on the dev kit, so their riskiest parts (frame capture, voice
     timings, the ffmpeg edit) are proven in `spikes/` during Phase 1 and moved into `suite/scripts/` in Phase 2.
+14. **Captions burn only where the frame has no words of its own.** A motion scene that shows text (kinetic, stat,
+    list, quote…) gets no burned captions unless the storyboard asks; the `.srt` still holds every word, for upload.
+    Two text scenes in a row cut instead of dissolving, since each has its own entrance.
+15. **The free path is a full video.** Without stock keys, footage and photo scenes become kinetic type of their own
+    words, so a video always renders; `find-footage` fills them later when a key is added.
+16. **Hardware encoding is tested, not assumed.** `pickEncoder` encodes a 640×360 test with NVENC, QSV and AMF and
+    caches the first that works (320×240 failed NVENC here); any ffmpeg failure in a render retries once on libx264,
+    and a motion scene renders once more on a fresh page, because this machine runs out of memory under load.
+17. **Openverse is queried anonymously,** at most 20 results a request (more needs credentials), CC0, public domain
+    and CC BY only; a CC BY-NC track is never taken. Jamendo's `mp32` file type is saved as MP3.
+18. **Uploading YouTube is a workflow over the MCP server,** `upload-youtube`, so the upload is the server's own
+    `upload_video` call behind the `publish` override; no OAuth code lives in the suite.
+19. **No `<form onSubmit>` in the dashboard.** The app's frame doesn't allow form submission (SEO Studio's finding,
+    2026-12-02): saves are a button click or Enter.
+20. **Review-only hook.** `REVIEW` in `components/studio.tsx` opens a video's workspace on load for screenshots of the
+    workspace tabs (the screenshot command can't click). It is `null` in the suite.
