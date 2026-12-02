@@ -22,7 +22,7 @@ import {
 } from '@dashagent/dashboard';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PLATFORMS } from './format';
-import { JobRow, useJobFiles } from './Jobs';
+import { JobRow, useFreshFiles, useJobFiles } from './Jobs';
 import { VideoPlayer } from './Media';
 
 type Preset = { id: string; label: string; ink: string; paper: string; accent: string; accentInk: string };
@@ -159,7 +159,7 @@ function ToolsCheck() {
       <div className="divide-y divide-border rounded-md border border-border">
         {rows.map((row) => (
           <div key={row.title} className="flex items-start gap-3 px-4 py-3">
-            <span className="pt-1">
+            <span className="flex shrink-0 pt-2">
               <StatusDot tone={row.tone} />
             </span>
             <div className="flex min-w-0 flex-col">
@@ -181,7 +181,7 @@ function ToolsCheck() {
 function FirstVideo() {
   const jobs = useJobFiles(4);
   const sample = jobs.files.find((f) => f.path.includes('-sample-'));
-  const files = useFiles('videos/sample-short/renders/*.mp4');
+  const files = useFreshFiles('videos/sample-short/renders/*.mp4');
   const made = files.data?.[0];
   return (
     <div className="flex flex-col gap-4">

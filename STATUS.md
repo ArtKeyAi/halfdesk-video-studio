@@ -1,32 +1,36 @@
 # Status
 
-**Phase 2 (build) nearly done, Phase 3 starting, 2026-12-01 23:30.** The project is on the dev-kit template (suite in
-`suite/`), and `dashagent validate` is green. Built: `suite.yaml` (7 collections, the `videos` bundle, 11 workflows,
-17 actions with `money`, `publish` (YouTube MCP) and `delete` gates), the SOP, 4 agents, 10 skills (copied and
-adapted, logged in `THIRD_PARTY.md`), the engine (Edge frame capture, motion templates, local voices with word
-timings, captions, the ffmpeg edit with GPU encoding, stock, music, thumbnails with a phone-readability score, export),
-the demo channel (`tools/make-demo.mjs`), the fake outside services (`tools/test-sink.mjs`), and the dashboard (Studio
-with onboarding, Ideas, Videos with the video workspace, Renders, Activity; Calendar, Media, Brand kit and Setup by a
-subagent, in progress). Proven headless: sample short, voiceover, render (with footage and music from the fake),
-stock and music search, cloud voice, thumbnails, preview brand. Next: finish the screenshot matrix, the test-instance
-import (the shared app's lock is held by SEO Studio), one real agent run, pack. Blockers: none.
+**Phase 3 done, 2026-12-02 03:45.** `dashagent validate` is green (0 errors, 0 warnings) on the restaged CLI
+(`31d2…`), and `video-studio-0.1.0.dsuite` is packed (105 files, 260 KB, no data). Screenshots: `screenshots/matrix/`
+(every page, light and dark, at 1024, 1280 and 1920: 54 shots, no dashboard errors), `screenshots/` (worst and empty
+data), `screenshots/instance/` (the test app). Test app: the `.dsuite` imported with no agent (all 105 hashes match),
+Setup showed no blockers, and the five-step onboarding worked end to end. `check-tools` and `sample-short` ran inside the
+app's own runtime (Electron-as-Node, with NVENC): a 20 s short in about 30 s. Real agent run: Codex started Make video
+from the dashboard, planned the video and wrote its row, then waited at Manual mode's permission prompt to run a
+read-only command; I'm not allowed to approve an agent's permission request, so I stopped the run there. The `money`
+gate held: Studio voice waited, with its price on the studio's cost card, and was never approved. Blockers: none.
 
-**Stopped at 23:50 (usage limit).** Left, in order: (1) review and commit the subagent's Calendar, Media, Brand kit and
-Setup pages (it was still working; its edits may be uncommitted); (2) upgrade to the restaged CLI
-(`npm i -D <tgz>` again) and re-validate; (3) full screenshot matrix (light and dark, 1024/1280/1920, every page) and
-fix: Ideas' Status column clips "In production" at 1024; (4) test-instance import when `suites\_app\LOCK` is free
-(SEO Studio held it), drive the onboarding over DevTools, run `sample-short` there first (Electron-as-Node), then one
-short real agent run plus a gated action that is rejected; (5) test `transcribe` with `ggml-tiny.en` or list it
-untested; (6) update `PLAN.md` task boxes and action list (`preview-brand`, `upload-youtube`, no `STUDIO_API_BASE`
-key, pycaps unused) and `DECISIONS.md`; (7) set `REVIEW` back to null (it is) and delete `tools/review.sh`, stop the
-dev server (port 9620) and the sink (9621), `pack`, final report. Verified since the last status: real Openverse
-search, the sink paths for Pexels, Pixabay and ElevenLabs, a final 1:1 render, export, voiceover, gated actions exit 4.
+## Not tested, and why
+
+- A full agent-made video: Manual mode asks before each command Codex runs, and only a person may allow it (or choose
+  Auto mode). Everything after the agent (voice, footage, render, thumbnails, export) is tested as actions.
+- Kokoro (sherpa-onnx), Piper and a local voice server: not installed here; the system voice is tested.
+- Transcription (ffmpeg's whisper filter): no ggml model downloaded; the Windows model-path escaping is untested.
+- ElevenLabs, the images API, Pexels and Pixabay: only against the fake sink (no real keys may be used); Openverse is
+  tested for real.
+- The YouTube MCP upload: no server linked; its gate is declared, not exercised.
+- macOS and Linux paths (say, espeak-ng, Chrome discovery).
 
 ## App issues
 
 - The `chrome` requirement only finds Google Chrome, not Edge (which every Windows has), so a suite that renders with
   "a Chromium browser" can't declare it without a false blocker. Worked around: not declared; `check-tools` reports it.
-- `dashagent screenshot` can't reach a state behind a click (a row's detail view) and skips hidden pages. Worked
-  around for review only with a constant (`REVIEW` in `components/studio.tsx`, always null in the suite).
-- Dev kit under memory pressure: `screenshot` sometimes says "The dashboard never got ready", and the type check once
-  failed with "cannot allocate memory" while many sessions ran Edge at once. Retrying one at a time works.
+- The import review counts library modules a suite's actions import (`scripts/lib/*.mjs`) as "scripts without an
+  action" and "found, not declared" (16 here), which reads as a risk.
+- In the test app, files created after a dashboard page mounted (progress files, a new render) weren't pushed to
+  `useFiles`/`useJsonFile` until the page remounted; `dev` pushes them. Worked around: lists refresh when a run starts
+  or ends and every 1.5 s while one runs.
+- `dashagent screenshot` can't reach a state behind a click and skips hidden pages. Worked around for review with
+  `REVIEW` in `components/studio.tsx` (null in the suite).
+- Under memory pressure, `screenshot` sometimes says "The dashboard never got ready", and the type check once failed
+  with "cannot allocate memory". Retrying one at a time works.

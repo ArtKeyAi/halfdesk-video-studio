@@ -187,7 +187,7 @@ export function Studio() {
   }
   if (!brand.data || brand.data.onboarded !== true) return <Onboarding existing={brand.data ?? null} />;
   const rows = videos.data ?? [];
-  const inProduction = rows.filter((r) => IN_PRODUCTION.includes(field(r, 'status'))).length;
+  const inProduction = rows.filter((r) => IN_PRODUCTION.includes(field(r, 'status')) && field(r, 'status') !== 'ready').length;
   const ready = rows.filter((r) => field(r, 'status') === 'ready').length;
   const since = isoDay(new Date(Date.now() - 30 * 86_400_000));
   const published = rows.filter((r) => field(r, 'status') === 'published' && field(r, 'publishDate') >= since);
@@ -211,7 +211,7 @@ export function Studio() {
         <Metric
           label="Waiting for you"
           value={<span className="inline-flex items-center gap-2">{formatCount(waiting)}{waiting > 0 && <StatusDot tone="waiting" />}</span>}
-          hint={waiting > 0 ? 'Uploads, costs and deletes to approve' : 'Nothing to decide'}
+          hint={waiting > 0 ? 'Approvals and questions' : 'Nothing to decide'}
         />
       </Metrics>
       <Section title="Start something">

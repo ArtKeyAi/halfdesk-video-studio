@@ -1,6 +1,7 @@
 // Live work: renders, voiceovers and searches in progress, read from the progress files the actions keep under
 // renders/jobs/ (the app pushes each change, so the bars move without polling).
-import { Button, formatAgo, formatBytes, formatDuration, Meter, Skeleton, StatusDot, useFiles, useJsonFile, useNow, type DashboardFile } from '@dashagent/dashboard';
+import { Button, formatAgo, formatBytes, formatDuration, Meter, Skeleton, StatusDot, useActiveRuns, useFiles, useJsonFile, useNow, type DashboardFile } from '@dashagent/dashboard';
+import { useEffect } from 'react';
 import { useOpenVideo } from './studio';
 import { clock } from './format';
 
@@ -22,9 +23,31 @@ export interface Job {
   encoder?: string;
 }
 
+/**
+ * Files under a glob that stay current while actions run. The app may not push a file that appears after the page
+ * mounted (a progress file, a new render), so the list is refreshed when a run starts or ends, and every 1.5 s while
+ * one runs.
+ */
+export function useFreshFiles(glob: string) {
+  const files = useFiles(glob);
+  const runs = useActiveRuns().data ?? [];
+  const signature = runs.map((run) => `${run.id}:${run.status}`).join(',');
+  const active = runs.some((run) => run.status === 'running');
+  const { refresh } = files;
+  useEffect(() => {
+    void refresh();
+  }, [signature, refresh]);
+  useEffect(() => {
+    if (!active) return undefined;
+    const timer = setInterval(() => void refresh(), 1500);
+    return () => clearInterval(timer);
+  }, [active, refresh]);
+  return files;
+}
+
 /** The job files, newest first. */
 export function useJobFiles(limit = 12): { files: DashboardFile[]; loading: boolean; error: string | null } {
-  const files = useFiles('renders/jobs/*.json');
+  const files = useFreshFiles('renders/jobs/*.json');
   const sorted = [...(files.data ?? [])].sort((a, b) => b.modifiedAt - a.modifiedAt).slice(0, limit);
   return { files: sorted, loading: files.loading, error: files.error };
 }
@@ -37,6 +60,14 @@ export const isStale = (job: Job, now: number) => (job.status === 'running' || j
 export function JobRow({ path, onOpen }: { path: string; onOpen?: (job: Job) => void }) {
   const file = useJsonFile<Job>(path);
   const job = file.data;
+  // Progress files change many times a run; read again while the job works, in case a change isn't pushed.
+  const working = job?.status === 'running' || job?.status === 'queued';
+  const { refresh } = file;
+  useEffect(() => {
+    if (!working) return undefined;
+    const timer = setInterval(() => void refresh(), 1000);
+    return () => clearInterval(timer);
+  }, [working, refresh]);
   const now = useNow(Boolean(job && (job.status === 'running' || job.status === 'queued')));
   const openVideo = useOpenVideo();
   if (!job) return <Skeleton className="h-12 w-full" />;

@@ -248,8 +248,8 @@ Phase 2 (build, once the kit is READY)
 - [x] `dashagent validate` green
 
 Phase 3 (prove it)
-- [ ] Screenshots of every page and the onboarding, light and dark, 1024 / 1280 / 1920, demo and empty; review against
+- [x] Screenshots of every page and the onboarding, light and dark, 1024 / 1280 / 1920, demo and empty; review against
   DESIGN.md
-- [ ] Test instance import: Setup and Connect show only real blockers; onboarding works
-- [ ] A real end-to-end run on the free path with Codex or OpenCode (short prompt), gates held
+- [x] Test instance import: Setup and Connect show only real blockers; onboarding works
+- [x] A real end-to-end run on the free path with Codex or OpenCode (short prompt), gates held (partial: see STATUS.md)
 - [x] THIRD_PARTY.md, README.md, `.dsuite` packed; final report to the orchestrator
