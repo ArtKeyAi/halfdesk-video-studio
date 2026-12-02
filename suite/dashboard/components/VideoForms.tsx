@@ -58,12 +58,12 @@ function NewVideoForm({ onDone }: { onDone: () => void }) {
 
   const submit = async () => {
     setTried(true);
-    if (!title.trim() || lengthBad) return;
+    if (!title.trim() || lengthBad || !videos.data) return;
     setSaving(true);
     setError(null);
     try {
       // Its own slug, so a title like an older video's starts a new one instead of continuing that one.
-      const slug = uniqueSlug(slugify(title), (videos.data ?? []).map((r) => r.id));
+      const slug = uniqueSlug(slugify(title), videos.data.map((r) => r.id));
       await startRun({ workflow: 'make-video', inputs: { title: title.trim(), format, seconds: Math.round(length), platforms: platforms.join(', '), notes: notes.trim(), slug } });
       onDone();
     } catch (e) {
@@ -77,7 +77,7 @@ function NewVideoForm({ onDone }: { onDone: () => void }) {
       title="New video"
       description="The agents write the brief and script, storyboard it, voice it, find footage and music, render a draft and make thumbnails. Nothing is posted."
       submitLabel="Make video"
-      saving={saving}
+      saving={saving || !videos.data}
       error={error}
       onSubmit={() => void submit()}
     >

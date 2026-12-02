@@ -126,12 +126,12 @@ export const sentence = (value: string) => (value ? value.charAt(0).toUpperCase(
 export const humanize = (slug: string) => sentence(slug.replace(/[-_]+/g, ' ').trim());
 
 /**
- * An idea's score out of 100, the ideas collection's scale. A row scored on the rubric's 1–10 scale (8.3) reads as 83,
- * so older rows and new ones compare.
+ * An idea's score out of 100 (10 to 100), the ideas collection's scale. A row scored on the rubric's 1–10 scale (8.3)
+ * reads as 83, so older rows and new ones compare.
  */
 export function ideaScore(value: unknown): number | null {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null;
-  return Math.round(Math.min(100, value <= 10 ? value * 10 : value));
+  return Math.round(Math.min(100, value < 10 ? value * 10 : value));
 }
 
 /** A cache-busting file URL suffix, so a re-rendered file with the same name plays its new version. */

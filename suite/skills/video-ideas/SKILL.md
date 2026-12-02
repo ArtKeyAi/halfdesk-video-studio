@@ -98,7 +98,7 @@ Score each idea from 1 to 10 on four factors, then weight them:
 | Effort | 10% | Can the studio make it with what exists: the user's knowledge, their footage, stock, motion templates? 10 means easy. |
 
 `score` = (0.4 × impact + 0.3 × fit + 0.2 × discovery + 0.1 × effort) × 10, as a whole number from 10 to
-100: the ideas list's scale, so 7.6 out of 10 is saved as 76. Rank by score and make the top ones first. Show the four factor scores next to the total so the user can disagree with
+100: the ideas list's scale, so 7.6 out of 10 is saved as 76 (never as 7.6). Rank by score and make the top ones first. Show the four factor scores next to the total so the user can disagree with
 one of them.
 
 Judge discovery only from evidence: search data or comments the user gave you, or what a tool you can

@@ -67,14 +67,16 @@ function IdeaForm({ row, onDone }: { row: RecordRow | null; onDone: () => void }
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const scoreValue = score.trim() === '' ? null : Number(score);
-  const scoreBad = scoreValue !== null && (!Number.isFinite(scoreValue) || scoreValue < 0 || scoreValue > 100);
+  const scoreBad = scoreValue !== null && (!Number.isFinite(scoreValue) || scoreValue < 10 || scoreValue > 100);
+  // New slugs must not reuse a taken one, so saving waits until the lists are in.
+  const loading = !ideas.data || !videos.data;
   // The series list, plus the idea's own series if it's no longer there.
   const seriesOptions = [NO_SERIES, ...(series.data ?? []).map((r) => r.id)];
   if (seriesSlug !== NO_SERIES && !seriesOptions.includes(seriesSlug)) seriesOptions.push(seriesSlug);
 
   const submit = async () => {
     setTried(true);
-    if (!title.trim() || scoreBad) return;
+    if (!title.trim() || scoreBad || loading) return;
     setSaving(true);
     setError(null);
     try {
@@ -104,7 +106,7 @@ function IdeaForm({ row, onDone }: { row: RecordRow | null; onDone: () => void }
       title={row ? 'Edit idea' : 'New idea'}
       description={row ? 'Change the idea by hand. Make video uses what it says.' : 'Add an idea of your own. It joins the list with status new, ready for Make video.'}
       submitLabel={row ? 'Save idea' : 'Add idea'}
-      saving={saving}
+      saving={saving || loading}
       error={error}
       onSubmit={() => void submit()}
     >
@@ -137,7 +139,7 @@ function IdeaForm({ row, onDone }: { row: RecordRow | null; onDone: () => void }
         </Field>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field id="idea-score" label="Score" aside="Optional" hint="0 to 100: how strong it is." error={tried && scoreBad ? 'A score is a number from 0 to 100.' : null}>
+        <Field id="idea-score" label="Score" aside="Optional" hint="10 to 100: how strong it is." error={tried && scoreBad ? 'A score is a number from 10 to 100.' : null}>
           <Input id="idea-score" inputMode="numeric" value={score} onChange={(e) => setScore(e.target.value)} />
         </Field>
         {row && (
@@ -173,11 +175,11 @@ function SeriesForm({ row, onDone }: { row: RecordRow | null; onDone: () => void
 
   const submit = async () => {
     setTried(true);
-    if (!title.trim()) return;
+    if (!title.trim() || !series.data) return;
     setSaving(true);
     setError(null);
     try {
-      const id = row?.id ?? uniqueSlug(slugify(title), (series.data ?? []).map((r) => r.id));
+      const id = row?.id ?? uniqueSlug(slugify(title), series.data.map((r) => r.id));
       await upsertRecord({
         collection: 'series',
         id,
@@ -195,7 +197,7 @@ function SeriesForm({ row, onDone }: { row: RecordRow | null; onDone: () => void
       title={row ? 'Edit series' : 'New series'}
       description={row ? 'Change the series by hand. Plan episodes follows its format and cadence.' : 'A recurring show with its own cadence. Plan episodes then fills it with ideas.'}
       submitLabel={row ? 'Save series' : 'Add series'}
-      saving={saving}
+      saving={saving || !series.data}
       error={error}
       onSubmit={() => void submit()}
     >

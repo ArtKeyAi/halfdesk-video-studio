@@ -15,6 +15,7 @@ test('idea scores read out of 100, whichever scale the row was written on', () =
   assert.equal(ideaScore(7.6), 76);
   assert.equal(ideaScore(7.7), 77);
   assert.equal(ideaScore(64.4), 64);
+  assert.equal(ideaScore(10), 10, 'the lowest score on the 100 scale stays itself');
   assert.equal(ideaScore(140), 100);
   assert.equal(ideaScore(-1), null);
   assert.equal(ideaScore('8'), null);
