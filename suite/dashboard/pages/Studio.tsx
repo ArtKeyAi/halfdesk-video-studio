@@ -25,7 +25,7 @@ import { JobRow, useJobFiles } from '../components/Jobs';
 import { Onboarding } from '../components/Onboarding';
 import { StageBar } from '../components/StageBar';
 import { VideoStatus } from '../components/Status';
-import { useOpenVideo } from '../components/studio';
+import { useOpenVideo, VideoLink } from '../components/studio';
 import { Waiting } from '../components/Waiting';
 
 const count = (n: number | undefined) => (n === undefined ? '–' : formatCount(n));
@@ -87,9 +87,7 @@ function InProduction() {
           value: (row) => field(row, 'title'),
           render: (row) => (
             <span className="flex min-w-0 flex-col">
-              <span className="truncate font-medium" title={field(row, 'title')}>
-                {field(row, 'title')}
-              </span>
+              <VideoLink title={field(row, 'title') || row.id} onOpen={() => openVideo(row.id)} />
               <span className="truncate text-caption text-fg-tertiary">{`${field(row, 'format') === 'long' ? 'Long' : 'Short'} · ${platformNames(row.fields.platforms)}`}</span>
             </span>
           ),

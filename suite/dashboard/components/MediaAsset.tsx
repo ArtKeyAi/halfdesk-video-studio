@@ -56,12 +56,12 @@ export function creditNote(row: RecordRow): string {
   const source = field(row, 'source');
   const license = field(row, 'license');
   if (/\bcc[\s-]*by\b/i.test(license)) {
-    return 'CC BY means it must be credited. Export puts this credit in the video’s post.md, ready to paste into the description.';
+    return 'CC BY means it must be credited. Export adds this credit to the post text it writes for each platform, ready to paste into the description.';
   }
   if (source === 'pexels' || source === 'pixabay') {
     return `${SOURCES[source] ?? source} needs no credit, but the studio adds one to the video’s description anyway: it’s polite, and it keeps a record of where the clip came from.`;
   }
-  if (/\bcc0\b|public domain/i.test(license)) return 'CC0 is free to use with no credit. The studio still lists it in the video’s post.md.';
+  if (/\bcc0\b|public domain/i.test(license)) return 'CC0 is free to use with no credit. The studio still lists it in the post text Export writes.';
   if (source === 'upload') return 'Your own file. If someone else made it, credit them the way they asked.';
   if (source === 'ai') return 'Made with your images API. No credit is needed, but check your provider’s terms before commercial use.';
   if (source === 'studio') return 'Made by the studio from your brand kit. No credit needed.';

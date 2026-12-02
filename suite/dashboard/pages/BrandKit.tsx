@@ -174,7 +174,7 @@ function Toggle({ id, label, hint, checked, onChange }: { id: string; label: str
         <Label htmlFor={id}>{label}</Label>
         <span className="text-caption text-fg-secondary">{hint}</span>
       </div>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+      <Switch id={id} aria-label={label} checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }

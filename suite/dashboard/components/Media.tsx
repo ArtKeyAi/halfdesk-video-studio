@@ -23,7 +23,7 @@ export function VideoPlayer({ path, aspect = '16:9', version, maxHeight = 520, p
       src={`${fileUrl(path)}${version ? `?v=${version}` : ''}`}
       poster={poster ? fileUrl(poster) : undefined}
       controls
-      preload="metadata"
+      preload={poster ? 'none' : 'metadata'}
       className="block rounded-md"
       style={style}
     />

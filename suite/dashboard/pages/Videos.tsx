@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { clock, field, num, platformNames, whenLabel } from '../components/format';
 import { StageBar } from '../components/StageBar';
 import { Score, VideoStatus } from '../components/Status';
-import { useStudio } from '../components/studio';
+import { useStudio, VideoLink } from '../components/studio';
 import { Waiting } from '../components/Waiting';
 import { Workspace } from '../components/Workspace';
 
@@ -69,9 +69,7 @@ export function Videos() {
               value: (row) => field(row, 'title'),
               render: (row) => (
                 <span className="flex min-w-0 flex-col">
-                  <span className="line-clamp-2 font-medium" title={field(row, 'title')}>
-                    {field(row, 'title')}
-                  </span>
+                  <VideoLink title={field(row, 'title') || row.id} onOpen={() => setVideo(row.id)} />
                   <span className="truncate text-caption text-fg-tertiary" title={platformNames(row.fields.platforms)}>
                     {`${field(row, 'aspect') || (field(row, 'format') === 'long' ? '16:9' : '9:16')} · ${platformNames(row.fields.platforms)}`}
                   </span>

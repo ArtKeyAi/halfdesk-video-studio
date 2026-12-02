@@ -159,7 +159,7 @@ export function Media() {
           </div>
         )}
         <p className="text-caption text-fg-tertiary" style={{ maxWidth: 720 }}>
-          Pexels and Pixabay need no credit, but the studio adds one to each video’s description anyway. CC BY music must be credited: Export puts every credit in the video’s post.md.
+          Pexels and Pixabay need no credit, but the studio adds one to each video’s description anyway. CC BY music must be credited: Export adds every credit to the post text it writes for each platform.
         </p>
       </div>
     );

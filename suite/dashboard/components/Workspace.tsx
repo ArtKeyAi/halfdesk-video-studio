@@ -30,6 +30,7 @@ import {
   upsertRecord,
   useBundle,
   useCollection,
+  useDocument,
   useFiles,
   useJsonFile,
   WorkflowButton,
@@ -208,6 +209,17 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
   );
 }
 
+/** A document under a heading: ours, unless the document opens with its own ("# Brief"), so it isn't said twice. */
+function DocSection({ title, path }: { title: string; path: string }) {
+  const doc = useDocument(path);
+  const ownHeading = /^\s*#\s/.test(doc.data?.body ?? '');
+  return (
+    <Section title={ownHeading ? undefined : title}>
+      <DocumentView path={path} />
+    </Section>
+  );
+}
+
 function ScriptTab({ slug, row }: { slug: string; row: RecordRow | undefined }) {
   const files = useFiles(`videos/${slug}/*.md`);
   const has = (name: string) => (files.data ?? []).some((f) => f.path.endsWith(`/${name}`));
@@ -301,16 +313,8 @@ function ScriptTab({ slug, row }: { slug: string; row: RecordRow | undefined }) 
             </div>
           )}
         </Section>
-        {has('brief.md') && (
-          <Section title="Brief">
-            <DocumentView path={`videos/${slug}/brief.md`} />
-          </Section>
-        )}
-        {has('hooks.md') && (
-          <Section title="Hooks">
-            <DocumentView path={`videos/${slug}/hooks.md`} />
-          </Section>
-        )}
+        {has('brief.md') && <DocSection title="Brief" path={`videos/${slug}/brief.md`} />}
+        {has('hooks.md') && <DocSection title="Hooks" path={`videos/${slug}/hooks.md`} />}
       </div>
     </Grid>
   );
@@ -474,7 +478,7 @@ function MediaTab({ slug }: { slug: string }) {
   );
 }
 
-function RendersTab({ slug, aspect }: { slug: string; aspect: string }) {
+function RendersTab({ slug, aspect, poster }: { slug: string; aspect: string; poster?: string }) {
   const renders = useCollection('renders', { where: { video: slug }, limit: 200 });
   const [playing, setPlaying] = useState<RecordRow | null>(null);
   const rows = [...(renders.data ?? [])].sort((a, b) => (num(b, 'version') ?? 0) - (num(a, 'version') ?? 0));
@@ -495,7 +499,7 @@ function RendersTab({ slug, aspect }: { slug: string; aspect: string }) {
       <Grid columns="main-aside" gap={8}>
         <Section title={current ? `v${num(current, 'version')} · ${field(current, 'aspect')} ${field(current, 'quality')}` : 'Versions'}>
           {current && field(current, 'file') ? (
-            <VideoPlayer path={field(current, 'file')} aspect={field(current, 'aspect')} version={current.updatedAt} maxHeight={460} />
+            <VideoPlayer path={field(current, 'file')} aspect={field(current, 'aspect')} version={current.updatedAt} maxHeight={460} poster={field(current, 'aspect') === aspect ? poster : undefined} />
           ) : (
             <p className="text-fg-secondary">No finished render yet.</p>
           )}
@@ -772,7 +776,7 @@ export function Workspace({ slug, onBack, initialTab = REVIEW.tab }: { slug: str
             <MediaTab slug={slug} />
           </TabsContent>
           <TabsContent value="renders">
-            <RendersTab slug={slug} aspect={aspect} />
+            <RendersTab slug={slug} aspect={aspect} poster={field(row, 'thumbnail') || undefined} />
           </TabsContent>
           <TabsContent value="thumbnails">
             <ThumbnailsTab slug={slug} row={row} />
