@@ -14,9 +14,9 @@ phones, and exports with a posting checklist. Nothing is published without your 
 | Page | What you do there |
 |---|---|
 | **Studio** | Everything in the works with its next step, the render queue, the next seven days, and New video. The first run is a five-step setup ending in a sample short made in about a minute. |
-| **Ideas** | The idea bank (scored, with hooks) and your series. Make video turns an idea into a video. |
-| **Calendar** | A month of releases by platform; mark what went live. |
-| **Videos** | The library, and each video's workspace: script (with a reads-human check), storyboard, voice, media, renders, thumbnails and publishing. |
+| **Ideas** | The idea bank (scored out of 100, with hooks) and your series. Make video turns an idea into a video; New idea, New series and Edit change them by hand. |
+| **Calendar** | A month of releases by platform; schedule a video on a day yourself, and mark what went live. |
+| **Videos** | The library, and each video's workspace: script (with a reads-human check), storyboard, voice, media, renders, thumbnails and publishing. Edit the script, brief, scenes and post text by hand, and copy each platform's title, description and hashtags. |
 | **Media** | Footage, photos, music and graphics, each with its source, licence and credit. |
 | **Renders** | The live render queue and every version. |
 | **Brand kit** | Name, colours, font, logo, caption style, intro and end screen, music and voice, with previews. |

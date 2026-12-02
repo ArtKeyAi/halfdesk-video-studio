@@ -66,11 +66,6 @@ export function ReleaseDetails({ row, videoTitle }: { row: RecordRow; videoTitle
           <span className="block line-clamp-2" title={videoTitle}>
             {videoTitle}
           </span>
-          {field(row, 'video') && (
-            <span className="block truncate text-caption text-fg-tertiary" title={field(row, 'video')}>
-              {field(row, 'video')}
-            </span>
-          )}
         </Fact>
         <Fact label="Platform">{platformName(row)}</Fact>
         <Fact label="Date">
