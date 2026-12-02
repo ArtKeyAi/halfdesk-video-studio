@@ -22,6 +22,7 @@ import { DayList, ReleaseDetails, releaseWhen } from '../components/CalendarRele
 import { dayLabel, field, MONTHS, platformNames, sentence } from '../components/format';
 import { VideoStatus } from '../components/Status';
 import { useOpenVideo } from '../components/studio';
+import { ScheduleButton } from '../components/VideoForms';
 
 type Shown = { kind: 'release'; id: string } | { kind: 'day'; day: string };
 
@@ -80,6 +81,7 @@ export function Calendar() {
 
   const release = shown?.kind === 'release' ? (releases.data ?? []).find((row) => row.id === shown.id) ?? null : null;
   const dayRows = shown?.kind === 'day' ? (byDay.get(shown.day) ?? []) : [];
+  const releaseVideo = release ? videoById.get(field(release, 'video')) : undefined;
   const openRelease = (row: RecordRow) => {
     setShown({ kind: 'release', id: row.id });
     setOpen(true);
@@ -142,7 +144,7 @@ export function Calendar() {
         </div>
       </Section>
 
-      <Section title="Not scheduled yet" description="Videos with no publish date. Plan the week dates them, or open one to work on it." count={unscheduled.length > 0 ? unscheduled.length : undefined}>
+      <Section title="Not scheduled yet" description="Videos with no publish date. Schedule one yourself, let Plan the week date them, or open one to work on it." count={unscheduled.length > 0 ? unscheduled.length : undefined}>
         {videos.error ? (
           <Notice tone="failed">{videos.error}</Notice>
         ) : videos.data && unscheduled.length === 0 ? (
@@ -178,9 +180,12 @@ export function Calendar() {
                 sortable: false,
                 sticky: true,
                 render: (row) => (
-                  <Button size="sm" variant="ghost" onClick={() => openVideo(row.id)}>
-                    Open
-                  </Button>
+                  <span className="inline-flex items-center gap-1">
+                    <ScheduleButton video={row} variant="secondary" />
+                    <Button size="sm" variant="ghost" onClick={() => openVideo(row.id)}>
+                      Open
+                    </Button>
+                  </span>
                 ),
               },
             ]}
@@ -203,14 +208,21 @@ export function Calendar() {
         }
         actions={
           release && field(release, 'video') ? (
-            <Button
-              onClick={() => {
-                setOpen(false);
-                openVideo(field(release, 'video'));
-              }}
-            >
-              Open video
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                onClick={() => {
+                  setOpen(false);
+                  openVideo(field(release, 'video'));
+                }}
+              >
+                Open video
+              </Button>
+              {releaseVideo && field(release, 'status') !== 'published' && (
+                <ScheduleButton video={releaseVideo} variant="ghost" size="md">
+                  Change day
+                </ScheduleButton>
+              )}
+            </div>
           ) : undefined
         }
       >

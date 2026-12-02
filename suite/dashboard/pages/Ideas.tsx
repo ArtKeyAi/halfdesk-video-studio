@@ -98,7 +98,7 @@ function SeriesTable({ onEdit }: { onEdit: (row: RecordRow) => void }) {
         cadence: (row) => (
           <TwoLines
             first={sentence(field(row, 'cadence'))}
-            second={[field(row, 'format') === 'long' ? 'Long videos' : field(row, 'format') === 'mixed' ? 'Shorts and long' : 'Shorts', platformNames(row.fields.platforms)].filter((p) => p && p !== '–').join(' · ')}
+            second={[field(row, 'format') === 'long' ? 'Long, 16:9' : field(row, 'format') === 'mixed' ? 'Short and long' : 'Short, 9:16', platformNames(row.fields.platforms)].filter((p) => p && p !== '–').join(' · ')}
           />
         ),
         status: (row) => (field(row, 'status') === 'active' ? <StatusLabel value="active" tone="running" label="Active" /> : <StatusLabel value={field(row, 'status')} />),

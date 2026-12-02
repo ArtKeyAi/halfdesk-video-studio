@@ -31,6 +31,7 @@ test('the profile reads back what onboarding asks', () => {
   const p = parseProfile(sample, PLATFORMS);
   assert.equal(p.name, 'Slow Coffee Club');
   assert.match(p.topic, /^Home coffee, done patiently\./);
+  assert.match(p.topic, /coffee at home with simple gear and no snobbery\.$/, 'wrapped lines read as one paragraph');
   assert.match(p.audience, /^People who own a grinder/);
   assert.deepEqual(p.platforms, ['youtube', 'shorts', 'tiktok', 'reels']);
   assert.equal(p.tone, null);
@@ -119,4 +120,23 @@ Music: "Morning" by Someone, CC BY 4.0
   assert.deepEqual(tiktok?.fields.map((f) => f.label), ['Caption', 'Cover', 'Hashtags']);
   assert.equal(credits?.fields.length, 0);
   assert.equal(credits?.text, 'Music: "Morning" by Someone, CC BY 4.0');
+});
+
+test('bold labels and a platform section with no labels read as fields too', () => {
+  const kit = parsePostKit(readFileSync(new URL('../suite/videos/cold-brew-bitter/publish.md', import.meta.url), 'utf8'));
+  const [shorts, tiktok] = kit.sections;
+  assert.deepEqual(
+    shorts?.fields.map((f) => [f.label, f.value]),
+    [
+      ['Title', 'Why your cold brew tastes bitter (and the 14-hour fix)'],
+      ['Description', "Coarse grind, 1:8 by weight, 14 hours in the fridge, strained twice. From Maya's test kitchen."],
+    ],
+  );
+  assert.deepEqual(
+    tiktok?.fields.map((f) => [f.label, f.value]),
+    [
+      ['Post text', "Bitter cold brew? It's the clock. #coldbrew #coffeeathome #homebarista"],
+      ['Hashtags', '#coldbrew #coffeeathome #homebarista'],
+    ],
+  );
 });

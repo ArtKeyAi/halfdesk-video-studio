@@ -49,8 +49,11 @@ export interface KitSection {
   text: string;
 }
 
-// The labels the publishing skill writes. Only these start a field, so "Full guide: …" inside a description stays in it.
-const LABELS = /^(Title|Title options|Description|Caption|Post text|Text|Hashtags|Tags|Chapters|Pinned comment|First comment|Thumbnail|Cover|Captions|Visibility|Category|Playlist|Schedule|Audience|Sound)\s*:\s*(.*)$/i;
+// The labels the publishing skill writes, plain or bold ("**Title:** …"), maybe as a list item. Only these start a
+// field, so "Full guide: …" inside a description stays in it.
+const LABELS = /^(?:[-*]\s+)?(?:\*\*|__)?(Title|Title options|Description|Caption|Post text|Text|Hashtags|Tags|Chapters|Pinned comment|First comment|Thumbnail|Cover|Captions|Visibility|Category|Playlist|Schedule|Audience|Sound)(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*(.*)$/i;
+// A section for a platform: with no labels, its whole text is the post.
+const PLATFORM = /youtube|shorts|tiktok|reels|instagram|linkedin|twitter|^x$/i;
 const COPY = /^(title|title options|description|caption|post text|text|hashtags|tags|chapters|pinned comment|first comment)$/i;
 const TAGS = /(?:^|\s)(#[\p{L}\p{N}_]+)/gu;
 
@@ -94,6 +97,7 @@ export function parsePostKit(source: string): { title: string | null; sections: 
       for (const field of fields) field.value = field.value.trim();
       const kept = fields.filter((f) => f.value);
       const text = body.join('\n').trim();
+      if (kept.length === 0 && text && PLATFORM.test(heading)) kept.push({ label: 'Post text', value: text, copy: true });
       if (kept.length > 0 && !kept.some((f) => /^(hashtags|tags)$/i.test(f.label))) {
         const tags = [...text.matchAll(TAGS)].map((m) => m[1] ?? '');
         if (tags.length > 0) kept.push({ label: 'Hashtags', value: [...new Set(tags)].join(' '), copy: true });

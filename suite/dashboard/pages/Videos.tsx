@@ -1,10 +1,11 @@
 // The library: every video with its stage, length, version and date; a row opens its workspace in place.
-import { EmptyState, LayersIcon, Notice, Page, SearchInput, Segmented, Table, Toolbar, useCollection, WorkflowButton, type RecordRow } from '@halfdesk/dashboard';
+import { EmptyState, LayersIcon, Notice, Page, SearchInput, Segmented, Table, Toolbar, useCollection, type RecordRow } from '@halfdesk/dashboard';
 import { useState } from 'react';
 import { clock, field, num, platformNames, whenLabel } from '../components/format';
 import { StageBar } from '../components/StageBar';
 import { Score, VideoStatus } from '../components/Status';
 import { useStudio, VideoLink } from '../components/studio';
+import { NewVideoButton } from '../components/VideoForms';
 import { Waiting } from '../components/Waiting';
 import { Workspace } from '../components/Workspace';
 
@@ -28,11 +29,7 @@ export function Videos() {
     <Page
       title="Videos"
       description="Every video with its script, voice, storyboard, media, renders and thumbnails. Open one to work on it."
-      actions={
-        <WorkflowButton workflow="make-video" variant="primary">
-          New video
-        </WorkflowButton>
-      }
+      actions={<NewVideoButton variant="primary" />}
     >
       <Waiting kinds={['publish']} title="Ready to upload" description="Each upload waits for your approval." />
       <Waiting kinds={['delete']} title="To delete" description="Deleting removes the files; it can't be undone." />
@@ -87,7 +84,7 @@ export function Videos() {
             q || view !== 'all' ? (
               'No videos match.'
             ) : (
-              <EmptyState icon={LayersIcon} title="No videos yet" action={<WorkflowButton workflow="make-video">New video</WorkflowButton>}>
+              <EmptyState icon={LayersIcon} title="No videos yet" action={<NewVideoButton />}>
                 New video makes one from a title: script, voice, storyboard, footage, a draft render and thumbnails.
               </EmptyState>
             )

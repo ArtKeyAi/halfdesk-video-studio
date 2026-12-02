@@ -38,8 +38,14 @@ interface Parsed {
 const isTone = (value: string): value is Tone => (TONES as readonly string[]).includes(value);
 /** "(What the channel makes: add a line.)": the template's placeholder, not the user's words. */
 const placeholder = (text: string) => /^\(.*\)$/s.test(text.trim());
+/** A section's words, with each paragraph's wrapped lines joined back into one, as a form field shows them. */
 const text = (lines: string[]) => {
-  const joined = lines.join('\n').trim();
+  const joined = lines
+    .join('\n')
+    .trim()
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.split('\n').map((line) => line.trim()).join(' '))
+    .join('\n\n');
   return placeholder(joined) ? '' : joined;
 };
 const AUDIENCE = /^who it'?s for$/i;

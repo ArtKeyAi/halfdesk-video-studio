@@ -43,6 +43,7 @@ import { Thumb, VideoPlayer } from './Media';
 import { Stages } from './StageBar';
 import { ReleaseStatus, Score, StatusLabel, VideoStatus } from './Status';
 import { REVIEW } from './studio';
+import { EditFileButton, jsonProblem, PostKit, ScheduleButton } from './VideoForms';
 
 interface Scene {
   id: string;
@@ -192,6 +193,7 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
           <WorkflowButton workflow="make-video" inputs={{ slug, title: field(row, 'title'), format: field(row, 'format') || 'short' }}>
             Finish with the agents
           </WorkflowButton>
+          {row && <ScheduleButton video={row} variant="secondary" size="md" />}
           {field(row, 'format') === 'long' && row && (
             <WorkflowButton workflow="repurpose" collection="videos" record={row} inputs={{ slug }}>
               Cut shorts
@@ -210,11 +212,11 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
 }
 
 /** A document under a heading: ours, unless the document opens with its own ("# Brief"), so it isn't said twice. */
-function DocSection({ title, path }: { title: string; path: string }) {
+function DocSection({ title, path, actions }: { title: string; path: string; actions?: ReactNode }) {
   const doc = useDocument(path);
   const ownHeading = /^\s*#\s/.test(doc.data?.body ?? '');
   return (
-    <Section title={ownHeading ? undefined : title}>
+    <Section title={ownHeading ? undefined : title} actions={actions}>
       <DocumentView path={path} />
     </Section>
   );
@@ -265,6 +267,12 @@ function ScriptTab({ slug, row }: { slug: string; row: RecordRow | undefined }) 
             <LoadingButton loading={checking} onClick={run} size="sm">
               Check script
             </LoadingButton>
+            <EditFileButton
+              path={`videos/${slug}/script.md`}
+              title="Edit the script"
+              label="Edit script"
+              note="Check script again once you've changed it. The voice and the render keep the old words until you make them again."
+            />
             {row && (
               <WorkflowButton workflow="write-script" collection="videos" record={row} inputs={{ slug }} size="sm">
                 Rewrite
@@ -313,7 +321,7 @@ function ScriptTab({ slug, row }: { slug: string; row: RecordRow | undefined }) 
             </div>
           )}
         </Section>
-        {has('brief.md') && <DocSection title="Brief" path={`videos/${slug}/brief.md`} />}
+        {has('brief.md') && <DocSection title="Brief" path={`videos/${slug}/brief.md`} actions={<EditFileButton path={`videos/${slug}/brief.md`} title="Edit the brief" label="Edit brief" />} />}
         {has('hooks.md') && <DocSection title="Hooks" path={`videos/${slug}/hooks.md`} />}
       </div>
     </Grid>
@@ -358,7 +366,21 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
           <p className="text-fg-secondary">Make voiceover speaks the script on this computer and times every word for the captions.</p>
         )}
       </Section>
-      <Section title="Scenes" description={storyboard?.music?.credit ? `Music: ${storyboard.music.credit}` : storyboard?.music?.mood ? `Music mood: ${storyboard.music.mood}` : undefined}>
+      <Section
+        title="Scenes"
+        description={storyboard?.music?.credit ? `Music: ${storyboard.music.credit}` : storyboard?.music?.mood ? `Music mood: ${storyboard.music.mood}` : undefined}
+        actions={
+          scenes.length > 0 ? (
+            <EditFileButton
+              path={`videos/${slug}/scenes.json`}
+              title="Edit the scenes"
+              label="Edit scenes"
+              note="Each scene's visual (its search words, template or file) and transition. The spoken words come from the script: change them there."
+              check={jsonProblem}
+            />
+          ) : undefined
+        }
+      >
         <Table<Scene>
           rows={scenes}
           rowKey={(scene, i) => `${scene.id}-${i}`}
@@ -605,39 +627,55 @@ function ThumbnailsTab({ slug, row }: { slug: string; row: RecordRow | undefined
 }
 
 function MarkPublished({ release }: { release: RecordRow }) {
+  const [open, setOpen] = useState(false);
   const [url, setUrl] = useState(field(release, 'url'));
   const [saving, setSaving] = useState(false);
-  const save = () => {
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    if (saving) return;
     setSaving(true);
-    void upsertRecord({ collection: 'releases', id: release.id, fields: { status: 'published', url: url.trim() } }).finally(() => setSaving(false));
+    setError(null);
+    try {
+      await upsertRecord({ collection: 'releases', id: release.id, fields: { status: 'published', url: url.trim() } });
+      setOpen(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSaving(false);
+    }
   };
   return (
-    <Popover>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        // Each time it opens, it starts from the release as saved.
+        if (next) {
+          setUrl(field(release, 'url'));
+          setError(null);
+        }
+        setOpen(next);
+      }}
+    >
       <PopoverTrigger asChild>
         <Button size="sm" variant="ghost">
           {field(release, 'status') === 'published' ? 'Edit link' : 'Mark published'}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-full max-w-xs">
-        {/* No <form>: the app's frame doesn't allow form submission, so Save is a click or Enter. */}
-        <div className="flex flex-col gap-2">
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save();
+          }}
+        >
           <span className="text-label">Where it's live</span>
-          <Input
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                save();
-              }
-            }}
-            placeholder="https://"
-            aria-label="Link"
-          />
-          <LoadingButton size="sm" loading={saving} onClick={save}>
+          <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" aria-label="Link" autoFocus />
+          {error && <Notice tone="failed">{error}</Notice>}
+          <LoadingButton type="submit" size="sm" loading={saving}>
             Save
           </LoadingButton>
-        </div>
+        </form>
       </PopoverContent>
     </Popover>
   );
@@ -696,9 +734,13 @@ function PublishTab({ slug, row }: { slug: string; row: RecordRow | undefined })
           empty={`No releases planned. Plan the week adds one per platform (${platformNames(row?.fields.platforms)}).`}
         />
       </Section>
-      <Section title="Post text" description="Titles, descriptions, tags, chapters and credits, per platform.">
+      <Section
+        title="Post text"
+        description="Titles, descriptions, hashtags and credits, per platform. Copy each into the platform as you post."
+        actions={(files.data?.length ?? 0) > 0 ? <EditFileButton path={`videos/${slug}/publish.md`} title="Edit the post text" label="Edit post text" /> : undefined}
+      >
         {(files.data?.length ?? 0) > 0 ? (
-          <DocumentView path={`videos/${slug}/publish.md`} />
+          <PostKit path={`videos/${slug}/publish.md`} />
         ) : (
           <p className="text-fg-secondary">Titles and thumbnails writes it, with the credits for every clip and track.</p>
         )}

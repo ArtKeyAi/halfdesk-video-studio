@@ -26,6 +26,7 @@ import { Onboarding } from '../components/Onboarding';
 import { StageBar } from '../components/StageBar';
 import { VideoStatus } from '../components/Status';
 import { useOpenVideo, VideoLink } from '../components/studio';
+import { NewVideoButton } from '../components/VideoForms';
 import { Waiting } from '../components/Waiting';
 
 const count = (n: number | undefined) => (n === undefined ? '–' : formatCount(n));
@@ -196,11 +197,7 @@ export function Studio() {
     <Page
       title={name}
       description="What's in production, what goes out this week, and what to make next."
-      actions={
-        <WorkflowButton workflow="make-video" variant="primary">
-          New video
-        </WorkflowButton>
-      }
+      actions={<NewVideoButton variant="primary" />}
     >
       <Metrics>
         <Metric label="In production" value={loading ? '–' : count(inProduction)} hint="Scripted, voiced or editing" />
