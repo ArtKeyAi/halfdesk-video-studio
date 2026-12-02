@@ -1,5 +1,5 @@
 // Preview voice: speaks a short sample with the engine and voice on the form (saved or not), then plays it here.
-import { fileUrl, LoadingButton, Notice, runAction } from '@dashagent/dashboard';
+import { fileUrl, LoadingButton, Notice, runAction } from '@halfdesk/dashboard';
 import { useState } from 'react';
 
 interface Sample {

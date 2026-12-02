@@ -1,6 +1,6 @@
 // A status in sentence case, with a dot only where the value is a state: done (green), needs you (amber), failed
 // (red), working (green, pulsing). Every other value stays grey text.
-import { StatusDot, type StatusTone } from '@dashagent/dashboard';
+import { StatusDot, type StatusTone } from '@halfdesk/dashboard';
 import { sentence } from './format';
 
 const VIDEO: Record<string, { tone?: StatusTone; pulse?: boolean; label?: string }> = {

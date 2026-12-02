@@ -16,7 +16,7 @@ import {
   Skeleton,
   useCollection,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useMemo, useState } from 'react';
 import { AssetCard, AssetDetails, assetTitle, kindName, sourceName } from '../components/MediaAsset';
 import { field } from '../components/format';

@@ -1,6 +1,6 @@
 # Video Studio
 
-A video production studio for Dashagent: plan, write, voice, illustrate, caption, edit, render, package and export
+A video production studio for Halfdesk: plan, write, voice, illustrate, caption, edit, render, package and export
 videos, from an idea to a file that's ready to post, on your own computer. For creators and businesses on YouTube
 (long-form, 16:9) and Shorts, Reels and TikTok (9:16).
 
@@ -25,7 +25,7 @@ phones, and exports with a posting checklist. Nothing is published without your 
 
 ## Setup
 
-1. **ffmpeg** (required): on Windows, `winget install --id Gyan.FFmpeg -e`, then restart Dashagent. On macOS,
+1. **ffmpeg** (required): on Windows, `winget install --id Gyan.FFmpeg -e`, then restart Halfdesk. On macOS,
    `brew install ffmpeg`. Gyan's full build includes libass (captions) and whisper (transcription).
 2. **A browser** for motion graphics and thumbnails: Microsoft Edge (on every Windows) or Google Chrome.
 3. **A voice.** The built-in system voice works at once. For natural local voices, install Kokoro through

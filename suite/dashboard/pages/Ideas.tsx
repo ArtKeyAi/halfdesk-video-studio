@@ -1,5 +1,5 @@
 // The idea bank and the series: what the channel could make next, scored, each one a click from becoming a video.
-import { Page, RecordTable, Segmented, WorkflowButton } from '@dashagent/dashboard';
+import { Page, RecordTable, Segmented, WorkflowButton } from '@halfdesk/dashboard';
 import { useState } from 'react';
 import { Score, StatusLabel } from '../components/Status';
 import { field, sentence } from '../components/format';

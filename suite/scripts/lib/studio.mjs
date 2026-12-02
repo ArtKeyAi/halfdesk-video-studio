@@ -7,7 +7,7 @@ export const ROOT = process.cwd();
 
 /** The rows of every collection, by collection name: `[{ id, ...fields }]`. */
 export function records() {
-  const file = process.env.DASHAGENT_RECORDS_IN;
+  const file = process.env.HALFDESK_RECORDS_IN;
   if (!file || !existsSync(file)) return {};
   try {
     return JSON.parse(readFileSync(file, 'utf8'));
@@ -29,14 +29,14 @@ export function rowOf(name, id) {
 const KEYS = { ideas: 'slug', series: 'slug', videos: 'slug', releases: 'id', assets: 'id', renders: 'id', thumbnails: 'id' };
 
 export function upsert(collection, id, fields) {
-  const out = process.env.DASHAGENT_RECORDS_OUT;
+  const out = process.env.HALFDESK_RECORDS_OUT;
   if (!out) return;
   const key = KEYS[collection];
   appendFileSync(out, `${JSON.stringify({ collection, op: 'upsert', id, fields: clean({ ...(key ? { [key]: id } : {}), ...fields }) })}\n`);
 }
 
 export function remove(collection, id) {
-  const out = process.env.DASHAGENT_RECORDS_OUT;
+  const out = process.env.HALFDESK_RECORDS_OUT;
   if (!out) return;
   appendFileSync(out, `${JSON.stringify({ collection, op: 'delete', id })}\n`);
 }
@@ -53,7 +53,7 @@ function clean(fields) {
 
 /** The action's answer: a JSON output for the dashboard and a `RESULT: ok` line for people. */
 export function done(summary, output = {}) {
-  const file = process.env.DASHAGENT_OUTPUT;
+  const file = process.env.HALFDESK_OUTPUT;
   const payload = { ok: true, summary, ...output };
   if (file) writeFileSync(file, JSON.stringify(payload));
   console.log(`RESULT: ok - ${summary}`);
@@ -61,7 +61,7 @@ export function done(summary, output = {}) {
 
 /** Ends the action as failed, with the reason said plainly. */
 export function fail(reason, output = {}) {
-  const file = process.env.DASHAGENT_OUTPUT;
+  const file = process.env.HALFDESK_OUTPUT;
   if (file) writeFileSync(file, JSON.stringify({ ok: false, summary: reason, ...output }));
   console.log(`RESULT: failed - ${reason}`);
   process.exit(1);
@@ -137,7 +137,7 @@ export function frontmatter(text) {
   return { fields, body: text.slice(m[0].length) };
 }
 
-/** A key's value, or null when it's unset or a dev placeholder (dashagent dev gives every key one). */
+/** A key's value, or null when it's unset or a dev placeholder (halfdesk dev gives every key one). */
 export function setting(name) {
   const value = process.env[name];
   return value && !value.startsWith('dev-placeholder-') ? value : null;

@@ -1,6 +1,6 @@
 // One release in the calendar's sheet: the video, where and when it goes out, where it stands and its link, with a
 // small form to mark it published once it's live. Also a busy day's list of releases.
-import { Field, Input, LoadingButton, Notice, upsertRecord, type RecordRow } from '@dashagent/dashboard';
+import { Field, Input, LoadingButton, Notice, upsertRecord, type RecordRow } from '@halfdesk/dashboard';
 import { useEffect, useState, type ReactNode } from 'react';
 import { platformName, validDay } from './CalendarGrid';
 import { dayLabel, field, whenLabel } from './format';

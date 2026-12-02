@@ -1,6 +1,6 @@
 // Setup's pieces: a copyable command or path (Copy, or the text selected for Ctrl+C when the frame can't reach the
 // clipboard), and one checklist row with its state dot, what it is, what was found and how to fix it.
-import { Button, ChevronDownIcon, ChevronUpIcon, CopyIcon, StatusDot, type StatusTone } from '@dashagent/dashboard';
+import { Button, ChevronDownIcon, ChevronUpIcon, CopyIcon, StatusDot, type StatusTone } from '@halfdesk/dashboard';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 export function Command({ text, label }: { text: string; label?: string }) {

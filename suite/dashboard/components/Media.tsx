@@ -1,5 +1,5 @@
 // Media previews: a render or a clip plays in place, a photo shows, music plays; files are served by the app.
-import { AudioIcon, fileUrl, ImageIcon, VideoIcon } from '@dashagent/dashboard';
+import { AudioIcon, fileUrl, ImageIcon, VideoIcon } from '@halfdesk/dashboard';
 import type { CSSProperties } from 'react';
 
 const isVideo = (path: string) => /\.(mp4|mov|m4v|webm)$/i.test(path);

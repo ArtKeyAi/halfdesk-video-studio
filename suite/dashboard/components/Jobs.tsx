@@ -1,6 +1,6 @@
 // Live work: renders, voiceovers and searches in progress, read from the progress files the actions keep under
 // renders/jobs/ (the app pushes each change, so the bars move without polling).
-import { Button, formatAgo, formatBytes, formatDuration, Meter, Skeleton, StatusDot, useActiveRuns, useFiles, useJsonFile, useNow, type DashboardFile } from '@dashagent/dashboard';
+import { Button, formatAgo, formatBytes, formatDuration, Meter, Skeleton, StatusDot, useActiveRuns, useFiles, useJsonFile, useNow, type DashboardFile } from '@halfdesk/dashboard';
 import { useEffect } from 'react';
 import { useOpenVideo } from './studio';
 import { clock } from './format';

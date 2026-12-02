@@ -1,4 +1,4 @@
-// Drives a Dashagent test instance over DevTools, for the import and onboarding checks.
+// Drives a Halfdesk test instance over DevTools, for the import and onboarding checks.
 // node tools/drive.mjs <port> targets
 // node tools/drive.mjs <port> eval <target-url-part> <js>
 // node tools/drive.mjs <port> click <target-url-part> <visible text>     (clicks the smallest element with that text)

@@ -19,7 +19,7 @@ import {
   usePages,
   WorkflowButton,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { clock, dayLabel, field, isoDay, num, PLATFORMS, platformNames, whenLabel } from '../components/format';
 import { JobRow, useJobFiles } from '../components/Jobs';
 import { Onboarding } from '../components/Onboarding';

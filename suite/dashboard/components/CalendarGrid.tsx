@@ -1,6 +1,6 @@
 // The calendar's month: a Monday-first grid of days, each listing the releases dated on it (platform and video), with
 // today marked in grey. A release opens its sheet; a busy day shows its first few and "N more", which opens the day.
-import { StatusDot, type RecordRow, type StatusTone } from '@dashagent/dashboard';
+import { StatusDot, type RecordRow, type StatusTone } from '@halfdesk/dashboard';
 import type { CSSProperties } from 'react';
 import { field, isoDay, MONTHS, PLATFORMS, sentence } from './format';
 

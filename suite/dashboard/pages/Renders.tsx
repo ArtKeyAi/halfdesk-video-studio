@@ -17,7 +17,7 @@ import {
   Table,
   useCollection,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useState } from 'react';
 import { clock, field, num } from '../components/format';
 import { JobRow, useJobFiles } from '../components/Jobs';

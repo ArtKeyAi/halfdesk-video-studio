@@ -117,7 +117,7 @@ const OPENVERSE_LICENSES = { cc0: 'CC0', pdm: 'Public domain', by: 'CC BY' };
 export async function searchAudio(query, { category = 'music', minSeconds = 20 } = {}) {
   // Anonymous requests may ask for at most 20 results (more needs Openverse credentials).
   const params = new URLSearchParams({ q: query, license: 'cc0,pdm,by', page_size: '20', ...(category ? { category } : {}) });
-  const body = await getJson(`${apiBase('https://api.openverse.org/v1/audio/')}?${params}`, { headers: { 'User-Agent': 'VideoStudio/0.1 (Dashagent suite)' } }, 'Openverse');
+  const body = await getJson(`${apiBase('https://api.openverse.org/v1/audio/')}?${params}`, { headers: { 'User-Agent': 'VideoStudio/0.1 (Halfdesk suite)' } }, 'Openverse');
   return (body.results ?? [])
     .filter((r) => r.url && OPENVERSE_LICENSES[r.license] && (!r.duration || r.duration / 1000 >= minSeconds) && !/\.(mid|midi)$/i.test(r.url))
     .map((r) => ({
@@ -133,7 +133,7 @@ export async function searchAudio(query, { category = 'music', minSeconds = 20 }
 export async function download(url, file) {
   if (existsSync(file) && statSync(file).size > 0) return file;
   mkdirSync(dirname(file), { recursive: true });
-  const response = await fetch(url, { signal: AbortSignal.timeout(300_000), headers: { 'User-Agent': 'VideoStudio/0.1 (Dashagent suite)' } });
+  const response = await fetch(url, { signal: AbortSignal.timeout(300_000), headers: { 'User-Agent': 'VideoStudio/0.1 (Halfdesk suite)' } });
   if (!response.ok || !response.body) throw new Error(`The download failed (${response.status}).`);
   const length = Number(response.headers.get('content-length') ?? 0);
   if (length > 400 * 1024 * 1024) throw new Error('That file is over 400 MB; pick a smaller one.');

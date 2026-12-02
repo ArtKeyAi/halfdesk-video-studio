@@ -1,5 +1,5 @@
 // The library: every video with its stage, length, version and date; a row opens its workspace in place.
-import { EmptyState, LayersIcon, Notice, Page, SearchInput, Segmented, Table, Toolbar, useCollection, WorkflowButton, type RecordRow } from '@dashagent/dashboard';
+import { EmptyState, LayersIcon, Notice, Page, SearchInput, Segmented, Table, Toolbar, useCollection, WorkflowButton, type RecordRow } from '@halfdesk/dashboard';
 import { useState } from 'react';
 import { clock, field, num, platformNames, whenLabel } from '../components/format';
 import { StageBar } from '../components/StageBar';

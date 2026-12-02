@@ -1,5 +1,5 @@
 // The studio's shared state: which video is open in the Videos workspace, so any page can open one.
-import { usePages } from '@dashagent/dashboard';
+import { usePages } from '@halfdesk/dashboard';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 interface StudioState {

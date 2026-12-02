@@ -19,7 +19,7 @@ import {
   WorkflowButton,
   writeFile,
   writeJsonFile,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PLATFORMS } from './format';
 import { JobRow, useFreshFiles, useJobFiles } from './Jobs';
@@ -142,7 +142,7 @@ function ToolsCheck() {
       title: 'ffmpeg, for editing and rendering',
       detail: ffmpeg?.found ? `Version ${ffmpeg.version ?? ''}, ${ffmpeg.encoder && ffmpeg.encoder !== 'libx264' ? 'with GPU encoding' : 'CPU encoding'}` : (
         <span>
-          Needed. On Windows, run <span className="font-mono text-mono">winget install --id Gyan.FFmpeg -e</span> in a terminal, then restart Dashagent.
+          Needed. On Windows, run <span className="font-mono text-mono">winget install --id Gyan.FFmpeg -e</span> in a terminal, then restart Halfdesk.
         </span>
       ),
     },

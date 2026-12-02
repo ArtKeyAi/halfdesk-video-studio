@@ -338,7 +338,7 @@ if (media) {
   mkdirSync(join(SUITE, 'renders', '.cache'), { recursive: true });
   writeFileSync(recordsIn, JSON.stringify({ videos: videos.map((v) => ({ id: v.slug, ...v })), assets: [], thumbnails: [] }));
   for (const slug of ['cold-brew-bitter', 'grinder-before-machine']) {
-    spawnSync(process.execPath, ['scripts/thumbnail.mjs', slug], { cwd: SUITE, env: { ...process.env, DASHAGENT_RECORDS_IN: recordsIn }, stdio: 'inherit' });
+    spawnSync(process.execPath, ['scripts/thumbnail.mjs', slug], { cwd: SUITE, env: { ...process.env, HALFDESK_RECORDS_IN: recordsIn }, stdio: 'inherit' });
   }
 }
 // A few finished jobs, so the render queue has a history.

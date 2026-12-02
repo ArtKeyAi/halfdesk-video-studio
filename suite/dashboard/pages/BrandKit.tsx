@@ -21,7 +21,7 @@ import {
   useFiles,
   useJsonFile,
   writeJsonFile,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CAPTION_STYLES, CaptionPreview, type CaptionStyle } from '../components/BrandCaptions';
 import { BrandDocuments, BrandPreviews } from '../components/BrandPreviews';

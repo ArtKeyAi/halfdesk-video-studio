@@ -12,7 +12,7 @@ import {
   SettingsIcon,
   StatusDot,
   useActiveRuns,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { StudioProvider } from './components/studio';
 import { useWaiting } from './components/Waiting';
 import { Activity } from './pages/Activity';

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const PORT = Number(process.env.SINK_PORT ?? 9621);
 const BASE = `http://127.0.0.1:${PORT}`;
-const FILES = join(import.meta.dirname, '..', '.dashagent-dev', 'sink-files');
+const FILES = join(import.meta.dirname, '..', '.halfdesk-dev', 'sink-files');
 mkdirSync(FILES, { recursive: true });
 const make = (name, args) => {
   if (!existsSync(join(FILES, name))) spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args, join(FILES, name)]);

@@ -1,7 +1,7 @@
 // Setup: what this computer has for making videos, and what to add. Check tools runs once when the page opens (a
 // quick, read-only look at ffmpeg, the browser, voices, whisper, the GPU and which keys are set), then each item says
 // how to fix it in plain words, with the commands to copy.
-import { LoadingButton, Notice, Page, Parameters, Schedules, Section, Skeleton, Spinner, StatusDot, runAction } from '@dashagent/dashboard';
+import { LoadingButton, Notice, Page, Parameters, Schedules, Section, Skeleton, Spinner, StatusDot, runAction } from '@halfdesk/dashboard';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckList, Step, Steps, type Check } from '../components/SetupCommand';
 
@@ -81,15 +81,15 @@ function buildChecks(out: ToolsOutput): { needed: Check[]; better: Check[]; keys
     <Steps>
       {windows ? (
         <Step command="winget install --id Gyan.FFmpeg -e" label="the ffmpeg install command">
-          In a terminal, install the full build of ffmpeg with winget. Then restart Dashagent, so it finds ffmpeg.
+          In a terminal, install the full build of ffmpeg with winget. Then restart Halfdesk, so it finds ffmpeg.
         </Step>
       ) : mac ? (
         <Step command="brew install ffmpeg" label="the ffmpeg install command">
-          In Terminal, install ffmpeg with Homebrew. Then restart Dashagent, so it finds ffmpeg.
+          In Terminal, install ffmpeg with Homebrew. Then restart Halfdesk, so it finds ffmpeg.
         </Step>
       ) : (
         <Step command="sudo apt install ffmpeg" label="the ffmpeg install command">
-          Install ffmpeg with your system’s package manager. Then restart Dashagent, so it finds ffmpeg.
+          Install ffmpeg with your system’s package manager. Then restart Halfdesk, so it finds ffmpeg.
         </Step>
       )}
       <Step>Already installed somewhere else? Set the folder that holds ffmpeg and ffprobe as the ffmpeg location {CONNECT}.</Step>

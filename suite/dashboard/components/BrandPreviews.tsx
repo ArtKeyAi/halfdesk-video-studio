@@ -15,7 +15,7 @@ import {
   TabsTrigger,
   useFiles,
   type DashboardFile,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useState } from 'react';
 import { bust, sentence } from './format';
 import { VideoPlayer } from './Media';

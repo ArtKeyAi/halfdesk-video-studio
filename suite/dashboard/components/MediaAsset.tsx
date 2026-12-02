@@ -1,6 +1,6 @@
 // The media library's pieces: an asset as a card (preview, title, credit, source and licence), and its details in a
 // sheet (the player, the credit and licence said plainly, the file, and the video it's used in).
-import { Button, fileUrl, type RecordRow } from '@dashagent/dashboard';
+import { Button, fileUrl, type RecordRow } from '@halfdesk/dashboard';
 import type { ReactNode } from 'react';
 import { clock, field, num } from './format';
 import { MediaPlayer, Thumb } from './Media';

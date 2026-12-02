@@ -232,7 +232,7 @@ Phase 1 (research and plan)
   word timings, ffmpeg edit with xfade, ducking, captions and progress
 
 Phase 2 (build, once the kit is READY)
-- [x] `dashagent new`; move spike code into `suite/scripts/lib/`
+- [x] `halfdesk new`; move spike code into `suite/scripts/lib/`
 - [x] `suite.yaml`: collections, bundle, workflows, actions, gates, keys, requirements, parameters, outputs
 - [x] AGENTS.md (SOP), 4 agents, 10 skills (copied and adapted, with attribution)
 - [x] Scripts: check-tools, voice-sample, check-script, voiceover, voiceover-cloud, transcribe, find-footage,
@@ -245,7 +245,7 @@ Phase 2 (build, once the kit is READY)
   thumbnails (small media made by our own pipeline)
 - [x] Dashboard: App, Studio (+ onboarding), Ideas, Calendar, Videos (+ workspace), Media, Renders, Brand kit,
   Setup, Activity; components (Status, Waiting, StageBar, VideoPlayer, CalendarGrid, ProgressRow)
-- [x] `dashagent validate` green
+- [x] `halfdesk validate` green
 
 Phase 3 (prove it)
 - [x] Screenshots of every page and the onboarding, light and dark, 1024 / 1280 / 1920, demo and empty; review against

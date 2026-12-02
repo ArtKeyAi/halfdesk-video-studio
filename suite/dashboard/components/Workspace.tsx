@@ -34,7 +34,7 @@ import {
   useJsonFile,
   WorkflowButton,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useState, type ReactNode } from 'react';
 import { clock, dayLabel, field, num, PLATFORMS, platformNames, sentence } from './format';
 import { Thumb, VideoPlayer } from './Media';

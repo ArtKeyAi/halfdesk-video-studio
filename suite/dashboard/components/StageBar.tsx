@@ -1,5 +1,5 @@
 // How far a video has come: script, voice, visuals, edit, render, ready, published, as a row of steps.
-import { CheckIcon } from '@dashagent/dashboard';
+import { CheckIcon } from '@halfdesk/dashboard';
 import { STAGES, stageIndex } from './format';
 
 /** A compact bar of seven segments: done ones filled, the current one outlined. */

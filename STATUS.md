@@ -1,6 +1,6 @@
 # Status
 
-**Phase 3 done, 2026-12-02 03:45.** `dashagent validate` is green (0 errors, 0 warnings) on the restaged CLI
+**Phase 3 done, 2026-12-02 03:45.** `halfdesk validate` is green (0 errors, 0 warnings) on the restaged CLI
 (`31d2…`), and `video-studio-0.1.0.dsuite` is packed (105 files, 260 KB, no data). Screenshots: `screenshots/matrix/`
 (every page, light and dark, at 1024, 1280 and 1920: 54 shots, no dashboard errors), `screenshots/` (worst and empty
 data), `screenshots/instance/` (the test app). Test app: the `.dsuite` imported with no agent (all 105 hashes match),
@@ -30,7 +30,7 @@ gate held: Studio voice waited, with its price on the studio's cost card, and wa
 - In the test app, files created after a dashboard page mounted (progress files, a new render) weren't pushed to
   `useFiles`/`useJsonFile` until the page remounted; `dev` pushes them. Worked around: lists refresh when a run starts
   or ends and every 1.5 s while one runs.
-- `dashagent screenshot` can't reach a state behind a click and skips hidden pages. Worked around for review with
+- `halfdesk screenshot` can't reach a state behind a click and skips hidden pages. Worked around for review with
   `REVIEW` in `components/studio.tsx` (null in the suite).
 - Under memory pressure, `screenshot` sometimes says "The dashboard never got ready", and the type check once failed
   with "cannot allocate memory". Retrying one at a time works.

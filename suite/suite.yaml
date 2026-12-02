@@ -1,10 +1,10 @@
-# Video Studio: a video production studio on your own computer. "npx dashagent docs reference" describes every key.
+# Video Studio: a video production studio on your own computer. "npx halfdesk docs reference" describes every key.
 # Agents plan, write, storyboard and package; typed actions do the exact work (voice, captions, motion graphics,
 # renders, thumbnails, exports) with ffmpeg and the browser already on the machine. Every key is optional.
 name: Video Studio
 description: Plans, writes, voices, edits and packages your videos, from idea to upload, on your own computer.
 version: 0.1.0
-author: Dashagent
+author: Halfdesk
 license: Apache-2.0
 minTier: standard
 

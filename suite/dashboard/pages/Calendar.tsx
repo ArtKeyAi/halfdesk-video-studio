@@ -15,7 +15,7 @@ import {
   useCollection,
   WorkflowButton,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useMemo, useState } from 'react';
 import { MonthGrid, monthName, monthOf, platformName, sameMonth, shiftMonth, sortReleases, validDay, type Month } from '../components/CalendarGrid';
 import { DayList, ReleaseDetails, releaseWhen } from '../components/CalendarRelease';

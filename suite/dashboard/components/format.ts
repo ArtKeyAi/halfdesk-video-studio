@@ -1,5 +1,5 @@
 // The studio's words and formats: lengths as clocks, dates as days, platforms by name, and a video's stages.
-import type { RecordRow } from '@dashagent/dashboard';
+import type { RecordRow } from '@halfdesk/dashboard';
 
 /** 27 → "0:27", 3723 → "1:02:03"; empty for nothing. */
 export function clock(seconds: unknown): string {
