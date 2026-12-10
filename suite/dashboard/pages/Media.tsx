@@ -89,7 +89,7 @@ export function Media() {
   } else if (rows.length === 0) {
     body = (
       <EmptyState icon={FolderIcon} title="No media yet">
-        Search stock for free footage and photos (needs a free Pexels or Pixabay key in Connect), find music, or put your own files in media/uploads and choose Add my media.
+        Search stock for free footage and photos from Pixabay or Pexels, find music, or put your own files in media/uploads and choose Add my media.
       </EmptyState>
     );
   } else {

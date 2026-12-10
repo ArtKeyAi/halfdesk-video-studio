@@ -1,5 +1,12 @@
 # Status
 
+**0.2.0, M11's setup format, 2026-12-10.** The app's setup chat sets the studio up: `profile`, four features
+(ElevenLabs voices, YouTube upload, AI images, free stock), the services in the catalog's key names, three questions
+and the sample short as the first win. The studio's onboarding is gone; the Studio page shows `<SetupChecklist/>`,
+and the Setup page's services open the app's setup. Scripts reach services through `scripts/lib/services.mjs`.
+`halfdesk validate` (M11 kit) has 0 errors and 0 warnings, the type check and tests pass, and screenshots of Studio
+and Setup look right. Not tried in the app: MCP sign-in, the just-in-time waits, or any real key.
+
 **Phase 3 done, 2026-12-02 03:45.** `halfdesk validate` is green (0 errors, 0 warnings) on the restaged CLI
 (`31d2…`), and `video-studio-0.1.0.dsuite` is packed (105 files, 260 KB, no data). Screenshots: `screenshots/matrix/`
 (every page, light and dark, at 1024, 1280 and 1920: 54 shots, no dashboard errors), `screenshots/` (worst and empty

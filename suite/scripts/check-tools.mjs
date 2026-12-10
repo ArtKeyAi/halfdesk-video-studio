@@ -1,6 +1,6 @@
 // Check tools (quick): what this computer has for making videos. ffmpeg (and whether it has libass for captions,
 // whisper for transcription, and a GPU encoder that really works), the browser for motion graphics, the voice
-// engines and voices, the whisper model, and which optional keys are set (names only, never values).
+// engines and voices, the whisper model, and which optional keys it can see are set (names only, never values).
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { findBrowser } from './lib/browser.mjs';
@@ -10,7 +10,9 @@ import { run, systemVoices } from './lib/tts.mjs';
 import { engines, voicesHome } from './lib/voices.mjs';
 import { done, main, ROOT } from './lib/studio.mjs';
 
-const KEYS = ['PEXELS_API_KEY', 'PIXABAY_API_KEY', 'ELEVENLABS_API_KEY', 'IMAGE_API_KEY', 'TTS_SERVER_URL'];
+// The keys this action can see. ElevenLabs' and the images API's are reserved for their gated actions; the Setup page
+// reads whether those services are connected from the app's setup.
+const KEYS = ['PEXELS_API_KEY', 'PIXABAY_API_KEY', 'TTS_SERVER_URL'];
 
 await main(async () => {
   const ffmpeg = findFfmpeg();

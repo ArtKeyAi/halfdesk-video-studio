@@ -1,9 +1,10 @@
 # Video Studio: a video production studio on your own computer. "npx halfdesk docs reference" describes every key.
 # Agents plan, write, storyboard and package; typed actions do the exact work (voice, captions, motion graphics,
-# renders, thumbnails, exports) with ffmpeg and the browser already on the machine. Every key is optional.
+# renders, thumbnails, exports) with ffmpeg and the browser already on the machine. Every service is optional: the
+# app's setup chat connects the ones the picked features need, and asks for any other when it's first needed.
 name: Video Studio
 description: Plans, writes, voices, edits and packages your videos, from idea to upload, on your own computer.
-version: 0.1.0
+version: 0.2.0
 author: Halfdesk
 license: Apache-2.0
 minTier: standard
@@ -14,40 +15,74 @@ requirements:
   notes: >-
     Renders with ffmpeg (on Windows: winget install Gyan.FFmpeg). Motion graphics and thumbnails use Microsoft Edge
     or Google Chrome, already on most computers. The built-in system voice works at once; Kokoro gives natural voices
-    (Setup shows how). An NVIDIA, Intel or AMD GPU makes renders faster.
+    (the Setup page shows how). An NVIDIA, Intel or AMD GPU makes renders faster.
+
+# The look (colours, logo, captions) is the Brand kit's brand/brand.json, which renders read, so "brand" isn't asked.
+profile: [business, voice, audience]
+
+features:
+  - id: voice
+    title: Studio voices with ElevenLabs
+    unlocks: Paid cloud voiceovers, each after you approve its cost.
+    needs: [elevenlabs]
+    recommended: false
+  - id: upload
+    title: Upload to YouTube
+    unlocks: Finished videos go to your channel when you approve each upload.
+    needs: [youtube]
+    recommended: false
+  - id: images
+    title: AI images
+    unlocks: Images made for a scene, each after you approve its cost.
+    needs: [images]
+    recommended: false
+  - id: stock
+    title: Free stock footage and photos
+    unlocks: Scenes get stock clips and photos, with their credits.
+    needs: [[pixabay, pexels]]
+
+services:
+  elevenlabs: { mcp: official, key: ELEVENLABS_API_KEY }
+  pixabay: { key: PIXABAY_API_KEY }
+  pexels: { key: PEXELS_API_KEY }
+  # The suite's own: any OpenAI-compatible images API (OpenAI's unless IMAGE_API_URL names another).
+  images:
+    title: Images API
+    key: IMAGE_API_KEY
+    link: https://platform.openai.com/api-keys
+    steps:
+      - Sign in and choose Create new secret key.
+      - Copy the key and paste it here.
 
 keys:
-  PEXELS_API_KEY:
-    title: Pexels API key
-    description: Free stock footage and photos. Get a free key at https://www.pexels.com/api/.
-    required: false
-  PIXABAY_API_KEY:
-    title: Pixabay API key
-    description: More free stock footage and photos. Get a free key at https://pixabay.com/api/docs/.
-    required: false
-  ELEVENLABS_API_KEY:
-    title: ElevenLabs API key
-    description: Optional studio voices from ElevenLabs (paid per character). Only the cloud voiceover gets it, after you approve its cost.
-    required: false
   IMAGE_API_KEY:
-    title: Image API key
-    description: Optional AI images from an OpenAI-compatible images API (paid per image). Only Make an AI image gets it, after you approve its cost.
+    title: Images API key
     required: false
   IMAGE_API_URL:
-    title: Image API address
-    description: The images API's base address, such as https://api.openai.com/v1. Leave empty for OpenAI's.
+    title: Images API address
+    description: Only for a provider other than OpenAI, such as https://api.example.com/v1.
     required: false
     secret: false
   TTS_SERVER_URL:
     title: Local voice server
-    description: A local OpenAI-compatible speech server, such as Kokoro-FastAPI at http://127.0.0.1:8880/v1. Optional.
+    description: A local OpenAI-compatible speech server, such as http://127.0.0.1:8880/v1.
     required: false
     secret: false
   FFMPEG_PATH:
     title: ffmpeg location
-    description: Only when ffmpeg isn't on PATH, the folder that holds ffmpeg and ffprobe.
+    description: Only when ffmpeg isn't on PATH, the folder with ffmpeg and ffprobe.
     required: false
     secret: false
+
+setup:
+  questions:
+    - ask: Where do you post?
+      choices: ['Shorts, TikTok and Reels', YouTube, YouTube and Shorts, 'YouTube, Shorts, TikTok and Reels']
+      default: 'YouTube, Shorts, TikTok and Reels'
+      saves: platforms
+    - { ask: How should your scripts sound?, choices: [conversational, energetic, calm, authoritative, playful], default: conversational, saves: tone }
+    - { ask: 'How long should a short be, in seconds?', choices: ['15', '30', '45', '60'], default: '30', saves: shortLength }
+  firstWin: { run: sample-short, title: Make a sample short }
 
 domains:
   - { host: api.pexels.com, why: Searching free stock footage and photos. }
@@ -56,10 +91,11 @@ domains:
   - { host: api.elevenlabs.io, why: 'Optional cloud voices, after you approve the cost.' }
   - { host: api.openai.com, why: 'Optional AI images, after you approve the cost.' }
 
+# A YouTube MCP server you link (the catalog's "youtube" is public data only, and can't upload).
 mcp:
   youtube:
     title: YouTube
-    why: Uploads finished videos to your channel (each upload waits for your approval). Optional; without it, Export makes the files and a posting checklist.
+    why: Uploads finished videos to your channel, each after your approval. Without it, Export makes the files.
     required: false
     tools:
       upload_video: { gate: { kind: publish, label: Upload the video to YouTube } }
@@ -226,10 +262,10 @@ workflows:
       topic: { type: text, title: Topic, description: Optional. Leave empty to work from the channel's pillars. }
       count: { type: number, title: How many, default: 10 }
     instructions: >-
-      Have the strategist find new video ideas (skills video-ideas and hooks) for the channel in brand/profile.md, on
-      the topic if one is given, else across the channel's pillars. Skip any idea already in the ideas or videos
-      collections. Add each to the ideas collection with a slug, title, hook, angle, format, pillar, series (if one
-      fits), score (0 to 100) and status new.
+      Have the strategist find new video ideas (skills video-ideas and hooks) for the channel (About you, and
+      brand/profile.md if there is one), on the topic if one is given, else across the channel's pillars. Skip any
+      idea already in the ideas or videos collections. Add each to the ideas collection with a slug, title, hook,
+      angle, format, pillar, series (if one fits), score (0 to 100) and status new.
     agents: [strategist]
     tier: standard
   plan-series:
@@ -277,22 +313,23 @@ workflows:
       slug: { type: text, title: Slug, description: 'Optional. An existing video''s slug, to continue it.' }
       idea: { type: text, title: Idea, description: 'Optional. The idea''s slug, when it comes from Ideas.' }
     instructions: >-
-      Make one video end to end. (1) The slug is the slug input, else made from the title (lowercase words joined by
-      hyphens, at most six). If the videos collection has no row for it, add one with the title, format, aspect (9:16
-      for short, 16:9 for long), platforms, idea, status planned and version 0; if an idea is given, set that idea's
-      status to in production. (2) Have the scriptwriter write videos/<slug>/brief.md and then videos/<slug>/script.md
-      for the format and length, from the notes, the idea and brand/profile.md, brand/voice-guide.md and
-      brand/experience.md (skills video-script, humanizer, brand-voice). Facts come only from those; never invent
-      numbers, quotes, studies or experiences. Set the video's status to scripting. (3) Run the check-script action
-      for the slug. While its score is under 80 or its length doesn't fit, have the scriptwriter revise, at most three
-      times; save the score as the video's humanScore. (4) Have the director write videos/<slug>/scenes.json (skills
-      storyboard and motion-graphics). Set the status to voicing. (5) Run the voiceover action for the slug, then
-      find-footage, then find-music; scenes without footage stay motion scenes. Set the status to editing. (6) Run the
-      render action for the slug with quality draft. (7) Have the packager write videos/<slug>/thumbnails.json and
-      videos/<slug>/publish.md (skills titles-thumbnails and publishing), then run the thumbnail action. (8) Set the
-      status to ready, and add a releases row per platform (id <slug>-<platform>, status planned, the video's
-      publishDate if it has one). Never upload or publish: that is the user's decision. End with one line: the video,
-      its length, and what's left for the user.
+      Make one video end to end. (1) The slug is the slug input, else made from the title (lowercase words joined
+      by hyphens, at most six). If the videos collection has no row for it, add one with the title, format, aspect
+      (9:16 for short, 16:9 for long), platforms, idea, status planned and version 0; if an idea is given, set
+      that idea's status to in production. (2) Have the scriptwriter write videos/<slug>/brief.md and then
+      videos/<slug>/script.md for the format and length, from the notes, the idea, About you and brand/profile.md
+      (if there is one), brand/voice-guide.md and brand/experience.md (skills video-script, humanizer,
+      brand-voice). Facts come only from those; never invent numbers, quotes, studies or experiences. Set the
+      video's status to scripting. (3) Run the check-script action for the slug. While its score is under 80 or
+      its length doesn't fit, have the scriptwriter revise, at most three times; save the score as the video's
+      humanScore. (4) Have the director write videos/<slug>/scenes.json (skills storyboard and motion-graphics).
+      Set the status to voicing. (5) Run the voiceover action for the slug, then find-footage, then find-music;
+      scenes without footage stay motion scenes. Set the status to editing. (6) Run the render action for the slug
+      with quality draft. (7) Have the packager write videos/<slug>/thumbnails.json and videos/<slug>/publish.md
+      (skills titles-thumbnails and publishing), then run the thumbnail action. (8) Set the status to ready, and
+      add a releases row per platform (id <slug>-<platform>, status planned, the video's publishDate if it has
+      one). Never upload or publish: that is the user's decision. End with one line: the video, its length, and
+      what's left for the user.
     agents: [strategist, scriptwriter, director, packager]
     tier: standard
     maxTurns: 40
@@ -416,6 +453,7 @@ actions:
       label: Make the voiceover with ElevenLabs
       cost: { amount: 0.3, currency: USD, per: '1,000 characters' }
     keys: [ELEVENLABS_API_KEY]
+    needs: [elevenlabs]
     timeout: 1800
   transcribe:
     title: Transcribe
@@ -475,6 +513,7 @@ actions:
       label: Make an AI image with your images API
       cost: { amount: 0.04, currency: USD, per: image }
     keys: [IMAGE_API_KEY]
+    needs: [images]
     timeout: 300
   preview-brand:
     title: Preview brand

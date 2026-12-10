@@ -206,9 +206,9 @@ async function serverVoice(sentences, { voice = 'af_heart', rate = 0, dir, url =
  * ElevenLabs (cloud, paid, behind the money gate): each sentence with its character timestamps, turned into words.
  * POST /v1/text-to-speech/{voice}/with-timestamps.
  */
-async function elevenlabsVoice(sentences, { voice = '21m00Tcm4TlvDq8ikWAM', dir, model = 'eleven_multilingual_v2' }) {
-  const key = process.env.ELEVENLABS_API_KEY;
-  if (!key || key.startsWith('dev-placeholder-')) throw new Error('Add your ElevenLabs API key in Connect first.');
+async function elevenlabsVoice(sentences, { voice = '21m00Tcm4TlvDq8ikWAM', dir, model = 'eleven_multilingual_v2', apiKey = process.env.ELEVENLABS_API_KEY }) {
+  const key = apiKey;
+  if (!key || key.startsWith('dev-placeholder-')) throw new Error('Connect ElevenLabs with an API key first.');
   const base = (process.env.STUDIO_API_BASE ? `${process.env.STUDIO_API_BASE.replace(/\/+$/, '')}/api.elevenlabs.io` : 'https://api.elevenlabs.io');
   const parts = [];
   for (const [i, sentence] of sentences.entries()) {

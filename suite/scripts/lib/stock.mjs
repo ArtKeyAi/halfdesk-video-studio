@@ -7,13 +7,30 @@ import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statSync 
 import { dirname } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { connect } from './services.mjs';
 import { apiBase } from './studio.mjs';
 
 export const SIZES = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080] };
 const orientation = (aspect) => (aspect === '9:16' ? 'portrait' : aspect === '16:9' ? 'landscape' : 'square');
 const real = (value) => typeof value === 'string' && value && !value.startsWith('dev-placeholder-');
 
-export const keysSet = () => ({ pexels: real(process.env.PEXELS_API_KEY), pixabay: real(process.env.PIXABAY_API_KEY) });
+let stock = null;
+
+/**
+ * The stock keys, `{ pexels, pixabay }` (null when not connected), through Halfdesk's connection helper without
+ * waiting (stock is optional), or from the environment outside Halfdesk. `ask` names one to wait for when neither is
+ * connected: the run pauses and Halfdesk asks the person to connect it.
+ */
+export async function stockKeys({ ask = null } = {}) {
+  const keyOf = async (service, name, wait = false) => {
+    const connection = await connect(service, { wait }).catch(() => null);
+    const value = connection?.keys?.[name] ?? process.env[name];
+    return real(value) ? value : null;
+  };
+  stock ??= { pexels: await keyOf('pexels', 'PEXELS_API_KEY'), pixabay: await keyOf('pixabay', 'PIXABAY_API_KEY') };
+  if (ask && !stock.pexels && !stock.pixabay) stock[ask] = await keyOf(ask, ask === 'pexels' ? 'PEXELS_API_KEY' : 'PIXABAY_API_KEY', true);
+  return stock;
+}
 
 /** A failed search says why in words, never with the key in it. */
 async function getJson(url, init, provider) {
@@ -36,10 +53,10 @@ async function getJson(url, init, provider) {
 const matches = (w, h, aspect) => (aspect === '9:16' ? h > w : aspect === '16:9' ? w > h : true);
 
 /** Pexels videos: [{ id, provider, kind, url, preview, width, height, duration, credit, creditUrl, page, license }]. */
-async function pexelsVideos(query, aspect, minSeconds) {
+async function pexelsVideos(query, aspect, minSeconds, key) {
   const [W, H] = SIZES[aspect];
   const params = new URLSearchParams({ query, per_page: '20', ...(aspect === '1:1' ? {} : { orientation: orientation(aspect) }) });
-  const body = await getJson(`${apiBase('https://api.pexels.com/videos/search')}?${params}`, { headers: { Authorization: process.env.PEXELS_API_KEY } }, 'Pexels');
+  const body = await getJson(`${apiBase('https://api.pexels.com/videos/search')}?${params}`, { headers: { Authorization: key } }, 'Pexels');
   const items = [];
   for (const v of body.videos ?? []) {
     if (typeof v.duration !== 'number' || v.duration < minSeconds) continue;
@@ -55,18 +72,18 @@ async function pexelsVideos(query, aspect, minSeconds) {
   return items;
 }
 
-async function pexelsPhotos(query, aspect) {
+async function pexelsPhotos(query, aspect, key) {
   const params = new URLSearchParams({ query, per_page: '20', ...(aspect === '1:1' ? { orientation: 'square' } : { orientation: orientation(aspect) }) });
-  const body = await getJson(`${apiBase('https://api.pexels.com/v1/search')}?${params}`, { headers: { Authorization: process.env.PEXELS_API_KEY } }, 'Pexels');
+  const body = await getJson(`${apiBase('https://api.pexels.com/v1/search')}?${params}`, { headers: { Authorization: key } }, 'Pexels');
   return (body.photos ?? []).map((p) => ({
     id: `pexels-${p.id}`, provider: 'pexels', kind: 'photo', url: p.src?.large2x ?? p.src?.original, preview: p.src?.medium, width: p.width, height: p.height,
     credit: `Photo by ${p.photographer ?? 'a Pexels photographer'} on Pexels`, creditUrl: p.url, license: 'Pexels License', title: p.alt,
   }));
 }
 
-async function pixabayVideos(query, aspect, minSeconds) {
+async function pixabayVideos(query, aspect, minSeconds, key) {
   const [W, H] = SIZES[aspect];
-  const params = new URLSearchParams({ key: process.env.PIXABAY_API_KEY, q: query, per_page: '30', safesearch: 'true', video_type: 'film' });
+  const params = new URLSearchParams({ key, q: query, per_page: '30', safesearch: 'true', video_type: 'film' });
   const body = await getJson(`${apiBase('https://pixabay.com/api/videos/')}?${params}`, {}, 'Pixabay');
   const items = [];
   for (const hit of body.hits ?? []) {
@@ -83,8 +100,8 @@ async function pixabayVideos(query, aspect, minSeconds) {
   return items;
 }
 
-async function pixabayPhotos(query, aspect) {
-  const params = new URLSearchParams({ key: process.env.PIXABAY_API_KEY, q: query, per_page: '30', safesearch: 'true', image_type: 'photo', ...(aspect === '1:1' ? {} : { orientation: aspect === '9:16' ? 'vertical' : 'horizontal' }) });
+async function pixabayPhotos(query, aspect, key) {
+  const params = new URLSearchParams({ key, q: query, per_page: '30', safesearch: 'true', image_type: 'photo', ...(aspect === '1:1' ? {} : { orientation: aspect === '9:16' ? 'vertical' : 'horizontal' }) });
   const body = await getJson(`${apiBase('https://pixabay.com/api/')}?${params}`, {}, 'Pixabay');
   return (body.hits ?? []).map((hit) => ({
     id: `pixabay-${hit.id}`, provider: 'pixabay', kind: 'photo', url: hit.largeImageURL, preview: hit.webformatURL, width: hit.imageWidth, height: hit.imageHeight,
@@ -94,12 +111,12 @@ async function pixabayPhotos(query, aspect) {
 
 /** Footage or photos for a query, from the providers whose keys are set, Pexels first. */
 export async function searchStock(query, { kind = 'footage', aspect = '9:16', minSeconds = 4 } = {}) {
-  const keys = keysSet();
+  const keys = await stockKeys();
   const results = [];
   const errors = [];
   const tries = [];
-  if (keys.pexels) tries.push(kind === 'photo' ? () => pexelsPhotos(query, aspect) : () => pexelsVideos(query, aspect, minSeconds));
-  if (keys.pixabay) tries.push(kind === 'photo' ? () => pixabayPhotos(query, aspect) : () => pixabayVideos(query, aspect, minSeconds));
+  if (keys.pexels) tries.push(kind === 'photo' ? () => pexelsPhotos(query, aspect, keys.pexels) : () => pexelsVideos(query, aspect, minSeconds, keys.pexels));
+  if (keys.pixabay) tries.push(kind === 'photo' ? () => pixabayPhotos(query, aspect, keys.pixabay) : () => pixabayVideos(query, aspect, minSeconds, keys.pixabay));
   for (const attempt of tries) {
     try {
       results.push(...(await attempt()));

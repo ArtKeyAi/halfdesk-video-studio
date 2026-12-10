@@ -314,7 +314,7 @@ export function BrandKit() {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [folderError, setFolderError] = useState<string | null>(null);
 
-  // Start from the file, and follow it while nothing is edited (it's live: an agent or the onboarding may write it).
+  // Start from the file, and follow it while nothing is edited (it's live: an agent may write it).
   useEffect(() => {
     if (!settled) return;
     const fresh = normalize(raw);

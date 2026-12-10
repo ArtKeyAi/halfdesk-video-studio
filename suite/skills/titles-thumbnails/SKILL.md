@@ -13,7 +13,7 @@ variants into `videos/<slug>/thumbnails.json`. Nothing else.
 ## Read first
 
 - `script.md` (the hook and the payoff), `brief.md` (viewer, takeaway, sources), `hooks.md`.
-- `brand/voice-guide.md` for words and casing; `brand/profile.md` for the audience.
+- `brand/voice-guide.md` for words and casing; "About you" (or `brand/profile.md`) for the audience.
 - The release rows for this video: which platforms it goes to.
 
 ## Titles

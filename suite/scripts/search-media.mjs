@@ -2,7 +2,7 @@
 // best few to the media library with their credits. `node scripts/search-media.mjs <query> [kind] [aspect] [count]`.
 import { join } from 'node:path';
 import { startJob } from './lib/jobs.mjs';
-import { download, extensionOf, keysSet, searchAudio, searchStock } from './lib/stock.mjs';
+import { download, extensionOf, searchAudio, searchStock, stockKeys } from './lib/stock.mjs';
 import { arg, done, fail, main, rel, ROOT, rowsOf, slugify, upsert } from './lib/studio.mjs';
 
 await main(async () => {
@@ -12,8 +12,9 @@ await main(async () => {
   const aspect = ['9:16', '16:9', '1:1'].includes(arg(2)) ? arg(2) : '9:16';
   const count = Math.max(1, Math.min(12, Number(arg(3, '6')) || 6));
   if (kind !== 'music') {
-    const keys = keysSet();
-    if (!keys.pexels && !keys.pixabay) fail('Stock footage and photos need a free Pexels or Pixabay key: add one in Connect.');
+    // Neither connected: the run waits while Halfdesk asks for Pixabay (Pexels has paused new keys).
+    const keys = await stockKeys({ ask: 'pixabay' });
+    if (!keys.pexels && !keys.pixabay) fail('Stock footage and photos need Pixabay or Pexels: connect one (both are free).');
   }
   const job = startJob({ kind: 'footage', title: `Searching "${query}"` });
   try {

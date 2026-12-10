@@ -39,7 +39,7 @@ how a video should feel to the viewer.]
 ## What the channel promises
 
 - In one sentence: [the promise to the viewer]
-- Pillars: [from brand/profile.md, with how the voice handles each]
+- Pillars: [from "About you" or brand/profile.md, with how the voice handles each]
 
 ## Tone by context
 

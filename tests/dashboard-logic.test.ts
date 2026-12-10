@@ -1,13 +1,10 @@
-// The dashboard's pure logic: idea scores, the profile onboarding updates, scheduling and the posting kit.
+// The dashboard's pure logic: idea scores, slugs, scheduling and the posting kit.
 // Run with `npm test` (node --test with type stripping; no dependencies).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { humanize, ideaScore, PLATFORMS, uniqueSlug } from '../suite/dashboard/components/format.ts';
+import { humanize, ideaScore, uniqueSlug } from '../suite/dashboard/components/format.ts';
 import { parsePostKit, scheduleChanges } from '../suite/dashboard/components/plans.ts';
-import { mergeProfile, parseProfile, profileText, type ProfileDraft } from '../suite/dashboard/components/profile.ts';
-
-const sample = readFileSync(new URL('../suite/brand/profile.md', import.meta.url), 'utf8');
 
 test('idea scores read out of 100, whichever scale the row was written on', () => {
   assert.equal(ideaScore(88), 88);
@@ -26,46 +23,6 @@ test('slugs read as words, and new ones never reuse a taken one', () => {
   assert.equal(humanize('why-things-dont-break'), 'Why things dont break');
   assert.equal(uniqueSlug('bloom', ['water']), 'bloom');
   assert.equal(uniqueSlug('bloom', ['bloom', 'bloom-2']), 'bloom-3');
-});
-
-test('the profile reads back what onboarding asks', () => {
-  const p = parseProfile(sample, PLATFORMS);
-  assert.equal(p.name, 'Slow Coffee Club');
-  assert.match(p.topic, /^Home coffee, done patiently\./);
-  assert.match(p.topic, /coffee at home with simple gear and no snobbery\.$/, 'wrapped lines read as one paragraph');
-  assert.match(p.audience, /^People who own a grinder/);
-  assert.deepEqual(p.platforms, ['youtube', 'shorts', 'tiktok', 'reels']);
-  assert.equal(p.tone, null);
-  const fresh = parseProfile(profileText({ name: 'Lab', topic: '', audience: 'Kids', platforms: ['shorts'], tone: 'playful' }, PLATFORMS), PLATFORMS);
-  assert.equal(fresh.topic, '', 'the template placeholder is not an answer');
-  assert.equal(fresh.audience, 'Kids');
-  assert.equal(fresh.tone, 'playful');
-  assert.deepEqual(fresh.platforms, ['shorts']);
-});
-
-test('saving the same answers changes nothing but the tone line', () => {
-  const p = parseProfile(sample, PLATFORMS);
-  const draft: ProfileDraft = { name: p.name, topic: p.topic, audience: p.audience, platforms: p.platforms ?? [], tone: 'conversational' };
-  const merged = mergeProfile(sample, draft, PLATFORMS);
-  assert.equal(merged.replace('tone: conversational\n', ''), sample.replace(/\r\n/g, '\n'));
-});
-
-test('onboarding changes its own lines and keeps the pillars and the rest', () => {
-  const draft: ProfileDraft = { name: 'Slow Coffee Lab', topic: 'Coffee science in a minute.', audience: '', platforms: ['youtube', 'shorts'], tone: 'calm' };
-  const merged = mergeProfile(sample, draft, PLATFORMS);
-  assert.match(merged, /^---\nname: Slow Coffee Lab\nowner: Maya Torres\nlanguage: English\ntone: calm\n---\n# Slow Coffee Lab\n\nCoffee science in a minute\.\n\n## Who it's for\nPeople who own a grinder/);
-  assert.match(merged, /## Pillars\n- \*\*Brew basics:\*\*/);
-  assert.match(merged, /## Platforms\nYouTube, Shorts\n/);
-  assert.match(merged, /## What we never do\nSponsored gear reviews/);
-  const again = parseProfile(merged, PLATFORMS);
-  assert.equal(again.tone, 'calm');
-  assert.deepEqual(again.platforms, ['youtube', 'shorts']);
-});
-
-test('a profile without the sections gets them added after its own', () => {
-  const merged = mergeProfile('# Lab\nWe test things.', { name: 'Lab', topic: 'We test things.', audience: 'Curious people', platforms: ['tiktok'], tone: 'energetic' }, PLATFORMS);
-  assert.equal(merged, "---\nname: Lab\ntone: energetic\n---\n# Lab\nWe test things.\n\n## Who it's for\nCurious people\n\n## Platforms\nTikTok\n");
-  assert.equal(mergeProfile('', { name: 'Lab', topic: '', audience: '', platforms: [], tone: 'calm' }, PLATFORMS), profileText({ name: 'Lab', topic: '', audience: '', platforms: [], tone: 'calm' }, PLATFORMS));
 });
 
 test('scheduling moves the video and its open releases, and adds the missing platforms', () => {

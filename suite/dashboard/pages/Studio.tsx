@@ -1,5 +1,5 @@
-// The studio's home: what's in production and what it needs next, the render queue, this week's releases, and the
-// verbs to start the next video. The first run shows the onboarding instead.
+// The studio's home: what's left of the setup, what's in production and what it needs next, the render queue, this
+// week's releases, and the verbs to start the next video. The app's setup chat sets the studio up, not this page.
 import {
   ActionButton,
   Button,
@@ -10,6 +10,7 @@ import {
   Notice,
   Page,
   Section,
+  SetupChecklist,
   Skeleton,
   StatusDot,
   Table,
@@ -22,7 +23,6 @@ import {
 } from '@halfdesk/dashboard';
 import { clock, dayLabel, field, isoDay, num, PLATFORMS, platformNames, whenLabel } from '../components/format';
 import { JobRow, useJobFiles } from '../components/Jobs';
-import { Onboarding } from '../components/Onboarding';
 import { StageBar } from '../components/StageBar';
 import { VideoStatus } from '../components/Status';
 import { useOpenVideo, VideoLink } from '../components/studio';
@@ -184,7 +184,6 @@ export function Studio() {
       </Page>
     );
   }
-  if (!brand.data || brand.data.onboarded !== true) return <Onboarding existing={brand.data ?? null} />;
   const rows = videos.data ?? [];
   const inProduction = rows.filter((r) => IN_PRODUCTION.includes(field(r, 'status')) && field(r, 'status') !== 'ready').length;
   const ready = rows.filter((r) => field(r, 'status') === 'ready').length;
@@ -192,13 +191,19 @@ export function Studio() {
   const published = rows.filter((r) => field(r, 'status') === 'published' && field(r, 'publishDate') >= since);
   const minutes = published.reduce((sum, r) => sum + (num(r, 'length') ?? 0), 0);
   const loading = videos.loading && videos.data === undefined;
-  const name = typeof brand.data.name === 'string' ? brand.data.name : 'Studio';
+  const name = typeof brand.data?.name === 'string' && brand.data.name.trim() ? brand.data.name : 'Studio';
   return (
     <Page
       title={name}
       description="What's in production, what goes out this week, and what to make next."
       actions={<NewVideoButton variant="primary" />}
     >
+      <SetupChecklist />
+      {!brand.data && (
+        <Notice action={<Button onClick={() => go('brand')}>Open Brand kit</Button>}>
+          Videos use the studio's default look. Give them your name, colours, logo and captions in Brand kit.
+        </Notice>
+      )}
       <Metrics>
         <Metric label="In production" value={loading ? '–' : count(inProduction)} hint="Scripted, voiced or editing" />
         <Metric label="Ready to post" value={loading ? '–' : count(ready)} hint={ready > 0 ? 'Rendered; export or upload' : 'Nothing waiting to post'} />

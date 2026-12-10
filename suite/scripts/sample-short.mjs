@@ -1,4 +1,4 @@
-// Make a sample short: the onboarding's first win, with no agent. Writes a short script about the studio itself (no
+// Make a sample short: the setup's first win, with no agent. Writes a short script about the studio itself (no
 // claims about anything else), voices it with the best local voice, storyboards it with motion scenes in the brand,
 // and renders a 720p draft. `node scripts/sample-short.mjs`. Writes videos/sample-short/.
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';

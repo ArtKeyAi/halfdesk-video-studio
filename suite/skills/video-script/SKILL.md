@@ -146,7 +146,7 @@ My second batch was the first one I finished.
 
 ## Process
 
-1. Read `brief.md` (write it if missing), `hooks.md`, `brand/profile.md`, `brand/voice-guide.md`,
+1. Read `brief.md` (write it if missing), `hooks.md`, "About you", `brand/profile.md` (if there is one), `brand/voice-guide.md`,
    `brand/experience.md`, and every source the brief lists.
 2. Budget words per beat from the target length.
 3. Draft the spoken text, starting with the chosen hook as the first line.

@@ -13,39 +13,45 @@ phones, and exports with a posting checklist. Nothing is published without your 
 
 | Page | What you do there |
 |---|---|
-| **Studio** | Everything in the works with its next step, the render queue, the next seven days, and New video. The first run is a five-step setup ending in a sample short made in about a minute. |
+| **Studio** | What's left of the setup, everything in the works with its next step, the render queue, the next seven days, and New video. |
 | **Ideas** | The idea bank (scored, with hooks) and your series. Make video turns an idea into a video. |
 | **Calendar** | A month of releases by platform; mark what went live. |
 | **Videos** | The library, and each video's workspace: script (with a reads-human check), storyboard, voice, media, renders, thumbnails and publishing. |
 | **Media** | Footage, photos, music and graphics, each with its source, licence and credit. |
 | **Renders** | The live render queue and every version. |
 | **Brand kit** | Name, colours, font, logo, caption style, intro and end screen, music and voice, with previews. |
-| Setup | What this computer has (ffmpeg, the browser, voices, GPU encoding, the whisper model) and how to add what's missing; preferences and schedules. |
+| Setup | What this computer has (ffmpeg, the browser, voices, GPU encoding, the whisper model) and how to add what's missing; which services are connected; preferences and schedules. |
 | Activity | Approvals and history. |
 
 ## Setup
+
+Halfdesk's setup chat sets the studio up when you add it: your business, voice and audience (kept once in "About
+you" and shared with your other suites), what you want the studio to do, a connect card for each service those
+features need, where you post, how scripts sound and how long a short runs, and a sample short in about a minute.
+Skip anything: a video asks for a service when it first needs one, and "Setup · N things left" on the Studio page
+continues where you stopped. Your look (name, colours, logo, captions) is in Brand kit.
+
+On this computer:
 
 1. **ffmpeg** (required): on Windows, `winget install --id Gyan.FFmpeg -e`, then restart Halfdesk. On macOS,
    `brew install ffmpeg`. Gyan's full build includes libass (captions) and whisper (transcription).
 2. **A browser** for motion graphics and thumbnails: Microsoft Edge (on every Windows) or Google Chrome.
 3. **A voice.** The built-in system voice works at once. For natural local voices, install Kokoro through
-   sherpa-onnx (Setup shows the steps), Piper, or point `TTS_SERVER_URL` at a local Kokoro-FastAPI server.
+   sherpa-onnx (the Setup page shows the steps), Piper, or point `TTS_SERVER_URL` at a local Kokoro-FastAPI server.
 4. **Optional:** a whisper model (`ggml-base.en.bin`) for transcribing your own recordings.
 
-## Keys (all optional)
+## Services (all optional)
 
-| Key | For | Cost |
+| Feature | Service | Cost |
 |---|---|---|
-| `PEXELS_API_KEY` | Free stock footage and photos (pexels.com/api) | Free |
-| `PIXABAY_API_KEY` | More free stock footage and photos (pixabay.com/api/docs) | Free |
-| `ELEVENLABS_API_KEY` | Studio voiceover (cloud), reserved to that action, behind a money gate | About $0.30 per 1,000 characters (as declared; check your plan) |
-| `IMAGE_API_KEY`, `IMAGE_API_URL` | AI images from an OpenAI-compatible images API, behind a money gate | About $0.04 per image (as declared; check your provider) |
-| `TTS_SERVER_URL` | A local speech server such as Kokoro-FastAPI | Free |
-| `FFMPEG_PATH` | Only if ffmpeg isn't on PATH | – |
+| Free stock footage and photos | Pixabay or Pexels, with a free key | Free |
+| Studio voices | ElevenLabs. Studio voiceover needs an API key: it voices each sentence with word timings, which a sign-in can't give it yet | About $0.30 per 1,000 characters (as declared; check your plan) |
+| AI images | An OpenAI-compatible images API: an OpenAI key, or another provider's with its address as `IMAGE_API_URL` | About $0.04 per image (as declared; check your provider) |
+| Upload to YouTube | A YouTube MCP server you link; each upload waits for your approval | – |
 
-Music comes from Openverse (CC0, public domain and CC BY only), with no key. YouTube upload is optional, through a
-YouTube MCP server you link (its upload waits for your approval); without it, Export makes the files and a checklist
-for every platform.
+Without an upload server, Export makes the files and a posting checklist for every platform. Music comes from
+Openverse (CC0, public domain and CC BY only), with no key. Two settings that aren't keys, in Connect:
+`TTS_SERVER_URL` (a local speech server such as Kokoro-FastAPI) and `FFMPEG_PATH` (only if ffmpeg isn't on PATH).
 
 ## Costs
 

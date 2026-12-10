@@ -64,3 +64,23 @@
     2026-12-02): saves are a button click or Enter.
 20. **Review-only hook.** `REVIEW` in `components/studio.tsx` opens a video's workspace on load for screenshots of the
     workspace tabs (the screenshot command can't click). It is `null` in the suite.
+21. **M11's setup format (0.2.0).** The app's setup chat replaces the studio's own five-step onboarding.
+    - **Features follow the owner's row, mapped to what the studio really does.** Voice is ElevenLabs (`mcp:
+      official`, the key as the fallback). Upload stays the linked YouTube MCP server under `mcp:` (its gated
+      `upload_video`): the catalog's `youtube` is a public-data key that can't upload, and the studio does no YouTube
+      research, so it isn't declared. Images are the suite's own `images` service (any OpenAI-compatible images API,
+      OpenAI's key page), plus a recommended free stock feature on Pixabay or Pexels (`needs: [[pixabay, pexels]]`,
+      Pixabay first because Pexels has paused new keys). Everything but stock is `recommended: false`: each is paid or
+      needs a server the person links.
+    - **Studio voiceover needs the ElevenLabs key, even when signed in.** elevenlabs.io/docs doesn't document the
+      official MCP server's speech tool (its name, arguments or timings), so the script can't voice sentence by
+      sentence with word timings through `call()`. Connected by sign-in only, it stops with one line asking for an
+      API key.
+    - **Profile: business, voice and audience, not brand.** The look stays in the Brand kit's `brand/brand.json`,
+      which the renders read; "About you"'s colours and logo would reach no video. A fresh install (no `brand.json`)
+      gets a line on the Studio page pointing to Brand kit.
+    - **Agents read "About you" first, and `brand/profile.md` when it exists,** so existing installs keep their pillars
+      and platforms. Where the channel posts is a setup question (saved as the `platforms` answer); tone and short
+      length are questions that set their parameters. The first win is the free, agent-free sample short.
+    - **Stock waits for no one** (`connect(..., { wait: false })`) in `find-footage`, which still renders words;
+      Search stock waits for Pixabay when neither is connected. The paid actions list their service in `needs:`.

@@ -11,7 +11,8 @@ best get made first. Every idea becomes a row in the `ideas` collection: `title`
 
 ## Read first
 
-- `brand/profile.md`: what the channel makes, for whom, on which platforms, in which language.
+- "About you" and `brand/profile.md` (if there is one): what the channel makes, for whom, on which platforms, in
+  which language.
 - `brand/voice-guide.md`: tone, and the words the channel uses and avoids.
 - `brand/experience.md`: the user's real stories, results, clients and opinions. It is the only place a
   first-person idea ("what I learned when...") can come from.

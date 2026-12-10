@@ -20,7 +20,8 @@ What this skill writes:
 
 ## Read first
 
-- `brand/profile.md`: platforms, audience, language, what the channel makes.
+- "About you" and `brand/profile.md` (if there is one): audience, language, what the channel makes. The platforms:
+  the setup's "Where do you post?", else the profile's Platforms.
 - The `ideas` list with scores, the active `series`, the `videos` already in production, and the
   `releases` already dated.
 - How many videos the user can make and review in a week. Ask if you don't know; it is the number

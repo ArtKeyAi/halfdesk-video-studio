@@ -1,6 +1,6 @@
 ---
 name: brand-voice
-description: Use when writing or checking scripts, titles, descriptions or captions against the channel's voice (brand/voice-guide.md and brand/profile.md), or when building a voice guide from the user's own samples.
+description: Use when writing or checking scripts, titles, descriptions or captions against the channel's voice (brand/voice-guide.md, "About you" and brand/profile.md), or when building a voice guide from the user's own samples.
 ---
 
 # Brand voice
@@ -11,14 +11,15 @@ constant; tone flexes by context.
 
 ## The brand files
 
-- `brand/profile.md`: the channel's name, what it makes, the audience, platforms, language and tone.
+- "About you" (the app's shared profile) and `brand/profile.md` (if there is one): the channel's name, what it
+  makes, the audience, its voice, platforms and language.
 - `brand/voice-guide.md`: the writing voice: who we are and are not, tone by context, words we use and
   avoid, examples.
 - `brand/experience.md`: the user's real stories, results and opinions. Facts, not voice: it is where
   first-person material comes from.
 - `brand/brand.json`: the look (colours, fonts, logo, caption style). Not this skill's business.
 
-If `brand/voice-guide.md` is missing, use the tone line in `brand/profile.md` and offer to build a
+If `brand/voice-guide.md` is missing, use the voice in "About you" (or the tone line in `brand/profile.md`) and offer to build a
 guide from samples (below). Never invent a voice the user hasn't shown you.
 
 ## Applying the voice

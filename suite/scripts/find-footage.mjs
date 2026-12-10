@@ -5,7 +5,7 @@ import { existsSync, rmSync } from 'node:fs';
 import { probe } from './lib/edit.mjs';
 import { join } from 'node:path';
 import { startJob } from './lib/jobs.mjs';
-import { download, extensionOf, keysSet, searchStock } from './lib/stock.mjs';
+import { download, extensionOf, searchStock, stockKeys } from './lib/stock.mjs';
 import { arg, done, fail, main, readJson, rel, ROOT, rowOf, rowsOf, upsert, videoDir, writeJson } from './lib/studio.mjs';
 
 await main(async () => {
@@ -14,11 +14,11 @@ await main(async () => {
   const file = join(dir, 'scenes.json');
   const storyboard = readJson(file, null);
   if (!storyboard?.scenes) fail(`${slug} has no storyboard yet. Make the storyboard first.`);
-  const keys = keysSet();
+  const keys = await stockKeys();
   const wanted = storyboard.scenes.filter((s) => ['footage', 'photo'].includes(s.visual?.kind) && !(s.visual.asset && existsSync(join(ROOT, s.visual.asset))));
   if (wanted.length === 0) return done('Every scene already has its media.', { filled: 0, missing: 0 });
   if (!keys.pexels && !keys.pixabay) {
-    return done(`No stock keys set, so ${wanted.length} scene${wanted.length === 1 ? '' : 's'} will show their words. Add a free Pexels or Pixabay key in Connect for footage.`, { filled: 0, missing: wanted.length, keys: false });
+    return done(`No stock keys set, so ${wanted.length} scene${wanted.length === 1 ? '' : 's'} will show their words. Connect Pixabay or Pexels (free) for footage.`, { filled: 0, missing: wanted.length, keys: false });
   }
   const aspect = storyboard.aspect ?? rowOf('videos', slug)?.aspect ?? '9:16';
   const used = new Set(rowsOf('assets').filter((a) => a.video === slug).map((a) => a.id));

@@ -1,7 +1,7 @@
 // Setup: what this computer has for making videos, and what to add. Check tools runs once when the page opens (a
 // quick, read-only look at ffmpeg, the browser, voices, whisper, the GPU and which keys are set), then each item says
-// how to fix it in plain words, with the commands to copy.
-import { LoadingButton, Notice, Page, Parameters, Schedules, Section, Skeleton, Spinner, StatusDot, runAction } from '@halfdesk/dashboard';
+// how to fix it in plain words, with the commands to copy. Services connect in the app's setup chat, never here.
+import { Button, LoadingButton, Notice, Page, Parameters, Schedules, Section, Skeleton, Spinner, StatusDot, runAction, useSetup } from '@halfdesk/dashboard';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckList, Step, Steps, type Check } from '../components/SetupCommand';
 
@@ -61,7 +61,7 @@ function Path({ value }: { value: string }) {
 }
 
 /** Every item of the checklist, from Check tools' output. */
-function buildChecks(out: ToolsOutput): { needed: Check[]; better: Check[]; keys: Check[] } {
+function buildChecks(out: ToolsOutput): { needed: Check[]; better: Check[] } {
   const platform = out.platform ?? 'win32';
   const windows = platform === 'win32';
   const mac = platform === 'darwin';
@@ -343,41 +343,44 @@ function buildChecks(out: ToolsOutput): { needed: Check[]; better: Check[]; keys
           },
   );
 
-  // Keys: set in Connect, never on this page.
-  const key = (id: string, title: string, set: boolean, what: string, how: ReactNode): Check => ({
-    id,
-    tone: set ? 'running' : 'idle',
-    title,
-    status: set ? 'Set' : 'Not set',
-    detail: set ? what : (
-      <>
-        {what} {how}
-      </>
-    ),
+  return { needed, better };
+}
+
+/** The services the features use. `env`: a key Check tools can see, for one connected with a key. */
+const SERVICES: Array<{ id: string; title: string; what: string; env?: string }> = [
+  { id: 'pixabay', title: 'Pixabay', what: 'Free stock footage and photos for your scenes.', env: 'PIXABAY_API_KEY' },
+  { id: 'pexels', title: 'Pexels', what: 'More free stock footage and photos.', env: 'PEXELS_API_KEY' },
+  { id: 'elevenlabs', title: 'ElevenLabs', what: 'Studio voices, paid per character. Each use asks you to approve its cost first.' },
+  { id: 'images', title: 'Images API', what: 'AI images, paid per image. Each image asks you to approve its cost first.' },
+];
+
+/** Whether each service is connected, from the app's setup (and Check tools' keys), with Connect opening the setup chat. */
+function ServiceChecks({ keys }: { keys: Record<string, boolean> }) {
+  const setup = useSetup();
+  if (setup.loading && !setup.data) return <Rows count={SERVICES.length} />;
+  // The setup knows a service is connected when a picked feature wants it and it isn't left to do.
+  const left = new Set((setup.data?.left ?? []).flatMap((item) => (item.service ? [item.service] : [])));
+  const wanted = new Set((setup.data?.features ?? []).filter((feature) => feature.on).flatMap((feature) => feature.services));
+  const checks: Check[] = SERVICES.map((service) => {
+    const connected = Boolean(service.env && keys[service.env]) || (wanted.has(service.id) && !left.has(service.id));
+    return {
+      id: service.id,
+      tone: connected ? 'running' : 'idle',
+      title: service.title,
+      status: connected ? 'Connected' : left.has(service.id) ? 'Not connected' : 'Optional',
+      detail: (
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          <span>{service.what}</span>
+          {!connected && (
+            <Button size="sm" variant="ghost" className="-ml-2" onClick={() => void setup.open(`service:${service.id}`).catch(() => undefined)}>
+              Connect
+            </Button>
+          )}
+        </div>
+      ),
+    };
   });
-  const keyChecks: Check[] = [
-    key(
-      'pexels',
-      'Pexels',
-      Boolean(keys.PEXELS_API_KEY),
-      'Free stock footage and photos for your scenes.',
-      <>
-        Free. Get a key at <Link href="https://www.pexels.com/api/">pexels.com/api</Link>, then add it {CONNECT}.
-      </>,
-    ),
-    key(
-      'pixabay',
-      'Pixabay',
-      Boolean(keys.PIXABAY_API_KEY),
-      'More free stock footage and photos.',
-      <>
-        Free. Get a key at <Link href="https://pixabay.com/api/docs/">pixabay.com/api/docs</Link>, then add it {CONNECT}.
-      </>,
-    ),
-    key('elevenlabs', 'ElevenLabs', Boolean(keys.ELEVENLABS_API_KEY), 'Optional studio voices, paid per character. Each use asks you to approve its cost first.', <>Add your key {CONNECT}.</>),
-    key('images', 'Images API', Boolean(keys.IMAGE_API_KEY), 'Optional AI images, paid per image. Each image asks you to approve its cost first.', <>Add an OpenAI-compatible images key {CONNECT}, and its address if it isn’t OpenAI’s.</>),
-  ];
-  return { needed, better, keys: keyChecks };
+  return <CheckList checks={checks} />;
 }
 
 function Rows({ count }: { count: number }) {
@@ -477,8 +480,8 @@ export function Setup() {
       <Section title="Makes it better" description="Optional: faster renders, natural voices and transcription.">
         {groups ? <CheckList checks={groups.better} /> : state.loading ? <Rows count={5} /> : null}
       </Section>
-      <Section title="Keys" description={`Every key is optional and lives in your keychain. Add them ${CONNECT}; this page only shows whether each is set.`}>
-        {groups ? <CheckList checks={groups.keys} /> : state.loading ? <Rows count={4} /> : null}
+      <Section title="Services" description="All optional. Connect opens the app’s setup, where keys stay in your keychain.">
+        <ServiceChecks keys={state.output?.keys ?? {}} />
       </Section>
 
       <Section title="Preferences" description="How the scripts sound and how long a short runs. Saving updates the studio’s instructions.">

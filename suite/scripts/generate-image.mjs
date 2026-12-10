@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { connect } from './lib/services.mjs';
 import { download } from './lib/stock.mjs';
 import { arg, done, fail, main, readJson, rel, ROOT, setting, upsert, videoDir, writeJson } from './lib/studio.mjs';
 
@@ -15,8 +16,10 @@ await main(async () => {
   const aspect = SIZES[arg(1)] ? arg(1) : '9:16';
   const slug = arg(2);
   const sceneId = arg(3);
-  const key = process.env.IMAGE_API_KEY;
-  if (!key || key.startsWith('dev-placeholder-')) fail('Add your image API key in Connect first.');
+  // The images API, connected in Halfdesk (the run waits while the person connects it); outside it, the environment.
+  const images = await connect('images');
+  const key = images?.keys?.IMAGE_API_KEY ?? process.env.IMAGE_API_KEY;
+  if (!key || key.startsWith('dev-placeholder-')) fail('Connect your images API key first.');
   const base = (setting('IMAGE_API_URL') || 'https://api.openai.com/v1').replace(/\/+$/, '');
   const response = await fetch(`${base}/images/generations`, {
     method: 'POST',
