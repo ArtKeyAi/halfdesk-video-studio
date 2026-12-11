@@ -109,9 +109,10 @@ For each page the run names:
 2. **Frame** it: what the run's "what to capture" says, else the visible page (it fits a video frame). The whole
    page only when asked. A part ("the pricing table") as just that part of the page. For a 9:16 video, prefer a part
    over the whole visible page, so its words read on a phone.
-3. **Save** a screenshot of it as a PNG to the absolute path of `videos/<slug>/media/shot-<site>-<n>.png` in your
-   working folder (the suite folder): `<site>` the site in lowercase letters and hyphens (`example-com`), `<n>` the
-   next free number (`01`, `02`…). If the browser's screenshot tool can't save to that path, save the picture it
+3. **Save** a screenshot of it as a PNG to the absolute path of `videos/<slug>/media/shot-<site>-<nn>.png` in your
+   working folder (the suite folder): `<site>` the page's host without `www.`, lowercase, every dot as a hyphen
+   (`https://www.example.com/pricing` → `example-com`), `<nn>` the next free two-digit number (`01`, `02`…), so
+   the first shot of example.com is `shot-example-com-01.png`, never `shot-example-1.png`. If the browser's screenshot tool can't save to that path, save the picture it
    returns there yourself.
 4. **Record** it: run the `add-screenshot` action with the slug, the file (`videos/<slug>/media/shot-….png`), the
    page's address and a few words on what it shows. It notes the address and the time it was taken in Media, and

@@ -510,7 +510,7 @@ function MediaTab({ slug }: { slug: string }) {
   if (rows.length === 0) {
     return (
       <div className="flex flex-col gap-6">
-        <EmptyState icon={PlayIcon} title="No media for this video yet" action={<ActionButton name="find-footage" inputs={{ slug }}>Find footage</ActionButton>}>
+        <EmptyState icon={PlayIcon} title={shots.length > 0 ? 'No footage or photos for this video yet' : 'No media for this video yet'} action={<ActionButton name="find-footage" inputs={{ slug }}>Find footage</ActionButton>}>
           Find footage fills the storyboard's footage and photo scenes from Pixabay and Pexels (free, once connected), each with its credit.
         </EmptyState>
         <Recording slug={slug} />

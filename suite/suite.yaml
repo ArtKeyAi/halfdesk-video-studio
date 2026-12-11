@@ -500,8 +500,9 @@ workflows:
       what: { type: text, title: What to capture, description: 'Optional. Such as "the pricing table" or "the whole page". The visible page when empty.' }
     instructions: >-
       Have the researcher capture each page in urls in the person's browser (skill web-research, Screenshots): what
-      the what input says, else the visible page. Save each as videos/<slug>/media/shot-<site>-<n>.png inside the
-      suite folder and record it with the add-screenshot action (the slug, the file, the page's address and what it
+      the what input says, else the visible page. Save each as videos/<slug>/media/shot-<site>-<nn>.png inside the
+      suite folder (<site> is the page's host without www., lowercase, every dot as a hyphen; <nn> the next free
+      two-digit number; so https://example.com/ gives shot-example-com-01.png) and record it with the add-screenshot action (the slug, the file, the page's address and what it
       shows), which notes its address and time and fills the storyboard's screenshot scenes of that page. Reading
       only: never click anything that posts, sends, buys, uploads, publishes or deletes, and never use YouTube
       Studio's upload, publish, edit, comment or settings controls. Capture a page where the person is signed in
