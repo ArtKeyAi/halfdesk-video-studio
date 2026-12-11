@@ -6,6 +6,7 @@ import { useState, type MouseEvent } from 'react';
 import { IdeaDialog, seriesName, SeriesDialog, useSeriesNames } from '../components/IdeaForms';
 import { IdeaScore, StatusLabel } from '../components/Status';
 import { field, platformNames, sentence } from '../components/format';
+import { Tip } from '../components/Web';
 
 function IdeaStatus({ value }: { value: string }) {
   if (value === 'in production') return <StatusLabel value={value} tone="running" pulse label="In production" />;
@@ -141,7 +142,7 @@ export function Ideas() {
         </div>
       }
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <Segmented
           aria-label="Ideas or series"
           value={view}
@@ -151,6 +152,17 @@ export function Ideas() {
             { value: 'series', label: 'Series' },
           ]}
         />
+        {view === 'ideas' && (
+          <Tip
+            action={
+              <WorkflowButton workflow="find-ideas" inputs={{ studio: true }} size="sm" variant="ghost">
+                Find ideas with my YouTube Studio
+              </WorkflowButton>
+            }
+          >
+            Tip: Find ideas can read your channel's own numbers in YouTube Studio too (read only; uses your browser).
+          </Tip>
+        )}
       </div>
       {view === 'ideas' ? <IdeasTable onEdit={(row) => setEditing({ kind: 'idea', row })} /> : <SeriesTable onEdit={(row) => setEditing({ kind: 'series', row })} />}
       <IdeaDialog open={open && form?.kind === 'idea'} onOpenChange={setOpen} row={form?.kind === 'idea' ? form.row : null} />

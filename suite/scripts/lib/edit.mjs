@@ -106,7 +106,13 @@ export async function sceneClip(scene, { width, height, fps, length, work, index
     // A slow push-in (Ken Burns) on a still, drawn at twice the size so the move stays smooth.
     const zoomTo = scene.zoom ?? 1.12;
     const step = ((zoomTo - 1) / frames).toFixed(6);
-    const vf = `scale=${even(width * 2)}:${even(height * 2)}:force_original_aspect_ratio=increase,crop=${even(width * 2)}:${even(height * 2)},zoompan=z='min(zoom+${step},${zoomTo})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${width}x${height}:fps=${fps},setsar=1`;
+    const [w2, h2] = [even(width * 2), even(height * 2)];
+    // `contain` (a screenshot): the whole picture over a blurred, darker copy that fills the frame; else cropped to fill.
+    const fill =
+      scene.fit === 'contain'
+        ? `split[bg][fg];[bg]scale=${w2}:${h2}:force_original_aspect_ratio=increase,crop=${w2}:${h2},boxblur=40:2,eq=brightness=-0.12[blur];[fg]scale=${w2}:${h2}:force_original_aspect_ratio=decrease[pic];[blur][pic]overlay=(W-w)/2:(H-h)/2`
+        : `scale=${w2}:${h2}:force_original_aspect_ratio=increase,crop=${w2}:${h2}`;
+    const vf = `${fill},zoompan=z='min(zoom+${step},${zoomTo})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${width}x${height}:fps=${fps},setsar=1`;
     await ffmpeg(['-loop', '1', '-i', scene.file, '-vf', vf, '-frames:v', String(frames), ...tail], { cwd: work });
   } else {
     // Footage or a rendered motion clip: cropped to fill, looped if short, held on its last frame if needed.

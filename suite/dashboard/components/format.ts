@@ -36,6 +36,23 @@ export function daysFromToday(iso: unknown): number | null {
   return Math.round((new Date(y, m - 1, d).getTime() - start) / 86_400_000);
 }
 
+/** A moment ("2026-12-11T13:05:00.000Z") as a local day and time: "Fri 11 Dec, 14:05"; '–' for nothing. */
+export function momentLabel(iso: unknown): string {
+  if (typeof iso !== 'string' || !iso) return '–';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '–';
+  return `${dayLabel(isoDay(date))}, ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+/** A page's site, as people say it: "https://www.example.com/pricing" → "example.com". */
+export function siteName(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./i, '');
+  } catch {
+    return url;
+  }
+}
+
 export function whenLabel(iso: unknown): string {
   const days = daysFromToday(iso);
   if (days === null) return 'Not scheduled';

@@ -80,7 +80,8 @@ Rules for each part:
 - **Links:** only links the user gave you or videos that are already published. Leave a clear
   placeholder for a link that doesn't exist yet.
 - **Credits:** every stock clip, photo and music track with its credit and licence from the `assets`
-  rows. CC BY material must be credited; leaving it out breaks its licence.
+  rows. CC BY material must be credited; leaving it out breaks its licence. Each screenshot of a web
+  page is credited as "Screenshot: <site>".
 - **Visibility:** suggest private or unlisted until the user has watched the render; the user decides.
 
 ## Chapters (YouTube long videos)

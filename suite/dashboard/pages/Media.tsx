@@ -22,12 +22,13 @@ import { AssetCard, AssetDetails, assetTitle, kindName, sourceName } from '../co
 import { field } from '../components/format';
 import { useOpenVideo } from '../components/studio';
 
-type Filter = 'all' | 'footage' | 'photo' | 'music' | 'upload' | 'ai';
+type Filter = 'all' | 'footage' | 'photo' | 'screenshot' | 'music' | 'upload' | 'ai';
 
 const FILTERS: Array<{ value: Filter; label: string; kinds: string[] | null }> = [
   { value: 'all', label: 'All', kinds: null },
   { value: 'footage', label: 'Footage', kinds: ['footage'] },
   { value: 'photo', label: 'Photos', kinds: ['photo'] },
+  { value: 'screenshot', label: 'Screenshots', kinds: ['screenshot'] },
   { value: 'music', label: 'Music', kinds: ['music', 'sound'] },
   { value: 'upload', label: 'Uploads', kinds: ['upload', 'logo'] },
   { value: 'ai', label: 'AI images', kinds: ['ai-image'] },
@@ -131,7 +132,9 @@ export function Media() {
                   ? 'Put your own files in media/uploads, then choose Add my media.'
                   : filter === 'music' && terms.length === 0
                     ? 'Search stock with the kind set to music finds free tracks (CC0 or CC BY).'
-                    : 'Try another word, or another kind.'}
+                    : filter === 'screenshot' && terms.length === 0
+                      ? 'Capture screenshots, on a video’s Media tab, saves a site or product page as a picture with its link (uses your browser).'
+                      : 'Try another word, or another kind.'}
             </p>
             <Button
               variant="ghost"
@@ -168,7 +171,7 @@ export function Media() {
   return (
     <Page
       title="Media"
-      description="Footage, photos, music and graphics, each with its source, licence and credit."
+      description="Footage, photos, screenshots, music and graphics, each with its source, licence and credit."
       actions={
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button variant="ghost" onClick={() => void tryFile(() => revealFile({ path: 'media/uploads' }))}>

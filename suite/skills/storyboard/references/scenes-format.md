@@ -54,6 +54,10 @@ The director writes `videos/<slug>/scenes.json`. The `render` action reads it, a
   - `color`: a plain brand-coloured frame: `{ "kind": "color", "color": "accent" | "ink" | "paper" | "#rrggbb" }`.
   - `file`: the user's own media: `{ "kind": "file", "asset": "media/uploads/clip.mp4", "from": 12.5 }`.
   - `ai-image`: an image made by `generate-image` (paid, gated): `{ "kind": "ai-image", "prompt": "…" }`.
+  - `screenshot`: a web page the studio captured (Capture screenshots, or Make video's pages to show):
+    `{ "kind": "screenshot", "url": "https://example.com/pricing", "asset": "videos/<slug>/media/shot-example-com-01.png" }`.
+    It shows the whole picture over a blurred copy of itself, with a slow push-in. Without an `asset` it shows the
+    scene's words; the `add-screenshot` action fills `asset`, `credit` and `creditUrl` for the scenes of its page.
 - **`overlay`**: a transparent motion template over the scene (`lower-third`, `callout`, `stat`).
 - **`transition`** into this scene: `cut` (default), `fade`, `dissolve`, `slideleft`, `slideup`, `wipeleft`,
   `smoothleft`, `circleopen`, `zoomin`. Use cuts most of the time; a transition is a choice, not decoration.

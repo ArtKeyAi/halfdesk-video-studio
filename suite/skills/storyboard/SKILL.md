@@ -18,6 +18,8 @@ fields it defines. You choose what is seen; the engine handles timing, captions 
 - `brand/brand.json`: the caption style, colours and intro and outro the brand kit provides.
 - The user's own media under `media/uploads/` (or the Media page's assets), which beats stock every
   time it fits.
+- The video's screenshots: the `assets` rows of kind `screenshot` with this video, each with the
+  page's address (`creditUrl`).
 
 If the script still has a `[needs source]` line, stop: it isn't ready. Tell the user what's needed.
 
@@ -55,6 +57,7 @@ scene holds, and by overlays.
 | `file` | The user's own footage or photo shows it. Always the first choice. |
 | `footage` | A concrete thing or action can be filmed: hands, objects, places, people doing something. |
 | `photo` | A still subject is enough, or no footage exists. It gets a slow push-in; never build a video from photos alone. |
+| `screenshot` | A site, app or product page the script names, captured by the studio (the video's `assets` rows of kind `screenshot`). Shown whole over a blurred copy, with a slow push-in. |
 | `motion` | Words, numbers, lists, comparisons, quotes, titles and the end screen. Template guide in motion-graphics. |
 | `color` | A deliberate beat: a pause before a reveal, a chapter turn. Rare. |
 | `ai-image` | Only when the user asked for it. It is paid and waits for the user's approval. Never a real person's face. |
@@ -78,8 +81,9 @@ scene holds, and by overlays.
 
 Every person, company, product, place or event in the brief's "On screen" list appears in the scene
 where it's named. Stock can't show a specific brand or person, so in order: the user's own media
-(`file`), a real photo the user supplies, a `lower-third` overlay with the name over related footage,
-then a `title` or `callout` with the name. Never an AI image of a real person. If none fits, ask the
+(`file`), a real photo the user supplies, a captured screenshot of its site or product page
+(`screenshot`, only one the studio already captured), a `lower-third` overlay with the name over related
+footage, then a `title` or `callout` with the name. Never an AI image of a real person. If none fits, ask the
 user before using a stand-in.
 
 ### Templates and overlays
@@ -170,6 +174,7 @@ A short from the cold brew script in video-script:
 - Every sentence of the script is in exactly one `say`, word for word, in order.
 - Scene ids are unique, short and readable.
 - Every query is one to three concrete, filmable words, and they don't repeat.
+- Every `screenshot` scene uses a picture the studio captured, with its page's `url`.
 - Every named thing in "On screen" is shown where it's said.
 - Every `stat` has a `source`; every `quote` is real and attributed.
 - Pacing fits the format; no three similar scenes in a row; cuts by default.

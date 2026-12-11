@@ -37,19 +37,20 @@ import {
   type RecordRow,
 } from '@halfdesk/dashboard';
 import { useState, type ReactNode } from 'react';
-import { clock, dayLabel, field, num, PLATFORMS, platformNames, sentence } from './format';
+import { clock, dayLabel, field, num, PLATFORMS, platformNames, sentence, siteName } from './format';
 import { seriesName, useSeriesNames } from './IdeaForms';
 import { Thumb, VideoPlayer } from './Media';
 import { Stages } from './StageBar';
 import { ReleaseStatus, Score, StatusLabel, VideoStatus } from './Status';
 import { REVIEW } from './studio';
 import { EditFileButton, jsonProblem, PostKit, ScheduleButton } from './VideoForms';
+import { Research, Shots, Tip } from './Web';
 
 interface Scene {
   id: string;
   say?: string;
   seconds?: number;
-  visual?: { kind?: string; template?: string; query?: string; asset?: string | null; credit?: string; props?: Record<string, unknown> };
+  visual?: { kind?: string; template?: string; query?: string; url?: string; asset?: string | null; credit?: string; props?: Record<string, unknown> };
   overlay?: { template?: string };
   transition?: string;
   captions?: boolean;
@@ -136,7 +137,7 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
   const renders = useFiles(render || `videos/${slug}/renders/__none__.mp4`);
   const exists = Boolean(render) && (renders.data?.length ?? 0) > 0;
   const scenes = storyboard?.scenes ?? [];
-  const media = scenes.filter((s) => ['footage', 'photo', 'ai-image', 'file'].includes(s.visual?.kind ?? ''));
+  const media = scenes.filter((s) => ['footage', 'photo', 'ai-image', 'file', 'screenshot'].includes(s.visual?.kind ?? ''));
   const found = media.filter((s) => s.visual?.asset).length;
   const aspect = field(row, 'aspect') || storyboard?.aspect || '9:16';
   const names = useSeriesNames();
@@ -243,19 +244,22 @@ function ScriptTab({ slug, row }: { slug: string; row: RecordRow | undefined }) 
   if (files.loading && !files.data) return <Skeleton className="h-40 w-full" />;
   if (!has('script.md')) {
     return (
-      <EmptyState
-        icon={PlayIcon}
-        title="No script yet"
-        action={
-          row && (
-            <WorkflowButton workflow="write-script" collection="videos" record={row} inputs={{ slug }}>
-              Write script
-            </WorkflowButton>
-          )
-        }
-      >
-        The scriptwriter writes the brief and a script that sounds like you, from the idea, your notes and your brand files. It never invents facts.
-      </EmptyState>
+      <div className="flex flex-col gap-8">
+        <EmptyState
+          icon={PlayIcon}
+          title="No script yet"
+          action={
+            row && (
+              <WorkflowButton workflow="write-script" collection="videos" record={row} inputs={{ slug }}>
+                Write script
+              </WorkflowButton>
+            )
+          }
+        >
+          The scriptwriter writes the brief and a script that sounds like you, from the idea, your notes, its research and your brand files. It never invents facts.
+        </EmptyState>
+        <Research slug={slug} has={has('research.md')} />
+      </div>
     );
   }
   return (
@@ -323,6 +327,7 @@ function ScriptTab({ slug, row }: { slug: string; row: RecordRow | undefined }) 
         </Section>
         {has('brief.md') && <DocSection title="Brief" path={`videos/${slug}/brief.md`} actions={<EditFileButton path={`videos/${slug}/brief.md`} title="Edit the brief" label="Edit brief" />} />}
         {has('hooks.md') && <DocSection title="Hooks" path={`videos/${slug}/hooks.md`} />}
+        <Research slug={slug} has={has('research.md')} />
       </div>
     </Grid>
   );
@@ -335,6 +340,8 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
   const stillOf = (template: string | undefined) => (stills.data ?? []).find((f) => f.path === `brand/previews/${template ?? ''}.png`)?.path;
   const previewOf = (asset: string | null | undefined) => (assets.data ?? []).find((a) => field(a, 'path') === asset);
   const scenes = storyboard?.scenes ?? [];
+  // Screenshot scenes whose page isn't captured yet: they show their words until it is.
+  const uncaptured = [...new Set(scenes.filter((s) => s.visual?.kind === 'screenshot' && !s.visual.asset && s.visual.url).map((s) => s.visual?.url ?? ''))];
   const actions = (
     <div className="flex flex-wrap gap-2">
       <ActionButton name="voiceover" inputs={{ slug, engine: 'auto' }} size="sm" variant="secondary">
@@ -414,14 +421,21 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
               value: (s) => s.visual?.kind ?? '',
               render: (s) => {
                 const v = s.visual ?? {};
-                const label = v.kind === 'motion' ? `Motion: ${v.template ?? ''}` : v.kind === 'color' ? 'Brand colour' : `${sentence(v.kind ?? 'none')}: ${v.query ?? ''}`;
-                const missing = ['footage', 'photo', 'ai-image'].includes(v.kind ?? '') && !v.asset;
+                const label =
+                  v.kind === 'motion'
+                    ? `Motion: ${v.template ?? ''}`
+                    : v.kind === 'color'
+                      ? 'Brand colour'
+                      : v.kind === 'screenshot'
+                        ? `Screenshot: ${v.url ? siteName(v.url) : ''}`
+                        : `${sentence(v.kind ?? 'none')}: ${v.query ?? ''}`;
+                const missing = ['footage', 'photo', 'ai-image', 'screenshot'].includes(v.kind ?? '') && !v.asset;
                 return (
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate" title={label}>
                       {label}
                     </span>
-                    {missing && <span className="text-caption text-fg-tertiary">Not found yet; shows its words</span>}
+                    {missing && <span className="text-caption text-fg-tertiary">{v.kind === 'screenshot' ? 'Not captured yet; shows its words' : 'Not found yet; shows its words'}</span>}
                     {s.overlay?.template && <span className="text-caption text-fg-tertiary">Over it: {s.overlay.template}</span>}
                   </span>
                 );
@@ -445,6 +459,31 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
             </EmptyState>
           }
         />
+        {scenes.length > 0 && (
+          <div className="pt-3">
+            {uncaptured.length > 0 ? (
+              <Tip
+                action={
+                  <WorkflowButton workflow="capture-screenshots" inputs={{ slug, urls: uncaptured.join('\n') }} size="sm" variant="ghost">
+                    {uncaptured.length === 1 ? 'Capture it' : `Capture ${uncaptured.length} pages`}
+                  </WorkflowButton>
+                }
+              >
+                {uncaptured.length === 1 ? 'A screenshot scene shows its words' : `${uncaptured.length} pages in screenshot scenes show their words`} until the page is captured (uses your browser).
+              </Tip>
+            ) : (
+              <Tip
+                action={
+                  <WorkflowButton workflow="capture-screenshots" inputs={{ slug }} size="sm" variant="ghost">
+                    Capture screenshots
+                  </WorkflowButton>
+                }
+              >
+                Tip: show a site or product page as b-roll with Capture screenshots (uses your browser), then Storyboard again.
+              </Tip>
+            )}
+          </div>
+        )}
       </Section>
     </div>
   );
@@ -466,7 +505,8 @@ function MediaTab({ slug }: { slug: string }) {
   const assets = useCollection('assets', { where: { video: slug }, limit: 500 });
   if (assets.error) return <Notice tone="failed">{assets.error}</Notice>;
   if (assets.loading && !assets.data) return <Skeleton className="h-32 w-full" />;
-  const rows = assets.data ?? [];
+  const rows = (assets.data ?? []).filter((row) => field(row, 'kind') !== 'screenshot');
+  const shots = (assets.data ?? []).filter((row) => field(row, 'kind') === 'screenshot');
   if (rows.length === 0) {
     return (
       <div className="flex flex-col gap-6">
@@ -474,6 +514,7 @@ function MediaTab({ slug }: { slug: string }) {
           Find footage fills the storyboard's footage and photo scenes from Pixabay and Pexels (free, once connected), each with its credit.
         </EmptyState>
         <Recording slug={slug} />
+        <Shots slug={slug} shots={shots} />
       </div>
     );
   }
@@ -496,6 +537,7 @@ function MediaTab({ slug }: { slug: string }) {
         </div>
       ))}
       </div>
+      <Shots slug={slug} shots={shots} />
     </div>
   );
 }

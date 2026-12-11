@@ -32,7 +32,8 @@ Not in this video: grind size, ratios (next episode).
 ```
 
 Every fact in the script must trace to a line under Sources. If a source is a web page or document,
-give its address or file path and what it supports, not just its title. "Needed" lists what each
+give its address or file path and what it supports, not just its title. A fact from the video's
+`research.md` keeps the link the researcher found it at. "Needed" lists what each
 `[needs source]` line in the script is waiting for.
 
 ## Per platform

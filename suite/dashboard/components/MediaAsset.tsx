@@ -2,12 +2,13 @@
 // sheet (the player, the credit and licence said plainly, the file, and the video it's used in).
 import { Button, fileUrl, type RecordRow } from '@halfdesk/dashboard';
 import type { ReactNode } from 'react';
-import { clock, field, num } from './format';
+import { clock, field, momentLabel, num } from './format';
 import { MediaPlayer, Thumb } from './Media';
 
 export const KINDS: Record<string, string> = {
   footage: 'Footage',
   photo: 'Photo',
+  screenshot: 'Screenshot',
   music: 'Music',
   sound: 'Sound',
   logo: 'Logo',
@@ -20,6 +21,7 @@ export const SOURCES: Record<string, string> = {
   pexels: 'Pexels',
   pixabay: 'Pixabay',
   openverse: 'Openverse',
+  web: 'Web page',
   upload: 'Your file',
   ai: 'AI image',
   studio: 'The studio',
@@ -63,6 +65,7 @@ export function creditNote(row: RecordRow): string {
   }
   if (/\bcc0\b|public domain/i.test(license)) return 'CC0 is free to use with no credit. The studio still lists it in the post text Export writes.';
   if (source === 'upload') return 'Your own file. If someone else made it, credit them the way they asked.';
+  if (source === 'web') return 'A screenshot of a web page, kept with its link and when it was taken. The post text names the site; check the site’s terms before you publish.';
   if (source === 'ai') return 'Made with your images API. No credit is needed, but check your provider’s terms before commercial use.';
   if (source === 'studio') return 'Made by the studio from your brand kit. No credit needed.';
   return 'Check the licence before you publish, and credit the maker if it asks you to.';
@@ -157,6 +160,11 @@ export function AssetDetails({ row, videoTitle, onOpenVideo }: { row: RecordRow;
             <span className="tabular-nums">
               {[width && height ? `${width} × ${height}` : null, length ? clock(length) : null].filter(Boolean).join(' · ')}
             </span>
+          </Fact>
+        )}
+        {field(row, 'capturedAt') && (
+          <Fact label="Captured">
+            <span className="tabular-nums">{momentLabel(field(row, 'capturedAt'))}</span>
           </Fact>
         )}
         {field(row, 'query') && (

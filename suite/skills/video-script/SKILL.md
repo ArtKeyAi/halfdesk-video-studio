@@ -14,8 +14,8 @@ at a time, and nothing in it that the user can't stand behind.
 1. **Never invent** facts, numbers, dates, prices, quotes, studies, statistics, testimonials, customer
    stories, results or personal experiences. Not to fill a template, not to make a hook stronger, not
    to make the script sound specific.
-2. **Facts come only from** the sources listed in the brief, the user's notes, and
-   `brand/experience.md`. First-person stories ("I tried", "my client") come only from
+2. **Facts come only from** the sources listed in the brief, the user's notes, the video's
+   `research.md` (each fact with its link), and `brand/experience.md`. First-person stories ("I tried", "my client") come only from
    `brand/experience.md` or the user's notes.
 3. **Mark what needs a source.** If a sentence needs a fact you don't have, either cut it or keep the
    sentence and put the marker `[needs source]` on its own line right after it:

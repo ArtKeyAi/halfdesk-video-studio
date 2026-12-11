@@ -1,5 +1,15 @@
 # Status
 
+**0.2.0, the browser and TinyFish as helpers, 2026-12-11.** Optional `browser:` (`vision`) and TinyFish
+(`services`, `mcp` with read and gated tools), each a `recommended: false` feature. New: the `researcher` subagent and
+`web-research` skill, `research.md` per video, workflows Research a topic, Research in your browser and Capture
+screenshots, the `add-screenshot` action (Media row with the page's link and capture time, fills storyboard scenes),
+and a `screenshot` scene kind rendered whole over a blur. Make video researches without the browser and uses it only
+for "Pages to show"; Find ideas only with "Read my YouTube Studio". Dashboard: research on the Script tab, screenshots
+on the Media tab and in the library, quiet tips. `validate` (today's CLI) 0 errors, 0 warnings; type check and 10
+tests pass; `add-screenshot` ran on dev data; screenshots of the Media, Script and Storyboard tabs and Ideas look
+right. Not tried: a real browser or TinyFish run (the main session's live check).
+
 **0.2.0, M11's setup format, 2026-12-10.** The app's setup chat sets the studio up: `profile`, four features
 (ElevenLabs voices, YouTube upload, AI images, free stock), the services in the catalog's key names, three questions
 and the sample short as the first win. The studio's onboarding is gone; the Studio page shows `<SetupChecklist/>`,

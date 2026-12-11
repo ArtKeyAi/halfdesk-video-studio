@@ -16,8 +16,8 @@ phones, and exports with a posting checklist. Nothing is published without your 
 | **Studio** | What's left of the setup, everything in the works with its next step, the render queue, the next seven days, and New video. |
 | **Ideas** | The idea bank (scored, with hooks) and your series. Make video turns an idea into a video. |
 | **Calendar** | A month of releases by platform; mark what went live. |
-| **Videos** | The library, and each video's workspace: script (with a reads-human check), storyboard, voice, media, renders, thumbnails and publishing. |
-| **Media** | Footage, photos, music and graphics, each with its source, licence and credit. |
+| **Videos** | The library, and each video's workspace: research, script (with a reads-human check), storyboard, voice, media and screenshots, renders, thumbnails and publishing. |
+| **Media** | Footage, photos, screenshots, music and graphics, each with its source, licence and credit. |
 | **Renders** | The live render queue and every version. |
 | **Brand kit** | Name, colours, font, logo, caption style, intro and end screen, music and voice, with previews. |
 | Setup | What this computer has (ffmpeg, the browser, voices, GPU encoding, the whisper model) and how to add what's missing; which services are connected; preferences and schedules. |
@@ -48,8 +48,11 @@ On this computer:
 | Studio voices | ElevenLabs. Studio voiceover needs an API key: it voices each sentence with word timings, which a sign-in can't give it yet | About $0.30 per 1,000 characters (as declared; check your plan) |
 | AI images | An OpenAI-compatible images API: an OpenAI key, or another provider's with its address as `IMAGE_API_URL` | About $0.04 per image (as declared; check your provider) |
 | Upload to YouTube | A YouTube MCP server you link; each upload waits for your approval | – |
+| Research and screenshots in your browser | Your own Chrome or Edge, with Halfdesk's browser extension. Used only when you ask: Research in your browser (your YouTube Studio numbers, read only), Capture screenshots (a site or product page as a picture, with its link), or Make video's "Pages to show" | – |
+| Fast web research | TinyFish, by sign-in or its API key. Agents use only its free search and page reading, for your videos' facts and sources | Free (12,000 searches and 1,000 page reads a day, as declared) |
 
-Without an upload server, Export makes the files and a posting checklist for every platform. Music comes from
+Without an upload server, Export makes the files and a posting checklist for every platform. Without TinyFish or the
+browser, research uses your agent's own web search, and nothing waits for a browser. Music comes from
 Openverse (CC0, public domain and CC BY only), with no key. Two settings that aren't keys, in Connect:
 `TTS_SERVER_URL` (a local speech server such as Kokoro-FastAPI) and `FFMPEG_PATH` (only if ffmpeg isn't on PATH).
 
@@ -65,6 +68,9 @@ and each one waits for your approval with its price. Your agent's own usage is b
 - Scripts never invent facts: numbers, quotes and stories come only from your notes, your sources and
   `brand/experience.md`; a line without a source is marked `[needs source]` and isn't spoken.
 - Heavy media (renders, downloads, voice files) stays in git-ignored folders, so undo covers your scripts and plans.
+- In your browser the agents only read and capture, in their own tab group: nothing is uploaded, posted, published or
+  changed there (uploads go only through the gated upload), signed-in pages are captured only when you name them, and
+  cookies, passwords and history are never read.
 
 
 Licence: Apache-2.0. Third-party code and text: `THIRD_PARTY.md`.

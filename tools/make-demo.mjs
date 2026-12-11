@@ -15,6 +15,16 @@ const { ffmpeg } = await import('../suite/scripts/lib/edit.mjs');
 const media = !process.argv.includes('--no-media');
 
 const DAY = 86_400_000;
+const DEMO_PAGE = [
+  'x=0:y=0:w=1280:h=72:color=0x2b2622',
+  'x=80:y=140:w=520:h=380:color=0x5a3d26',
+  'x=660:y=150:w=480:h=40:color=0x2b2622',
+  'x=660:y=215:w=400:h=18:color=0x9a8f84',
+  'x=660:y=245:w=440:h=18:color=0x9a8f84',
+  'x=660:y=275:w=360:h=18:color=0x9a8f84',
+  'x=660:y=330:w=180:h=52:color=0xc8742c',
+  'x=80:y=580:w=1120:h=160:color=0xe7e1d8',
+].map((box) => `drawbox=${box}:t=fill`).join(',');
 const NOW = Date.parse('2026-12-01T15:00:00Z');
 const by = { kind: 'user', runId: null, stepId: null };
 const date = (offsetDays) => new Date(NOW + offsetDays * DAY).toISOString().slice(0, 10);
@@ -149,6 +159,7 @@ writeCollection('assets', [
   { id: 'openverse-demo-91aa', kind: 'music', title: 'Slow Steps', source: 'openverse', license: 'CC0', credit: '"Slow Steps" by Lowfield (CC0), via Openverse (demo)', creditUrl: 'https://openverse.org/', path: 'media/music/slow-steps.mp3', length: 96, video: 'cold-brew-bitter', query: 'calm instrumental' },
   { id: 'upload-logo', kind: 'logo', title: 'logo.png', source: 'upload', license: 'Yours', credit: 'Your own media', path: 'brand/logo.png', preview: 'brand/logo.png', width: 600, height: 200 },
   { id: 'upload-kitchen-broll', kind: 'upload', title: 'kitchen-broll.mp4', source: 'upload', license: 'Yours', credit: 'Your own media', path: 'media/uploads/kitchen-broll.mp4', preview: 'media/previews/kitchen.jpg', length: 64, width: 1920, height: 1080 },
+  { id: 'shot-grinder-before-machine-shot-example-com-01', kind: 'screenshot', title: 'A burr grinder on its maker\'s page (demo)', source: 'web', license: 'Screenshot of a web page', credit: 'example.com', creditUrl: 'https://example.com/grinders/burr-one', path: 'videos/grinder-before-machine/media/shot-example-com-01.png', preview: 'videos/grinder-before-machine/media/shot-example-com-01.png', width: 1280, height: 800, video: 'grinder-before-machine', capturedAt: '2026-12-01T14:20:00.000Z' },
 ]);
 
 writeCollection('renders', [
@@ -233,6 +244,24 @@ for (const [slug, s] of Object.entries(scripts)) {
   write(`videos/${slug}/script.md`, `---\ntitle: ${v.title}\nformat: ${s.format}\nseconds: ${s.seconds}\nwords: ${words}\n---\n${s.text}`);
   write(`videos/${slug}/brief.md`, `---\ntitle: ${v.title}\nplatform: ${v.platforms}\naudience: Home brewers with a grinder and a kettle\n---\n# Brief\n\n**Promise:** ${ideas.find((i) => i.slug === slug)?.angle ?? 'One clear fix, shown and tasted.'}\n\n**Hook:** ${ideas.find((i) => i.slug === slug)?.hook ?? ''}\n\n**Facts and where they come from:** brand/experience.md (Maya's test kitchen notes).\n\n**Call to action:** Follow for the next Brew basics.\n`);
 }
+write('videos/grinder-before-machine/research.md', `---
+topic: Buy a grinder before a machine
+updated: 2026-12-01
+---
+## Facts
+
+- A burr grinder crushes beans between two burrs; a blade grinder chops them with a spinning blade. [Example Coffee Co. grinder guide](https://example.com/guides/grinders) (read 2026-12-01, demo)
+- The maker lists five grind settings, from espresso to cold brew. [Burr One product page](https://example.com/grinders/burr-one) (read 2026-12-01, demo)
+
+## Other videos
+
+- "Blade vs burr in 60 seconds" by Example Brew Channel: tastes both, never shows the grounds up close. https://example.org/videos/blade-vs-burr (demo)
+
+## Not found
+
+- A measurement of how much more even a burr grind is.
+`);
+
 write('videos/cold-brew-bitter/hooks.md', `# Hooks
 
 1. **Your cold brew tastes bitter because you made it too fast.** Names the problem and the cause in one breath.
@@ -313,6 +342,9 @@ if (media) {
   mkdirSync(join(SUITE, 'media', 'stock'), { recursive: true });
   await ffmpeg(['-i', join(SUITE, 'media', 'previews', 'press.jpg'), '-vf', 'scale=1600:-2', join(SUITE, 'media', 'stock', 'french-press.jpg')]);
   await ffmpeg(['-i', join(SUITE, 'media', 'previews', 'beans.jpg'), '-vf', 'scale=1600:-2', join(SUITE, 'media', 'stock', 'beans-scale.jpg')]);
+  // A made-up product page as the demo screenshot: boxes only, no real site.
+  mkdirSync(join(SUITE, 'videos', 'grinder-before-machine', 'media'), { recursive: true });
+  await ffmpeg(['-f', 'lavfi', '-i', 'color=c=0xf6f3ee:s=1280x800', '-frames:v', '1', '-vf', DEMO_PAGE, join(SUITE, 'videos', 'grinder-before-machine', 'media', 'shot-example-com-01.png')]);
   for (const slug of ['cold-brew-bitter', 'grinder-before-machine']) {
     const dir = join(SUITE, 'videos', slug);
     const voice = await speak({ text: spokenText(scripts[slug].text), engine: 'system', rate: 1, out: join(dir, 'voice', 'voiceover.wav'), workDir: join(dir, 'work', 'voice') });

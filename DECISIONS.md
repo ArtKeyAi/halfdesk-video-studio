@@ -84,3 +84,45 @@
       length are questions that set their parameters. The first win is the free, agent-free sample short.
     - **Stock waits for no one** (`connect(..., { wait: false })`) in `find-footage`, which still renders words;
       Search stock waits for Pixabay when neither is connected. The paid actions list their service in `needs:`.
+22. **The person's browser (M12) and TinyFish, as optional helpers (2026-12-11, still 0.2.0).**
+    - **What gains from the browser:** the person's own YouTube Studio numbers (reading only), pages only a real
+      browser shows, and screenshots of sites and products as pictures for a video. Public research doesn't need it
+      (TinyFish or the agent's own web search read pages without tabs), and uploads never use it: the gated YouTube
+      MCP `upload_video` stays the only way up.
+    - **Optional, never a step (the owner's word, 2026-12-11).** The `browser` feature is `recommended: false`. No
+      existing flow calls the browser by default, because a run that needs it while it isn't connected waits
+      ("Waiting for your browser"). Make video uses it only when "Pages to show" lists pages; Find ideas only with
+      "Read my YouTube Studio" on; Research in your browser and Capture screenshots start only from the person's
+      click. Short from a blog post reads the post with TinyFish or the agent's own reading, and stops rather than
+      falling back to the browser.
+    - **Can the suite tell the browser is set up? No, so explicit inputs only.** In the app's source, agents are told
+      only when the person chose to run without it ("don't try to browse"); `useSetup().left` lists "Connect your
+      browser" only when a picked feature needs it and it isn't connected, so its absence can't tell "connected" from
+      "not picked". Hints are shown the same way to everyone.
+    - **`vision: true`:** scrolling and clicking at a position frame a part of a page for a screenshot (the plain
+      tools have no scroll), and reach YouTube Studio's charts and custom controls and video players.
+    - **No browser tool names** in the SOP, agents, skills, workflows or dashboard: the driver may change (Playwright
+      MCP or another). Steps say "open the page", "read it", "save a screenshot to <absolute path in the suite
+      folder>", and, if the screenshot tool can't save to a path, "save what it returns there yourself".
+    - **Screenshots' record is the `assets` collection** (the studio's media metadata): kind `screenshot`, source
+      `web`, `creditUrl` the page, and a new `capturedAt`. A new ungated action, `add-screenshot`, writes it rather
+      than the agent: it checks the file is a picture in that video's own `media/`, takes the time from the file
+      itself (agents don't reliably know the time), reads its size, and fills the storyboard's screenshot scenes of
+      that page. The media folder stays git-ignored (decision 6); the rows keep the record.
+    - **A `screenshot` visual kind, not `photo` with a file:** a web page is wider than a 9:16 frame, so it renders
+      whole over a blurred copy of itself with a gentler push-in (1.05) instead of a crop; `find-footage` leaves it
+      alone, so a lost picture never becomes a stock search; without a picture it shows its words like any missing
+      media. The director uses only pages the studio captured.
+    - **Research lands in `videos/<slug>/research.md`** (a new optional bundle part, by a new `researcher` subagent
+      with the `web-research` skill), every fact with its link, and the brief's Sources cite it; without a video,
+      `reports/research/`. Ideas keep the page that sparked them in their existing `source` field. Make video looks
+      facts up by default ("Look up facts on the web", on), never in the browser.
+    - **Two research workflows, not one with a switch:** "Research a topic" (never the browser) and "Research in your
+      browser" (it says so in its title), so no click opens the browser by surprise.
+    - **TinyFish fits:** `services.tinyfish` (official MCP with sign-in, `TINYFISH_API_KEY` as the fallback), the
+      feature `research` (`recommended: false`, an extra account), and `mcp.tinyfish` with `search` and
+      `fetch_content` as read (TinyFish doesn't document its hints) and `run_web_automation` behind a money gate
+      ($0.016 a step). Agents use only the two free tools.
+    - **Hints, never nags:** quiet caption text with a ghost button on the video's Script (research), Storyboard and
+      Media (screenshots) tabs, the Media library's Screenshots filter and Ideas; tips at the end of Research a topic
+      and Make video. Nothing changes for someone who never connects the browser.

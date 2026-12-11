@@ -218,6 +218,7 @@ export function Studio() {
         <div className="flex flex-wrap items-start gap-2">
           <WorkflowButton workflow="short-from-post">Short from a blog post</WorkflowButton>
           <WorkflowButton workflow="find-ideas">Find ideas</WorkflowButton>
+          <WorkflowButton workflow="research-topic">Research a topic</WorkflowButton>
           <WorkflowButton workflow="plan-calendar">Plan the week</WorkflowButton>
           <Button onClick={() => go('ideas')}>Open ideas</Button>
         </div>

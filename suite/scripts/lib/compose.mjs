@@ -135,7 +135,7 @@ export async function composeVideo({ root, dir, out, quality = 'draft', aspect: 
       const transition = scene.transition && scene.transition !== 'cut' ? { type: scene.transition, duration: 0.35 } : { type: 'cut' };
       let asset = visual.asset ? resolve(root, visual.asset) : null;
       // A file that isn't readable media (a cut-off download) shows the scene's words instead of failing the render.
-      if (asset && existsSync(asset) && ['footage', 'photo', 'ai-image', 'file'].includes(visual.kind)) {
+      if (asset && existsSync(asset) && ['footage', 'photo', 'ai-image', 'file', 'screenshot'].includes(visual.kind)) {
         const facts = await probe(asset).catch(() => null);
         if (!facts || !facts.width) {
           warnings.push(`Scene "${scene.id}": ${visual.asset} isn't readable media, so it shows its words.`);
@@ -147,6 +147,9 @@ export async function composeVideo({ root, dir, out, quality = 'draft', aspect: 
         clip = { type: 'footage', file: asset, from: visual.from ?? 0 };
       } else if ((visual.kind === 'photo' || visual.kind === 'ai-image') && asset && existsSync(asset)) {
         clip = { type: 'image', file: asset };
+      } else if (visual.kind === 'screenshot' && asset && existsSync(asset)) {
+        // A web page is wider than a phone: shown whole over a blurred copy of itself, with a gentler push-in.
+        clip = { type: 'image', file: asset, fit: 'contain', zoom: 1.05 };
       } else if (visual.kind === 'color') {
         clip = { type: 'color', color: colorOf(brand, visual.color) };
       } else {

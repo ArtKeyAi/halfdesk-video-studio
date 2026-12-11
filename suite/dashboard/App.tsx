@@ -50,6 +50,8 @@ export default function App() {
       <RunPanel
         labels={{
           strategist: 'Planning',
+          researcher: 'Researching',
+          'add-screenshot': 'Saving a screenshot',
           scriptwriter: 'Writing the script',
           director: 'Storyboarding',
           packager: 'Titles and thumbnails',

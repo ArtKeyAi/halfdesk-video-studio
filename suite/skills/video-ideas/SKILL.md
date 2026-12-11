@@ -114,6 +114,11 @@ your reply. Never state a search volume, trend or view count you were not given.
   and facts only from it.
 - A finished long video: its self-contained moments become shorts (below).
 - Other channels in the niche: note angles they miss. Take the subject, never their script or footage.
+- A quick look on the web (the `web-research` skill): what people ask and what similar videos cover. An
+  idea sparked by a page gets that page's address as its `source`.
+- The channel's own numbers in YouTube Studio, only when the run asks to read them (in the person's
+  browser, reading only): what their viewers search for, and which of their videos kept viewers longest.
+  The `source` is the Studio report and its date range.
 
 ### One video, many ideas
 

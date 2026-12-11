@@ -2,6 +2,8 @@
 # Agents plan, write, storyboard and package; typed actions do the exact work (voice, captions, motion graphics,
 # renders, thumbnails, exports) with ffmpeg and the browser already on the machine. Every service is optional: the
 # app's setup chat connects the ones the picked features need, and asks for any other when it's first needed.
+# The person's own browser (M12) is optional too: only the runs that ask for it use it (Research in your browser,
+# Capture screenshots, Make video's "Pages to show"); everything else works without it.
 name: Video Studio
 description: Plans, writes, voices, edits and packages your videos, from idea to upload, on your own computer.
 version: 0.2.0
@@ -40,9 +42,27 @@ features:
     title: Free stock footage and photos
     unlocks: Scenes get stock clips and photos, with their credits.
     needs: [[pixabay, pexels]]
+  - id: browser
+    title: Research and screenshots in your browser
+    unlocks: When you ask, reads your YouTube Studio numbers and captures sites and products as pictures for a video.
+    needs: [browser]
+    recommended: false
+  - id: research
+    title: Fast web research with TinyFish
+    unlocks: Quicker searches and page reading for your videos' facts and sources, each with its link.
+    needs: [tinyfish]
+    recommended: false
+
+# The person's own Chrome or Edge, used only by the runs that ask for it. vision: scrolling and clicking at a position
+# frame a part of a page for a screenshot, and reach YouTube Studio's charts, custom controls and video players.
+browser:
+  why: "Only when you ask: researches your videos' topics on the web and in your YouTube Studio (reading only), and captures pages and products as screenshots for your videos."
+  vision: true
 
 services:
   elevenlabs: { mcp: official, key: ELEVENLABS_API_KEY }
+  # Optional fast research on public pages, without opening tabs: agents use only its free search and page reading.
+  tinyfish: { mcp: official, key: TINYFISH_API_KEY }
   pixabay: { key: PIXABAY_API_KEY }
   pexels: { key: PEXELS_API_KEY }
   # The suite's own: any OpenAI-compatible images API (OpenAI's unless IMAGE_API_URL names another).
@@ -100,6 +120,15 @@ mcp:
     tools:
       upload_video: { gate: { kind: publish, label: Upload the video to YouTube } }
       update_video: { gate: { kind: publish, label: 'Change the video on YouTube (visibility, schedule, thumbnail)' } }
+  # TinyFish doesn't document which tools it marks read-only: search and page reading never ask; the paid automation waits.
+  tinyfish:
+    title: TinyFish
+    why: Fast web search and page reading for your videos' research.
+    required: false
+    tools:
+      search: read
+      fetch_content: read
+      run_web_automation: { gate: { kind: money, label: Run a TinyFish web automation, cost: { amount: 0.016, currency: USD, per: step } } }
 
 parameters:
   tone:
@@ -184,13 +213,13 @@ collections:
       url: { type: text, title: Link }
   assets:
     title: Media
-    description: Footage, photos, music, sound and graphics, each with its source, licence and credit.
+    description: Footage, photos, screenshots, music, sound and graphics, each with its source, licence and credit.
     key: id
     fields:
       id: { type: text, title: Asset, required: true }
-      kind: { type: choice, title: Kind, options: [footage, photo, music, sound, logo, ai-image, motion, upload], default: footage }
+      kind: { type: choice, title: Kind, options: [footage, photo, screenshot, music, sound, logo, ai-image, motion, upload], default: footage }
       title: { type: text, title: Title }
-      source: { type: choice, title: Source, options: [pexels, pixabay, openverse, upload, ai, studio], default: upload }
+      source: { type: choice, title: Source, options: [pexels, pixabay, openverse, web, upload, ai, studio], default: upload }
       license: { type: text, title: Licence }
       credit: { type: text, title: Credit }
       creditUrl: { type: text, title: Credit link }
@@ -201,6 +230,7 @@ collections:
       height: { type: number, title: Height }
       video: { type: text, title: Used in }
       query: { type: text, title: Search }
+      capturedAt: { type: text, title: Captured, description: When a screenshot was taken (ISO time). }
   renders:
     title: Renders
     description: Each finished render of a video, with its version and file.
@@ -237,11 +267,12 @@ collections:
 bundles:
   videos:
     title: Videos
-    description: One folder per video, with its brief, script, storyboard, voice, captions, renders and thumbnails.
+    description: One folder per video, with its research, brief, script, storyboard, voice, captions, renders and thumbnails.
     path: videos/{slug}
     primary: script.md
     collection: videos
     parts:
+      - { file: research.md, title: Research, optional: true, by: researcher }
       - { file: brief.md, title: Brief, by: scriptwriter }
       - { file: hooks.md, title: Hooks, optional: true, by: strategist }
       - { file: script.md, title: Script, by: scriptwriter }
@@ -257,15 +288,22 @@ outputs: [brand/**, plans/**, reports/**, media/**, exports/**, renders/**]
 workflows:
   find-ideas:
     title: Find ideas
-    description: Finds new video ideas for the channel, each with a hook and a score, and adds them to Ideas.
+    description: Finds new video ideas for the channel, each with a hook, a score and the page that sparked it, and adds them to Ideas.
     inputs:
       topic: { type: text, title: Topic, description: Optional. Leave empty to work from the channel's pillars. }
       count: { type: number, title: How many, default: 10 }
+      studio: { type: toggle, title: Read my YouTube Studio, description: "Optional. Also reads your channel's own numbers in YouTube Studio, read only. Uses your browser.", default: false }
     instructions: >-
       Have the strategist find new video ideas (skills video-ideas and hooks) for the channel (About you, and
-      brand/profile.md if there is one), on the topic if one is given, else across the channel's pillars. Skip any
-      idea already in the ideas or videos collections. Add each to the ideas collection with a slug, title, hook,
-      angle, format, pillar, series (if one fits), score (0 to 100) and status new.
+      brand/profile.md if there is one), on the topic if one is given, else across the channel's pillars. First a
+      quick look at what's out there (skill web-research, Research): what people ask and what similar videos cover
+      and leave out, with TinyFish's search when it's connected, else the strategist's own web search; skip the look
+      when there's neither. Never the browser, unless the studio input is on: then also read the channel's own
+      numbers in YouTube Studio in the person's browser (skill web-research, YouTube Studio), reading only, never its
+      upload, publish, edit, comment or settings controls. Skip any idea already in the ideas or videos collections.
+      Add each to the ideas collection with a slug, title, hook, angle, format, pillar, series (if one fits), score
+      (0 to 100), source (the address of the page that sparked it, or the Studio report and its date range, if one
+      did) and status new.
     agents: [strategist]
     tier: standard
   plan-series:
@@ -312,27 +350,39 @@ workflows:
       notes: { type: longText, title: Notes, description: 'What it''s about, the facts and links to use.' }
       slug: { type: text, title: Slug, description: 'Optional. An existing video''s slug, to continue it.' }
       idea: { type: text, title: Idea, description: 'Optional. The idea''s slug, when it comes from Ideas.' }
+      research: { type: toggle, title: Look up facts on the web, description: "Finds the script's facts and sources first, each with its link (TinyFish when connected, else your agent's own web search).", default: true }
+      capture: { type: longText, title: Pages to show, description: 'Optional. Addresses of sites or product pages to show as pictures, one per line. Uses your browser.' }
     instructions: >-
       Make one video end to end. (1) The slug is the slug input, else made from the title (lowercase words joined
       by hyphens, at most six). If the videos collection has no row for it, add one with the title, format, aspect
       (9:16 for short, 16:9 for long), platforms, idea, status planned and version 0; if an idea is given, set
-      that idea's status to in production. (2) Have the scriptwriter write videos/<slug>/brief.md and then
-      videos/<slug>/script.md for the format and length, from the notes, the idea, About you and brand/profile.md
-      (if there is one), brand/voice-guide.md and brand/experience.md (skills video-script, humanizer,
-      brand-voice). Facts come only from those; never invent numbers, quotes, studies or experiences. Set the
-      video's status to scripting. (3) Run the check-script action for the slug. While its score is under 80 or
-      its length doesn't fit, have the scriptwriter revise, at most three times; save the score as the video's
-      humanScore. (4) Have the director write videos/<slug>/scenes.json (skills storyboard and motion-graphics).
-      Set the status to voicing. (5) Run the voiceover action for the slug, then find-footage, then find-music;
-      scenes without footage stay motion scenes. Set the status to editing. (6) Run the render action for the slug
-      with quality draft. (7) Have the packager write videos/<slug>/thumbnails.json and videos/<slug>/publish.md
-      (skills titles-thumbnails and publishing), then run the thumbnail action. (8) Set the status to ready, and
-      add a releases row per platform (id <slug>-<platform>, status planned, the video's publishDate if it has
-      one). Never upload or publish: that is the user's decision. End with one line: the video, its length, and
-      what's left for the user.
-    agents: [strategist, scriptwriter, director, packager]
+      that idea's status to in production. (2) Research: when the research input is on and
+      videos/<slug>/research.md doesn't exist yet, have the researcher look up the facts the video needs (skill
+      web-research, Research) and write videos/<slug>/research.md, every fact with its link, using TinyFish's
+      search and fetch_content when connected, else its own web search and reading. Not the browser in this step.
+      (3) Only when the capture input lists pages: have the researcher capture each one in the person's browser
+      (skill web-research, Screenshots) into videos/<slug>/media/ and record each with the add-screenshot action.
+      This is the only step that uses the browser; without pages in capture, nothing in this run opens it. (4) Have
+      the scriptwriter write videos/<slug>/brief.md and then videos/<slug>/script.md for the format and length,
+      from the notes, the idea, videos/<slug>/research.md (if there is one), About you and brand/profile.md (if
+      there is one), brand/voice-guide.md and brand/experience.md (skills video-script, humanizer, brand-voice).
+      Facts come only from those, each research fact with its link in the brief's Sources; never invent numbers,
+      quotes, studies or experiences. Set the video's status to scripting. (5) Run the check-script action for the
+      slug. While its score is under 80 or its length doesn't fit, have the scriptwriter revise, at most three
+      times; save the score as the video's humanScore. (6) Have the director write videos/<slug>/scenes.json
+      (skills storyboard and motion-graphics); the video's screenshots (assets rows of kind screenshot for it) go
+      into screenshot scenes where the script names that site or product. Set the status to voicing. (7) Run the
+      voiceover action for the slug, then find-footage, then find-music; scenes without footage stay motion scenes.
+      Set the status to editing. (8) Run the render action for the slug with quality draft. (9) Have the packager
+      write videos/<slug>/thumbnails.json and videos/<slug>/publish.md (skills titles-thumbnails and publishing),
+      then run the thumbnail action. (10) Set the status to ready, and add a releases row per platform (id
+      <slug>-<platform>, status planned, the video's publishDate if it has one). Never upload or publish: that is
+      the user's decision. End with one line: the video, its length, and what's left for the user. When the brief's
+      On screen list names a website, app or product page that no scene shows, add a short tip: Capture screenshots
+      can show it as a picture (uses your browser).
+    agents: [strategist, researcher, scriptwriter, director, packager]
     tier: standard
-    maxTurns: 40
+    maxTurns: 44
   short-from-post:
     title: Short from a blog post
     description: Reads a blog post and makes a 9:16 short from its strongest point, using only what the post says.
@@ -340,7 +390,9 @@ workflows:
       url: { type: text, title: Post address, required: true }
       seconds: { type: number, title: Length (s), default: 30 }
     instructions: >-
-      Read the blog post at the url. Pick its single strongest, most useful point for a short. Then make a short video
+      Read the blog post at the url (TinyFish's fetch_content when connected, else your own web reading; not the
+      browser). If it can't be read, stop and say so in one line: its text can go in Make video's notes instead.
+      Pick its single strongest, most useful point for a short. Then make a short video
       exactly as the make-video workflow does (format short, aspect 9:16, the seconds in the inputs, platforms shorts,
       tiktok, reels), with the post's title as the title and the post's url and the facts it states as the notes.
       Every fact in the script comes from the post; credit the post in videos/<slug>/publish.md.
@@ -364,7 +416,9 @@ workflows:
       slug: { type: text, title: Video, required: true }
     instructions: >-
       Have the director write videos/<slug>/scenes.json from videos/<slug>/script.md (skills storyboard and
-      motion-graphics), every spoken sentence in exactly one scene. Set the video's status to voicing.
+      motion-graphics), every spoken sentence in exactly one scene; the video's screenshots (assets rows of kind
+      screenshot for it) go into screenshot scenes where the script names that site or product. Set the video's
+      status to voicing.
     agents: [director]
   package-video:
     title: Titles and thumbnails
@@ -403,6 +457,57 @@ workflows:
       words, unchanged, and a scenes.json; then run voiceover and render (draft) for it.
     agents: [director]
     maxTurns: 40
+  research-topic:
+    title: Research a topic
+    description: Looks up facts, sources and other videos on a topic, each with its link, for a video or an idea. Uses the web, not your browser.
+    inputs:
+      topic: { type: text, title: What to look up, required: true }
+      slug: { type: text, title: Video or idea, description: Optional. Saves the research with that video or idea. }
+      urls: { type: longText, title: Pages to read, description: 'Optional. Addresses to start from, one per line.' }
+    instructions: >-
+      Have the researcher research the topic (skill web-research, Research), starting from the pages in urls if
+      there are any, with TinyFish's search and fetch_content when connected, else its own web search and reading.
+      Not the browser. Write it to videos/<slug>/research.md when a slug is given (adding to what's there), else to
+      reports/research/<topic as a slug>.md. End with one line: how many facts and sources, and where they're saved;
+      then the tip "Want your own channel's numbers? Research in your browser reads YouTube Studio."
+    agents: [researcher]
+    maxTurns: 6
+  research-browser:
+    title: Research in your browser
+    description: Reads your YouTube Studio numbers (read only) and pages only your browser can open, for a topic, a video or an idea. Uses your browser.
+    inputs:
+      topic: { type: text, title: What to find out, required: true, description: 'Such as "which of my cold brew videos kept viewers longest".' }
+      studio: { type: toggle, title: Read my YouTube Studio, description: "Your channel's own numbers, read only.", default: true }
+      urls: { type: longText, title: Pages to read, description: "Optional. Pages to open in your browser, one per line, such as one you're signed in to." }
+      slug: { type: text, title: Video or idea, description: Optional. Saves the findings with that video or idea. }
+    instructions: >-
+      Have the researcher find out what the topic asks in the person's own browser (skill web-research, Research in
+      the browser): YouTube Studio for the person's own channel when the studio input is on (skill web-research,
+      YouTube Studio), and the pages in urls. Reading only: never use YouTube Studio's upload, publish, edit,
+      comment or settings controls, or any site's post, send, buy or delete buttons; uploads go only through the
+      gated Upload to YouTube. Public pages may be read with TinyFish or its own web reading instead. Write the
+      findings under "From your browser" in videos/<slug>/research.md when a slug is given, else in
+      reports/research/<topic as a slug>.md. End with one line: what it found and where it's saved.
+    agents: [researcher]
+    maxTurns: 8
+  capture-screenshots:
+    title: Capture screenshots
+    description: Captures web pages as pictures for a video (b-roll, a site walkthrough), saved in its media with each page's link and when it was taken. Uses your browser.
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      urls: { type: longText, title: Pages, required: true, description: One address per line. }
+      what: { type: text, title: What to capture, description: 'Optional. Such as "the pricing table" or "the whole page". The visible page when empty.' }
+    instructions: >-
+      Have the researcher capture each page in urls in the person's browser (skill web-research, Screenshots): what
+      the what input says, else the visible page. Save each as videos/<slug>/media/shot-<site>-<n>.png inside the
+      suite folder and record it with the add-screenshot action (the slug, the file, the page's address and what it
+      shows), which notes its address and time and fills the storyboard's screenshot scenes of that page. Reading
+      only: never click anything that posts, sends, buys, uploads, publishes or deletes, and never use YouTube
+      Studio's upload, publish, edit, comment or settings controls. Capture a page where the person is signed in
+      only when it's in urls; skip any page that shows other people's personal data, and say so. End with one line:
+      how many pages were captured, and which storyboard scenes show them.
+    agents: [researcher]
+    maxTurns: 8
 
 actions:
   check-tools:
@@ -493,6 +598,17 @@ actions:
       slug: { type: text, title: Video, required: true }
       mood: { type: text, title: Mood, description: Optional. The storyboard's mood when empty. }
     timeout: 600
+  add-screenshot:
+    title: Add a screenshot
+    description: Records a screenshot saved in a video's media with its page's address and when it was taken, and puts it into the storyboard's screenshot scenes of that page.
+    run: scripts/add-screenshot.mjs
+    args: ['{{inputs.slug}}', '{{inputs.file}}', '{{inputs.url}}', '{{inputs.title}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      file: { type: text, title: File, description: 'The picture in the video''s media, such as videos/<slug>/media/shot-example-com-01.png.', required: true }
+      url: { type: text, title: Page address, required: true }
+      title: { type: text, title: What it shows, description: Optional. }
+    timeout: 60
   scan-media:
     title: Add my media
     description: Adds the files you put in media/uploads to Media, with their size and length.
