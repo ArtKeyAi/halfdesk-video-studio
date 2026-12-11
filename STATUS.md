@@ -1,7 +1,7 @@
 # Status
 
 **0.2.0, the browser and TinyFish as helpers, 2026-12-11.** Optional `browser:` (`vision`) and TinyFish
-(`services`, `mcp` with read and gated tools), each a `recommended: false` feature. New: the `researcher` subagent and
+(`services` by sign-in, `mcp` with read and gated tools), each a `recommended: false` feature. New: the `researcher` subagent and
 `web-research` skill, `research.md` per video, workflows Research a topic, Research in your browser and Capture
 screenshots, the `add-screenshot` action (Media row with the page's link and capture time, fills storyboard scenes),
 and a `screenshot` scene kind rendered whole over a blur. Make video researches without the browser and uses it only
@@ -40,6 +40,9 @@ gate held: Studio voice waited, with its price on the studio's cost card, and wa
 
 ## App issues
 
+- Every run and tracked action of a suite with `browser:` waits for the browser at its start until it's connected
+  or the person picks "Run without it" (the requirement is marked required), though the studio uses the browser only
+  when asked. Reported by the main session; not worked around (decision 22).
 - The `chrome` requirement only finds Google Chrome, not Edge (which every Windows has), so a suite that renders with
   "a Chromium browser" can't declare it without a false blocker. Worked around: not declared; `check-tools` reports it.
 - The import review counts library modules a suite's actions import (`scripts/lib/*.mjs`) as "scripts without an

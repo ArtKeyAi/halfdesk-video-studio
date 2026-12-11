@@ -61,8 +61,9 @@ browser:
 
 services:
   elevenlabs: { mcp: official, key: ELEVENLABS_API_KEY }
-  # Optional fast research on public pages, without opening tabs: agents use only its free search and page reading.
-  tinyfish: { mcp: official, key: TINYFISH_API_KEY }
+  # Optional fast research on public pages, without opening tabs: agents use only its free search and page reading,
+  # through its MCP server. No script calls TinyFish, so no key: a pasted key would connect nothing.
+  tinyfish: { mcp: official }
   pixabay: { key: PIXABAY_API_KEY }
   pexels: { key: PEXELS_API_KEY }
   # The suite's own: any OpenAI-compatible images API (OpenAI's unless IMAGE_API_URL names another).

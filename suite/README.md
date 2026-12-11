@@ -49,7 +49,7 @@ On this computer:
 | AI images | An OpenAI-compatible images API: an OpenAI key, or another provider's with its address as `IMAGE_API_URL` | About $0.04 per image (as declared; check your provider) |
 | Upload to YouTube | A YouTube MCP server you link; each upload waits for your approval | – |
 | Research and screenshots in your browser | Your own Chrome or Edge, with Halfdesk's browser extension. Used only when you ask: Research in your browser (your YouTube Studio numbers, read only), Capture screenshots (a site or product page as a picture, with its link), or Make video's "Pages to show" | – |
-| Fast web research | TinyFish, by sign-in or its API key. Agents use only its free search and page reading, for your videos' facts and sources | Free (12,000 searches and 1,000 page reads a day, as declared) |
+| Fast web research | TinyFish, by sign-in. Agents use only its free search and page reading, for your videos' facts and sources | Free (12,000 searches and 1,000 page reads a day, as declared) |
 
 Without an upload server, Export makes the files and a posting checklist for every platform. Without TinyFish or the
 browser, research uses your agent's own web search, and nothing waits for a browser. Music comes from

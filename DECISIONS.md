@@ -119,10 +119,17 @@
       facts up by default ("Look up facts on the web", on), never in the browser.
     - **Two research workflows, not one with a switch:** "Research a topic" (never the browser) and "Research in your
       browser" (it says so in its title), so no click opens the browser by surprise.
-    - **TinyFish fits:** `services.tinyfish` (official MCP with sign-in, `TINYFISH_API_KEY` as the fallback), the
+    - **TinyFish fits:** `services.tinyfish` (official MCP with sign-in), the
       feature `research` (`recommended: false`, an extra account), and `mcp.tinyfish` with `search` and
       `fetch_content` as read (TinyFish doesn't document its hints) and `run_web_automation` behind a money gate
       ($0.016 a step). Agents use only the two free tools.
     - **Hints, never nags:** quiet caption text with a ghost button on the video's Script (research), Storyboard and
       Media (screenshots) tabs, the Media library's Screenshots filter and Ideas; tips at the end of Research a topic
       and Make video. Nothing changes for someone who never connects the browser.
+    - **TinyFish by sign-in only, no key.** No script calls TinyFish (agents use only its MCP tools), so the service
+      is `tinyfish: { mcp: official }`: a pasted `TINYFISH_API_KEY` would connect nothing (SEO Studio did the same).
+    - **App limitation, not worked around:** the app today makes every run and tracked action of a suite that
+      declares `browser:` wait for the browser at its start, until it's connected or the person picks "Run without
+      it" (`apps/orchestrator/src/suites/requirements.ts` marks the browser requirement `required: true`;
+      `runs/loop.ts` and `actions/run.ts` call `connectFirst`). The main session reports it to the app side. The suite
+      is designed for the intended behaviour: the browser optional, and no flow calls it unless the person asked.
