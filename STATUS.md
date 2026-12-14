@@ -1,5 +1,11 @@
 # Status
 
+**0.2.1, Brave, 2026-12-14.** Halfdesk's browser extension now works in Brave too, so the browser text says
+Chrome, Edge or Brave. The renderer (`scripts/lib/browser.mjs`) finds Brave on Windows and Linux as well as macOS,
+after Edge and Chrome, and Setup names it; the Setup page offers Brave's download too. Checked: a headless Brave on
+this PC drew a test page through `launch()` (its own throwaway profile). New `tests/browser.test.ts`. `validate`
+(app kit) clean, typecheck clean, 11 tests pass.
+
 **0.2.0, the browser and TinyFish as helpers, 2026-12-11.** Optional `browser:` (`vision`) and TinyFish
 (`services` by sign-in, `mcp` with read and gated tools), each a `recommended: false` feature. New: the `researcher` subagent and
 `web-research` skill, `research.md` per video, workflows Research a topic, Research in your browser and Capture

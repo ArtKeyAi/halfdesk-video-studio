@@ -6,7 +6,7 @@
 # Capture screenshots, Make video's "Pages to show"); everything else works without it.
 name: Video Studio
 description: Plans, writes, voices, edits and packages your videos, from idea to upload, on your own computer.
-version: 0.2.0
+version: 0.2.1
 author: Halfdesk
 license: Apache-2.0
 minTier: standard
@@ -15,8 +15,8 @@ requirements:
   tools: [ffmpeg]
   gpu: helps
   notes: >-
-    Renders with ffmpeg (on Windows: winget install Gyan.FFmpeg). Motion graphics and thumbnails use Microsoft Edge
-    or Google Chrome, already on most computers. The built-in system voice works at once; Kokoro gives natural voices
+    Renders with ffmpeg (on Windows: winget install Gyan.FFmpeg). Motion graphics and thumbnails use Microsoft Edge,
+    Google Chrome or Brave, already on most computers. The built-in system voice works at once; Kokoro gives natural voices
     (the Setup page shows how). An NVIDIA, Intel or AMD GPU makes renders faster.
 
 # The look (colours, logo, captions) is the Brand kit's brand/brand.json, which renders read, so "brand" isn't asked.
@@ -53,8 +53,8 @@ features:
     needs: [tinyfish]
     recommended: false
 
-# The person's own Chrome or Edge, used only by the runs that ask for it. vision: scrolling and clicking at a position
-# frame a part of a page for a screenshot, and reach YouTube Studio's charts, custom controls and video players.
+# The person's own Chrome, Edge or Brave, used only by the runs that ask for it. vision: scrolling and clicking at a
+# position frame a part of a page for a screenshot, and reach YouTube Studio's charts, custom controls and video players.
 browser:
   why: "Only when you ask: researches your videos' topics on the web and in your YouTube Studio (reading only), and captures pages and products as screenshots for your videos."
   vision: true

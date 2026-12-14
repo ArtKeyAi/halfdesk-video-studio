@@ -35,7 +35,7 @@ On this computer:
 
 1. **ffmpeg** (required): on Windows, `winget install --id Gyan.FFmpeg -e`, then restart Halfdesk. On macOS,
    `brew install ffmpeg`. Gyan's full build includes libass (captions) and whisper (transcription).
-2. **A browser** for motion graphics and thumbnails: Microsoft Edge (on every Windows) or Google Chrome.
+2. **A browser** for motion graphics and thumbnails: Microsoft Edge (on every Windows), Google Chrome or Brave.
 3. **A voice.** The built-in system voice works at once. For natural local voices, install Kokoro through
    sherpa-onnx (the Setup page shows the steps), Piper, or point `TTS_SERVER_URL` at a local Kokoro-FastAPI server.
 4. **Optional:** a whisper model (`ggml-base.en.bin`) for transcribing your own recordings.
@@ -48,7 +48,7 @@ On this computer:
 | Studio voices | ElevenLabs. Studio voiceover needs an API key: it voices each sentence with word timings, which a sign-in can't give it yet | About $0.30 per 1,000 characters (as declared; check your plan) |
 | AI images | An OpenAI-compatible images API: an OpenAI key, or another provider's with its address as `IMAGE_API_URL` | About $0.04 per image (as declared; check your provider) |
 | Upload to YouTube | A YouTube MCP server you link; each upload waits for your approval | – |
-| Research and screenshots in your browser | Your own Chrome or Edge, with Halfdesk's browser extension. Used only when you ask: Research in your browser (your YouTube Studio numbers, read only), Capture screenshots (a site or product page as a picture, with its link), or Make video's "Pages to show" | – |
+| Research and screenshots in your browser | Your own Chrome, Edge or Brave, with Halfdesk's browser extension. Used only when you ask: Research in your browser (your YouTube Studio numbers, read only), Capture screenshots (a site or product page as a picture, with its link), or Make video's "Pages to show" | – |
 | Fast web research | TinyFish, by sign-in. Agents use only its free search and page reading, for your videos' facts and sources | Free (12,000 searches and 1,000 page reads a day, as declared) |
 
 Without an upload server, Export makes the files and a posting checklist for every platform. Without TinyFish or the

@@ -1,5 +1,5 @@
-// A headless Edge or Chrome, driven over the DevTools protocol with Node's built-in WebSocket (no Puppeteer).
-// The browser is the one already on the computer: Edge on every Windows, Chrome or Chromium elsewhere.
+// A headless Edge, Chrome or Brave, driven over the DevTools protocol with Node's built-in WebSocket (no Puppeteer).
+// The browser is the one already on the computer: Edge on every Windows, Chrome, Chromium or Brave elsewhere.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,11 +17,12 @@ export function findBrowser(env = process.env) {
       candidates.push(join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe'));
       candidates.push(join(root, 'Google', 'Chrome', 'Application', 'chrome.exe'));
     }
+    for (const root of roots) candidates.push(join(root, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe'));
   } else if (process.platform === 'darwin') {
     for (const app of ['Google Chrome', 'Microsoft Edge', 'Chromium', 'Brave Browser']) candidates.push(`/Applications/${app}.app/Contents/MacOS/${app}`);
   } else {
     const dirs = (env.PATH ?? '').split(delimiter);
-    for (const name of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'microsoft-edge-stable']) {
+    for (const name of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'microsoft-edge-stable', 'brave-browser', 'brave']) {
       for (const dir of dirs) candidates.push(join(dir, name));
     }
   }
@@ -125,7 +126,7 @@ export class Page {
 
 /** Starts a headless browser. Call `close()` when done, in a finally. */
 export async function launch({ browser = findBrowser(), timeoutMs = 20_000 } = {}) {
-  if (!browser) throw new Error('No Chromium browser found. Install Microsoft Edge or Google Chrome, or set STUDIO_BROWSER to its path.');
+  if (!browser) throw new Error('No Chromium browser found. Install Microsoft Edge, Google Chrome or Brave, or set STUDIO_BROWSER to its path.');
   const profile = mkdtempSync(join(tmpdir(), 'studio-browser-'));
   const args = [
     '--headless=new',

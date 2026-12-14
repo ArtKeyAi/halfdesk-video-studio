@@ -147,11 +147,11 @@ function buildChecks(out: ToolsOutput): { needed: Check[]; better: Check[] } {
           tone: 'failed',
           title: 'Browser for motion graphics',
           status: 'Missing',
-          detail: 'Motion graphics and thumbnails are drawn in Microsoft Edge or Google Chrome.',
+          detail: 'Motion graphics and thumbnails are drawn in Microsoft Edge, Google Chrome or Brave.',
           fix: (
             <Steps>
               <Step>
-                Install <Link href="https://www.microsoft.com/edge">Microsoft Edge</Link> or <Link href="https://www.google.com/chrome/">Google Chrome</Link>, then choose Check again.
+                Install <Link href="https://www.microsoft.com/edge">Microsoft Edge</Link>, <Link href="https://www.google.com/chrome/">Google Chrome</Link> or <Link href="https://brave.com/download/">Brave</Link>, then choose Check again.
               </Step>
             </Steps>
           ),

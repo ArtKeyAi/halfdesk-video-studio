@@ -27,7 +27,7 @@ await main(async () => {
   }
   tools.ffprobe = { found: Boolean(findFfprobe()) };
   const browser = findBrowser();
-  tools.browser = { found: Boolean(browser), path: browser, name: browser ? (/msedge/i.test(browser) ? 'Microsoft Edge' : /chrome/i.test(browser) ? 'Google Chrome' : 'Chromium') : null };
+  tools.browser = { found: Boolean(browser), path: browser, name: browser ? (/msedge/i.test(browser) ? 'Microsoft Edge' : /brave/i.test(browser) ? 'Brave' : /chrome/i.test(browser) ? 'Google Chrome' : 'Chromium') : null };
   const voiceEngines = await engines();
   const voices = await systemVoices(join(ROOT, 'renders', '.cache')).catch(() => []);
   // A whisper.cpp model (ggml-*.bin) for transcription, in the studio's voices folder.

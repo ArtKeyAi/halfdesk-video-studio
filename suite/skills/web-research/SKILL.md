@@ -18,7 +18,7 @@ YouTube Studio, pages only a real browser shows), and **Screenshots** (pages as 
 | Anything else | The run's notes and the brand files. |
 
 - The browser is a helper for those cases, never a required step. Don't open it in a run that didn't ask for it:
-  it's the person's own Chrome or Edge, and a run that needs it while it isn't connected waits for them.
+  it's the person's own Chrome, Edge or Brave, and a run that needs it while it isn't connected waits for them.
 - TinyFish: only `search` and `fetch_content`. Never its paid tools (web automations, browser sessions, deep
   research, monitors, datasets, wallet top-ups) unless the person asked for exactly that in the run.
 - With no web tools at all, say so in one line and work from the notes.
