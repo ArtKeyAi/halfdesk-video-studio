@@ -1,5 +1,9 @@
 # Video Studio
 
+> An AI Suite for [Halfdesk](https://halfdesk.io), the free, open-source desktop app that turns your AI workflows into real
+> apps for your business. [Suite page](https://halfdesk.io/suites/video-studio) · [Download Halfdesk](https://halfdesk.io/download) ·
+> [Halfdesk on GitHub](https://github.com/ArtKeyAi/halfdesk)
+
 A video production studio for Halfdesk: plan, write, voice, illustrate, caption, edit, render, package and export
 videos, from an idea to a file that's ready to post, on your own computer. For creators and businesses on YouTube
 (long-form, 16:9) and Shorts, Reels and TikTok (9:16).
