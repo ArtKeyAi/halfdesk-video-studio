@@ -18,7 +18,7 @@ async function typeErrors(dir) {
   const slash = (path) => path.replace(/\\/g, '/');
   writeFileSync(config, JSON.stringify({
     extends: slash(join(home, 'tsconfig.json')),
-    compilerOptions: { typeRoots: [slash(join(home, 'node_modules', '@types'))], paths: { '@studio/kit': [slash(join(home, 'src', 'kit', 'index.ts'))], '*': [`${slash(join(home, 'node_modules', '@types'))}/*`, `${slash(join(home, 'node_modules'))}/*`] } },
+    compilerOptions: { typeRoots: [slash(join(home, 'node_modules', '@types'))], paths: { '@studio/kit': [slash(join(home, 'src', 'kit', 'index.ts'))], '@studio/stage3d': [slash(join(home, 'src', 'kit', 'stage3d.tsx'))], '*': [`${slash(join(home, 'node_modules', '@types'))}/*`, `${slash(join(home, 'node_modules'))}/*`] } },
     include: [`${slash(own)}/**/*`, slash(join(home, 'src', 'kit', 'data.d.ts'))],
   }));
   const node = process.execPath;

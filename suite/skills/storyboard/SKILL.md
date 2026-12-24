@@ -1,188 +1,120 @@
 ---
 name: storyboard
-description: Use when turning a finished script.md into videos/<slug>/scenes.json, choosing for each scene the sentences it covers, a filmable stock query or a motion template, overlays, transitions, captions and the music mood, paced so the video never plays like a slideshow.
+description: Use when turning a finished script.md into videos/<slug>/scenes.json. What each sentence shows (a real page or product first), the point the camera goes to, the headline, holds and slides, so the video shows the thing instead of describing it.
 ---
 
 # Storyboard
 
-Turn `videos/<slug>/script.md` into `videos/<slug>/scenes.json`, the file the `render` action builds
-the video from. The format is in `references/scenes-format.md`: follow it exactly and use only the
-fields it defines. You choose what is seen; the engine handles timing, captions and the edit.
+Turn `videos/<slug>/script.md` into `videos/<slug>/scenes.json`, the file the `render` action draws the video from. The
+format is in `references/scenes-format.md`: use only the fields it defines. You choose what is seen; the engine handles
+timing, type, movement, captions and the edit. The look and its reasons are in `editorial-look`: read it first.
 
 ## Read first
 
-- `script.md`: the sentences, the `#` scene headings and the stage directions (`[...]` lines are hints
-  for you, not spoken).
-- `brief.md`: aspect, platforms, and the "On screen" list of everything named in the script.
-- `hooks.md`: the chosen hook's first frame and on-screen text.
-- `brand/brand.json`: the caption style, colours and intro and outro the brand kit provides.
-- The user's own media under `media/uploads/` (or the Media page's assets), which beats stock every
-  time it fits.
-- The video's screenshots: the `assets` rows of kind `screenshot` with this video, each with the
-  page's address (`creditUrl`).
+- `script.md`: the sentences, the `#` headings and the `[...]` stage directions (hints for you, not spoken).
+- `brief.md`: the shape, the platforms, and the "On screen" list of everything the script names.
+- `hooks.json`: the chosen hook's headline and first frame.
+- **The video's pictures:** `videos/<slug>/media/` and the `assets` rows with this video. A captured page has a `.json`
+  beside it listing every text on it (`boxes[].text`): those are the words you can point at. **Open the pictures and
+  look at them** before you choose.
+- The user's own media under `media/uploads/`.
 
-If the script still has a `[needs source]` line, stop: it isn't ready. Tell the user what's needed.
+If the script still has a `[needs source]` line, stop and say what's needed.
 
 ## The `say` rules
 
 - `say` holds the exact sentences of `script.md`, copied word for word, in order.
-- Every spoken sentence belongs to exactly one scene. Never split a sentence across scenes, never
-  skip one, never repeat one.
-- Never reword in `scenes.json`. If a sentence needs to change, change `script.md` first (and run
-  `check-script` again), then copy it.
-- Headings, stage directions and `[needs source]` lines are never in `say`.
+- Every spoken sentence belongs to exactly one scene: none split, skipped or repeated.
+- Never reword in `scenes.json`. Change `script.md` first (and check it again), then copy.
 - A scene without `say` (an end screen, a silent beat) has `seconds`.
 
-## Pacing
+## What each scene shows
 
-A scene lasts as long as its sentences take to say. So pacing is decided by how many sentences each
-scene holds, and by overlays.
+Ask of every sentence: **what is the real thing here, and which exact spot on it?** Take the first that exists.
 
-- **Shorts (9:16):** a visual change every 2 to 4 seconds. At 2.5 words a second that is a sentence of
-  about five to ten words per scene. A longer sentence makes a long scene: give it an overlay, or ask
-  for the sentence to be split in `script.md`.
-- **Long videos (16:9):** a change every 4 to 8 seconds, about one to three sentences per scene. Hold
-  longer only when the picture is itself doing something (a process, a demo, a chart drawing).
-- Vary the lengths. Even spacing reads as a metronome; uneven spacing reads as momentum.
-- The first scene is the hook: the strongest picture or a `kinetic` scene with the hook's words,
-  never a logo or a slow opening. Shorts set `"intro": false`. Long videos that open on the hook set
-  `"intro": false` too, and put any brand ident in a short `title` scene after the promise (see
-  motion-graphics).
-- No flat middle: if three scenes in a row are the same kind of picture, change one.
-
-## Choosing each visual
-
-| Kind | Use when |
+| First to last | Scene |
 |---|---|
-| `file` | The user's own footage or photo shows it. Always the first choice. |
-| `footage` | A concrete thing or action can be filmed: hands, objects, places, people doing something. |
-| `photo` | A still subject is enough, or no footage exists. It gets a slow push-in; never build a video from photos alone. |
-| `screenshot` | A site, app or product page the script names, captured by the studio (the video's `assets` rows of kind `screenshot`). Shown whole over a blurred copy, with a slow push-in. |
-| `motion` | Words, numbers, lists, comparisons, quotes, titles and the end screen. Template guide in motion-graphics. |
-| `color` | A deliberate beat: a pause before a reveal, a chapter turn. Rare. |
-| `ai-image` | Only when the user asked for it. It is paid and waits for the user's approval. Never a real person's face. |
+| The user's own footage or picture | `file` |
+| The page, product or document being talked about | `screenshot`, with `focus` on the exact words (or `focusBox` on a picture) |
+| A command, an install, a log | `motion` / `terminal` |
+| Two real states, before and after | `motion` / `compare` with `leftAsset` and `rightAsset` |
+| One number that matters, with its source | `motion` / `stat` |
+| Steps said one after another | `motion` / `list` |
+| A person, place or object nobody captured | `footage` or `photo` (needs a stock key; without one the scene shows words) |
+| A line worth reading, once or twice a video | `motion` / `kinetic` or `callout` |
 
-### Stock queries
+- **At least half of a video about a site, an app or a product is `screenshot` scenes.** If its pages aren't captured
+  yet, say which address to capture instead of planning words.
+- `focus` is a text that is on the page, copied exactly from its `boxes`. Not there: use `focusBox`, or pick another
+  spot. Check the point is the one the sentence is about.
+- `mark`: `ring` for a button or a small thing, `marker` for words in a sentence, `underline` for a whole line, `none`
+  when the picture speaks. `click: true` when the sentence says to press it.
+- `footage` queries are what a camera can film, one to three English words ("pouring cold water"), never abstract.
 
-`query` is what `find-footage` searches for, so write what a camera can film:
+## Headlines
 
-- One to three concrete English words: an object, an action or a place. "pouring cold water",
-  "coffee beans grinder", "city traffic night".
-- Never abstract: not "success", "innovation", "confusion", "feeling sad", "growth mindset". Ask what
-  the viewer would literally see, and search for that.
-- Include the video's main subject where it helps ("cold brew jar", not just "jar").
-- Follow the script's order: early scenes show early moments. Don't repeat the same query; cover the
-  beginning, middle and end with different pictures.
-- Family-friendly and safe for monetisation.
-- Write queries in English even when the video is in another language: the stock libraries search in
-  English.
+`headline` is the scene's point in six words or fewer, over the picture. It adds to the voice or names the thing; it
+never transcribes the sentence. *Star* the one or two words that matter: they get the highlighter as they're said.
+Hold the same headline over two or three scenes while their picture moves. Skip it when the picture says enough.
 
-### Named things must be shown
+**The first scene** is the hook: its `headline` is the hook's, its picture is the hook's first frame, and both are there on
+frame 0, because that frame is the cover.
 
-Every person, company, product, place or event in the brief's "On screen" list appears in the scene
-where it's named. Stock can't show a specific brand or person, so in order: the user's own media
-(`file`), a real photo the user supplies, a captured screenshot of its site or product page
-(`screenshot`, only one the studio already captured), a `lower-third` overlay with the name over related
-footage, then a `title` or `callout` with the name. Never an AI image of a real person. If none fits, ask the
-user before using a stand-in.
+## Rhythm
 
-### Templates and overlays
+- **Hold and travel:** two or three sentences on one picture, each with its own `focus`. The camera moves from point to
+  point and nothing cuts. This is the video's backbone.
+- **Then a new sheet.** Scenes with a different picture slide over the last one by themselves; there's no transition to
+  choose.
+- Shorts: something changes every 2 to 4 seconds (a move, a mark, a new sheet). Long videos: every 4 to 8.
+- Never three scenes of type in a row. Never two `callout`s or two `kinetic`s next to each other.
+- **One** scene has `"field": "accent"` (or a product's colour): the turn, or the number.
+- Something worth saving (`card`, a command, a setting) stays up for two seconds or more in a tutorial.
 
-- `stat` needs a `source`, and the number must be in the script's sources. `quote` is for real,
-  sourced quotes only, with who said them.
-- An `overlay` (`lower-third`, `callout`, `stat`) puts a second layer over footage: a name, a key
-  number, one or two words that land. Use it to add information without cutting away.
-- On-screen text stays short: about five words. If an on-screen line needs more than six, split it
-  into two scenes or show it as a picture instead.
-- Kinetic scenes already show their words: set `"captions": false` on them.
+## Ending
 
-### Transitions, captions, music
-
-- `cut` most of the time. A transition is a choice: `fade` into the end screen or at a real change of
-  act, not on every scene. Never the same effect on every cut.
-- Top-level `captions`: the brand kit's style unless the brief says otherwise; `none` only when the
-  video carries its own text throughout.
-- `music.mood`: a few plain words for `find-music` ("warm acoustic, unhurried", "light piano, curious");
-  `asset` null; `volume` 0.05 to 0.4, around 0.15 under speech.
-
-## Not a slideshow
-
-The most common failure is a video that plays like slides: one picture, one sentence, fade, repeat.
-Read `references/anti-slideshow.md` before the first scene. In short:
-
-- One scene, one statement. The sentence first, the main picture next, details last.
-- A visual thread that persists: a recurring subject, place or object across most of the video.
-- Neighbouring scenes differ in kind, framing or template; never three alike in a row.
-- Save the strongest effect for one or two moments.
-- Metadata (addresses, version numbers, file names) is not content.
-
-## Endings
-
-- **YouTube long videos:** end on an `end-screen` scene with `seconds` between 5 and 20, so YouTube's
-  end-screen elements have room; the video must be at least 25 seconds long. Set `"outro": false`:
-  the brand outro plays after the last scene and would push the end screen out of the final seconds.
-- **Shorts, TikTok, Reels:** no native end screens; a 2 to 3 second `end-screen` card with a spoken
-  call to action, or a loop back into the first frame instead.
+`end-screen` over the picture the video was about: `title` (what it was), `cta` (the ask, as spoken, short enough for one
+line) and `line` (a few more words). In 16:9 for YouTube it lasts 5 to 20 seconds with `"outro": false`.
 
 ## Example
-
-A short from the cold brew script in video-script:
 
 ```json
 {
   "version": 1,
   "aspect": "9:16",
-  "intro": false,
-  "outro": false,
-  "captions": "pop",
-  "music": { "mood": "warm acoustic, unhurried", "asset": null, "volume": 0.15 },
+  "music": { "mood": "light, curious, unhurried", "asset": null, "volume": 0.12 },
   "scenes": [
-    { "id": "hook", "say": "My first cold brew tasted like burnt toast.",
-      "visual": { "kind": "footage", "query": "iced coffee glass", "asset": null },
-      "overlay": { "template": "callout", "props": { "text": "Bitter?" } }, "transition": "cut" },
-    { "id": "beans", "say": "The beans weren't the problem.",
-      "visual": { "kind": "photo", "query": "coffee beans", "asset": null },
-      "transition": "cut" },
-    { "id": "kettle", "say": "I poured the water straight off the boil.",
-      "visual": { "kind": "footage", "query": "kettle pouring water", "asset": null },
-      "transition": "cut" },
-    { "id": "tea", "say": "That's how I make tea.",
-      "visual": { "kind": "footage", "query": "tea mug steam", "asset": null },
-      "transition": "cut" },
-    { "id": "cold-water", "say": "Cold brew wants cold water from the very start.",
-      "visual": { "kind": "motion", "template": "compare", "props": { "left": "Boiling water", "right": "Cold water" } },
-      "transition": "cut" },
-    { "id": "filtered", "say": "Now I start it with cold filtered water.",
-      "visual": { "kind": "footage", "query": "filtered water pitcher", "asset": null },
-      "transition": "cut" },
-    { "id": "fridge", "say": "Then the jar sits in the fridge for fourteen hours.",
-      "visual": { "kind": "footage", "query": "jar in fridge", "asset": null },
-      "overlay": { "template": "lower-third", "props": { "name": "14 hours", "role": "in the fridge" } }, "transition": "cut" },
-    { "id": "payoff", "say": "My second batch was the first one I finished.",
-      "visual": { "kind": "motion", "template": "kinetic", "props": { "emphasis": ["finished"] } },
-      "captions": false, "transition": "cut" },
-    { "id": "end", "seconds": 3,
-      "visual": { "kind": "motion", "template": "end-screen", "props": { "title": "Next: the ratio", "cta": "Follow for part 2" } },
-      "transition": "fade" }
+    { "id": "hook", "say": "Your invoice went up again, and nobody told you why.",
+      "headline": "Up again. *Why?*",
+      "visual": { "kind": "screenshot", "asset": "videos/invoice-check/media/page-example-com-01.png", "focus": "Total due", "mark": "ring" } },
+    { "id": "cost", "say": "That's forty dollars a month for seats nobody uses.",
+      "headline": "Up again. *Why?*",
+      "visual": { "kind": "screenshot", "asset": "videos/invoice-check/media/page-example-com-01.png", "focus": "8 inactive seats", "mark": "marker" } },
+    { "id": "turn", "say": "Turns out the plan counts everyone you ever invited.",
+      "headline": "It counts *everyone*", "field": "accent",
+      "visual": { "kind": "screenshot", "asset": "videos/invoice-check/media/page-example-com-02.png", "focus": "Billed per invited member", "mark": "underline" } },
+    { "id": "fix", "say": "So open Members, and press Remove inactive.",
+      "headline": "Members › *Remove inactive*",
+      "visual": { "kind": "screenshot", "asset": "videos/invoice-check/media/page-example-com-03.png", "focus": "Remove inactive", "click": true } },
+    { "id": "end", "say": "Save this for the next invoice.",
+      "visual": { "kind": "motion", "template": "end-screen", "props": { "title": "Check your seats", "cta": "Save this", "line": "for the next invoice" } } }
   ]
 }
 ```
 
 ## Before you finish
 
-- `scenes.json` parses and uses only the fields in `references/scenes-format.md`.
-- Every sentence of the script is in exactly one `say`, word for word, in order.
-- Scene ids are unique, short and readable.
-- Every query is one to three concrete, filmable words, and they don't repeat.
-- Every `screenshot` scene uses a picture the studio captured, with its page's `url`.
-- Every named thing in "On screen" is shown where it's said.
+- `scenes.json` parses and uses only the format's fields; ids are unique and short.
+- Every sentence is in exactly one `say`, word for word, in order.
+- Every `asset` exists, every `focus` is a text on its picture, and you looked at the picture.
+- The first scene has a headline and a picture. Real pictures carry at least half of a video about a real thing.
+- Every named thing on the brief's "On screen" list is seen where it's said.
 - Every `stat` has a `source`; every `quote` is real and attributed.
-- Pacing fits the format; no three similar scenes in a row; cuts by default.
-- The ending suits the platform.
+- Watch it in your head with the sound off: can a stranger name the moment, its cost, what changed and what to do?
 
 ## Sources
 
-- `references/scenes-format.md` is the suite's own format (`drafts/SCENES-FORMAT.md`), copied unchanged.
+- `references/scenes-format.md` is the suite's own format.
 - Adapted from RayVentura/ShortGPT, `shortGPT/prompt_templates/editing_generate_videos.yaml` (concrete,
   visual English queries; good and bad examples; family-friendly), MIT, Copyright (c) 2024 Ray Ventura.
   Changed: one query of one to three words per scene instead of three alternatives per time segment.

@@ -201,7 +201,7 @@ export async function bundleVideo({ root, staged, onProgress }) {
         ...config.resolve,
         // Scenes live in the video's folder and the packages in the engine's.
         modules: [modules, 'node_modules'],
-        alias: { ...(config.resolve?.alias ?? {}), '@studio/data$': staged.dataFile, '@studio/video$': staged.video, '@studio/kit$': join(home, 'src', 'kit', 'index.ts') },
+        alias: { ...(config.resolve?.alias ?? {}), '@studio/data$': staged.dataFile, '@studio/video$': staged.video, '@studio/kit$': join(home, 'src', 'kit', 'index.ts'), '@studio/stage3d$': join(home, 'src', 'kit', 'stage3d.tsx') },
       },
     }),
   });

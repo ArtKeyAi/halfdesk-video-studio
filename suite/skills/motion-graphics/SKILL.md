@@ -1,28 +1,29 @@
 ---
 name: motion-graphics
-description: Use when choosing motion templates and their props in scenes.json (title, kinetic, lower-third, quote, list, stat, callout, compare, end-screen), the caption style, the brand intro and outro, or the end screen, and when checking that text fits the platform's safe areas.
+description: Use when choosing motion templates and their props in scenes.json (terminal, compare, stat, list, card, callout, kinetic, title, quote, end-screen), and when checking that words are few and big enough and clear of the platform's buttons.
 ---
 
 # Motion graphics
 
-The studio's engine renders motion templates (HTML pages with their own timeline) frame by frame and
-cuts them into the edit. You don't write animation code, CSS or colours. You pick a template and its
-props in `scenes.json`; the brand kit (`brand/brand.json`) gives every template its colours, font and
-logo. Your craft is choosing the right template for the moment and keeping its words few.
+Templates are for what a picture can't show: a number, a command, steps, one line worth reading. A real page or product
+comes first (`storyboard`), and the look is `editorial-look`'s. You pick a template and its props in `scenes.json`; the
+Brand kit gives colours, type and the mark. A moment that deserves its own animation is the animator's (`remotion`).
 
 ## Which template
 
 | Template | Use for | Props | Rules |
 |---|---|---|---|
 | `title` | An opening title, a chapter card, a brand ident after the hook | `title`, `subtitle?` | Title on two lines at most; a chapter card at a real turn in the story |
-| `kinetic` | The hook, a punchline, a key sentence: words appear as they're said | `emphasis?` | Mark one or two words, not every word; set `"captions": false` on the scene |
+| `kinetic` | A line worth reading: its words turn to ink as they're said | `emphasis?` | Once or twice a video; mark one or two words |
 | `lower-third` (overlay) | A name, a place, a key number while footage plays | `name`, `role?` | Two lines only; name short, role a few words; the scene lasts at least 3 seconds |
 | `quote` | A real quote, with who said it | `quote`, `by` | Only quotes from the sources, word for word; short enough to read while it's spoken |
 | `list` | Three to five steps or points, each appearing in turn | `title?`, `items` | Items of a few words each; the script says them in the same order |
 | `stat` | One number that matters, counting up | `value`, `label`, `source` | `source` is required and the number is in the script's sources; one stat per scene |
 | `callout` (overlay or full) | One or two words that land hard | `text` | One or two words; one or two callouts a video, not every scene |
-| `compare` | Before and after, this vs that | `left`, `right`, `leftLabel?`, `rightLabel?` | Both sides real; short labels |
-| `end-screen` | The last seconds: what to watch next, a call to action | `title`, `cta?` | YouTube long: 5 to 20 seconds; Shorts and Reels: 2 to 3 seconds |
+| `compare` | Before and after, this vs that | `leftAsset`, `rightAsset` or `left`, `right`; `leftLabel?`, `rightLabel?` | Two real pictures when they exist: a slider wipes one into the other; short labels |
+| `end-screen` | The last seconds, over the picture the video was about | `title`, `cta`, `line?` | The `cta` is the spoken ask, on one line; YouTube long: 5 to 20 seconds |
+| `terminal` | A real command and its answer | `command`, `output?` | The real ones only; a few lines of output |
+| `card` | Something to save | `title`, `lines`, `note?` | Up to six short lines; on screen for two seconds or more |
 
 More on each, with good and bad props, in `references/templates.md`.
 
@@ -104,35 +105,21 @@ A name line and a role line over a bar, anchored left, in the lower band.
 
 ## Captions
 
-The top-level `captions` style is `pop`, `clean`, `karaoke`, `boxed` or `none`; the brand kit sets a
-default. Which to choose:
-
-- `pop` (bold words popping in): shorts, where energy matters.
-- `karaoke` (the word being said highlighted): shorts and tutorials.
-- `clean` or `boxed` (calm lines): long videos and LinkedIn.
-
-What good captions do, and what to report if a render doesn't: a pop style shows one to four words at a
-time; a line holds four to seven words at most, no more than two lines at once; the word being said is
-highlighted in one accent colour; the text sits in the safe band. Readability beats style: captions
-are read on a phone, often in daylight, often with the sound off.
-- Captions spell what the script says, so names and terms in `script.md` must be spelled correctly.
-- Set `"captions": false` on `kinetic` scenes (they already show the words). `none` only when the
-  video carries its own text throughout.
-- Burned-in captions are for social feeds; the export also writes a captions file (SRT) for YouTube
-  and accessibility.
+The Brand kit sets the caption style and where captions are burned in. By default the render stays clean, TikTok uses its
+own captions, and Export burns them into the other platforms' copies. A captions file (SRT) with every word goes with
+each export. Leave `captions` out of `scenes.json` unless the user asks for a style in this video. Names must be spelled
+right in `script.md`: captions copy it.
 
 ## Before you finish
 
 - Every motion scene uses a template from the table with its required props (`stat` has `source`).
 - No template text longer than the limits above; titles on two lines at most.
-- `kinetic` scenes have `"captions": false`.
-- Intro off for shorts and hook-first long videos; outro off when a YouTube end screen closes the
-  video; end screen sized for the platform.
+- Outro off when the video has its own `end-screen` scene.
 - No colours, fonts or code in props.
 
 ## Sources
 
-- The template list and props are the suite's own (`drafts/SCENES-FORMAT.md`).
+- The template list and props are the suite's own (`storyboard`, `references/scenes-format.md`).
 - Translated and adapted from bangtutorial/bang-motion, `SKILL.md` (Hukum #1 to #4: video not slides,
   deterministic rendering, style from the theme not the reference, text alive and background calm;
   one special moment; minimum text sizes from `references/explainer.md`), MIT, Copyright (c) 2026

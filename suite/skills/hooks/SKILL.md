@@ -1,6 +1,6 @@
 ---
 name: hooks
-description: Use when writing or fixing the opening of a video, the first 1 to 3 seconds of a short or the first 15 to 30 seconds of a long video, and when writing a video's hooks.md, so every hook opens one loop the video actually closes.
+description: Use when writing or fixing the opening of a video, the first 1 to 3 seconds of a short or the first 15 to 30 seconds of a long video, and when writing a video's hooks.json, so every hook opens one loop the video actually closes.
 ---
 
 # Hooks
@@ -35,7 +35,6 @@ Write all three for every hook.
 - The next few seconds (the on-ramp) continue the hook's premise. If the hook promises "what actually
   causes this", the next sentence starts on the cause, not on who you are.
 - No warm-up: "hey guys", "in this video", "so today". Those seconds are where people leave.
-- Shorts set `"intro": false` in `scenes.json`, so the brand intro never plays before the hook.
 
 ## Long videos: the first 15 to 30 seconds
 
@@ -60,7 +59,7 @@ forward reference to something in the script, never a teaser for something the v
 
 ## Hook types
 
-Pick one type per hook and commit. Across the five hooks in `hooks.md`, use different types and
+Pick one type per hook and commit. Across the five hooks in `hooks.json`, use different types and
 different viewer motivations, not five rewordings of one line.
 
 | Type | Shape | Best for |
@@ -108,31 +107,11 @@ The `humanizer` skill flags questions and contrasts as AI patterns. A hook patte
 question in the viewer's voice, a real contrast, a direct promise) is allowed in the first line of a
 script. The rest of the script follows the humanizer.
 
-## hooks.md
+## hooks.json
 
-The `write-hooks` workflow writes `videos/<slug>/hooks.md`: five hooks, the pick first, each with its
-three parts, its payoff, and a source line for any number, name, quote or first-person story.
-
-```markdown
-# Hooks: Why my first cold brew tasted bitter
-
-## 1. Open loop (pick)
-- Say: My first cold brew tasted like burnt toast. The beans weren't the problem.
-- On screen: Bitter? (a callout over the first shot)
-- First frame: a full glass of iced cold brew
-- Pays off: scene "Mistake" (boiling water), then "Fix"
-- Source: brand/experience.md (the user's first batch)
-- Why it's the pick: opens one clear gap and the script closes it within ten seconds
-
-## 2. Question
-- Say: Why does cold brew taste bitter when it's never been hot?
-- On screen: Never hot, still bitter
-- First frame: close-up of a jar in the fridge
-- Pays off: scene "fix"
-```
-
-Keep the on-screen text to a few words; it must fit inside the platform safe area (top 12% and bottom
-20% of a 9:16 frame stay clear, see motion-graphics).
+Write the five hooks to `videos/<slug>/hooks.json` in the format in `story-craft` (`id`, `spoken`, `headline`, `frame0`,
+`shape`, `why`), the strongest first. The user picks one on the video's page. A number, quote, name or first-person story
+in a hook has its source in the brief.
 
 ## Before you finish
 
@@ -140,7 +119,7 @@ Keep the on-screen text to a few words; it must fit inside the platform safe are
 - Each has a spoken line, on-screen text and a first frame, and they don't repeat each other.
 - Each names where the script pays it off.
 - No number, quote, name or first-person story without a source.
-- Shorts: hook text on screen from the first frame, `"intro": false`.
+- Shorts: the headline and the picture are there on the first frame.
 - Long videos: hook, promise and on-ramp inside the first 30 seconds; brand ident after the hook.
 
 ## Sources
