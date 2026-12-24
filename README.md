@@ -9,9 +9,14 @@ videos, from an idea to a file that's ready to post, on your own computer. For c
 (long-form, 16:9) and Shorts, Reels and TikTok (9:16).
 
 Your agent (Claude Code, Codex, OpenCode or Antigravity) does the thinking: ideas, hooks, scripts that sound like you
-and never invent facts, storyboards, titles and thumbnail text. The studio's actions do the exact work with tools
-already on your computer: the voice, timed captions, motion graphics, the edit and render, thumbnails checked for
-phones, and exports with a posting checklist. Nothing is published without your approval.
+and never invent facts, storyboards, titles and thumbnail text. The studio's actions do the exact work on your computer: the voice, timed
+captions, pictures of the pages you talk about, the animation and render, thumbnails checked for phones, and exports with a
+posting checklist. Nothing is published without your approval.
+
+**How a video is made.** You give a topic. The agents look up the facts and write a script in four steps (a moment, what
+it costs, what changed, something to do) with five hooks. You pick a hook. Then the voice reads it, the pages it talks
+about are captured, the scenes are drawn on a white page with real screens and marks, a reviewer looks at the draft
+once, and it's fixed and packaged. Ask for any change in your own words.
 
 ## What's in it
 
@@ -23,7 +28,7 @@ phones, and exports with a posting checklist. Nothing is published without your 
 | **Videos** | The library, and each video's workspace: script (with a reads-human check), storyboard, voice, media, renders, thumbnails and publishing. Edit the script, brief, scenes and post text by hand, and copy each platform's title, description and hashtags. |
 | **Media** | Footage, photos, music and graphics, each with its source, licence and credit. |
 | **Renders** | The live render queue and every version. |
-| **Brand kit** | Name, colours, font, logo, caption style, intro and end screen, music and voice, with previews. |
+| **Brand kit** | The look (editorial or classic), name, accent, font, logo, captions and where they're burned in, music and sounds, and the voice: your ElevenLabs voice ID, model and how names are said. With previews. |
 | Setup | What this computer has (ffmpeg, the browser, voices, GPU encoding, the whisper model) and how to add what's missing; preferences and schedules. |
 | Activity | Approvals and history. |
 
@@ -34,7 +39,11 @@ phones, and exports with a posting checklist. Nothing is published without your 
 2. **A browser** for motion graphics and thumbnails: Microsoft Edge (on every Windows) or Google Chrome.
 3. **A voice.** The built-in system voice works at once. For natural local voices, install Kokoro through
    sherpa-onnx (Setup shows the steps), Piper, or point `TTS_SERVER_URL` at a local Kokoro-FastAPI server.
-4. **Optional:** a whisper model (`ggml-base.en.bin`) for transcribing your own recordings.
+4. **Remotion** (recommended), for the full editorial look and scenes animated by hand: Setup, Install Remotion. It needs
+   Node.js. Remotion is free for people and companies of up to three; larger companies need its
+   [licence](https://www.remotion.dev/license). Its own 14 agent skills are installed with it. Without it, a simpler
+   built-in engine draws.
+5. **Optional:** a whisper model (`ggml-base.en.bin`) for transcribing your own recordings.
 
 ## Keys (all optional)
 
@@ -42,7 +51,7 @@ phones, and exports with a posting checklist. Nothing is published without your 
 |---|---|---|
 | `PEXELS_API_KEY` | Free stock footage and photos (pexels.com/api) | Free |
 | `PIXABAY_API_KEY` | More free stock footage and photos (pixabay.com/api/docs) | Free |
-| `ELEVENLABS_API_KEY` | Studio voiceover (cloud), reserved to that action, behind a money gate | About $0.30 per 1,000 characters (as declared; check your plan) |
+| `ELEVENLABS_API_KEY` | Reads your scripts in one take whenever it's connected; reserved to Studio voiceover, behind a money gate | About $0.30 per 1,000 characters (as declared; check your plan) |
 | `IMAGE_API_KEY`, `IMAGE_API_URL` | AI images from an OpenAI-compatible images API, behind a money gate | About $0.04 per image (as declared; check your provider) |
 | `TTS_SERVER_URL` | A local speech server such as Kokoro-FastAPI | Free |
 | `FFMPEG_PATH` | Only if ffmpeg isn't on PATH | – |

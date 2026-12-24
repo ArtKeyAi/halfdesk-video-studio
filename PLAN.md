@@ -18,7 +18,7 @@ What the user asked for, mapped:
 | Scripts that read human, no invented facts | Video → Script, `write-script` with the `humanizer` skill, `check-script` (reads-human score and spoken-length check) |
 | Local voiceover by default, cloud optional behind `money` | `voiceover` (Kokoro or Piper when installed, else the system voice); `voiceover-cloud` (ElevenLabs, `money` gate) |
 | Stock footage and images, free keys | `find-footage` (Pexels, Pixabay; keys optional and free), Media page |
-| Code-driven motion graphics and kinetic text, permissive engines | `render-motion`: our own HTML scene engine (templates + a seekable timeline) captured frame by frame from Edge or Chrome over CDP, into ffmpeg. No Remotion, no GSAP |
+| Code-driven motion graphics and kinetic text, permissive engines | `render-motion`: our own HTML scene engine (templates + a seekable timeline) captured frame by frame from Edge or Chrome over CDP, into ffmpeg. No GSAP. Since 0.3.0 Remotion draws the editorial look when the user installs it (see `DECISIONS.md`) |
 | Optional AI images through the user's provider | `generate-image` (OpenAI-compatible images API, `money` gate) |
 | Captions, timed and styled | From the voice's own timings (no transcription needed); `transcribe` for recorded audio with ffmpeg's built-in whisper filter (whisper.cpp, MIT). ASS styles with word highlight, plus SRT |
 | Editing: scenes, music beds, transitions, brand kit | `render`: ffmpeg (external, declared) assembles scenes, xfade transitions, music ducked under the voice, logo, intro and outro, loudness to -14 LUFS |
@@ -217,7 +217,7 @@ sherpa-onnx (Apache-2.0, but its espeak-ng parts are GPL-3) or Kokoro-FastAPI (A
 (MIT binaries archived; the maintained piper1 is GPL-3), whisper.cpp through ffmpeg's filter (MIT) and its ggml
 models (MIT).
 
-**Not used:** Remotion (non-permissive), GSAP (its own licence; bang-motion's starters need it), Revideo and Motion
+**Not bundled:** Remotion (its own licence; installed by the user since 0.3.0). **Not used:** GSAP (its own licence; bang-motion's starters need it), Revideo and Motion
 Canvas runtimes (MIT, but they need a Vite + Puppeteer toolchain that can't ship in a .dsuite; their easing code is
 copied instead), edge-tts (LGPL, and an unofficial online service), MoneyPrinterTurbo's and ShortGPT's bundled fonts,
 songs and images (unclear or proprietary).

@@ -1,5 +1,23 @@
 # Status
 
+**0.3.0, voice, look and Remotion, 2026-12-24 (branch `remotion-editorial-voice`, not pushed or published).** ElevenLabs reads
+every script in one take whenever it's connected (`choose-voice`), with the Brand kit's voice ID, model and pronunciations.
+Remotion draws a white editorial look with real pages and screens; Install Remotion puts it and its 14 official skills on the
+computer, and an `animator` writes a video's own scenes with them. Public pages are captured without the person's browser.
+Make video stops once for the script and five hooks; picking one runs `build-video` with one review and one round of fixes;
+`revise-video` makes a change asked for in plain words. Captions are burned per platform at export. Fixed: Edge "exited at
+start (code 0)", a captions file missing most sentences, an empty first frame, missing footage that nobody mentioned, and the
+logo switch that did nothing.
+
+Checked: `validate` (dev kit 0.1.3) 0 errors, 0 warnings; 25 tests pass; the kit type-checks. A clean Remotion install in an
+empty studio took 19 s with a warm npm cache. A 48 s Blender Anything short rendered in 48 s with a hand-written hook, nothing
+standing still. 16:9 and 1:1 stills, drawn inside Electron 45. Sample short with and without Remotion. Exports for Shorts,
+TikTok and Reels, with captions on all but TikTok. Studio, Videos, Brand kit, Setup and New video looked at in the dev page, on
+demo data; empty and extreme data open without errors.
+
+Not tested: ElevenLabs for real (only against the local fake; it costs credits); the new workflows run by real agents end to
+end; the installed app; macOS and Linux.
+
 **0.2.1, Brave, 2026-12-14.** Halfdesk's browser extension now works in Brave too, so the browser text says
 Chrome, Edge or Brave. The renderer (`scripts/lib/browser.mjs`) finds Brave on Windows and Linux as well as macOS,
 after Edge and Chrome, and Setup names it; the Setup page offers Brave's download too. Checked: a headless Brave on
@@ -60,3 +78,5 @@ gate held: Studio voice waited, with its price on the studio's cost card, and wa
   `REVIEW` in `components/studio.tsx` (null in the suite).
 - Under memory pressure, `screenshot` sometimes says "The dashboard never got ready", and the type check once failed
   with "cannot allocate memory". Retrying one at a time works.
+- `halfdesk screenshot` (0.1.3) fails with "The browser stopped as it started (exit code 0)": Edge's starter hands over to the
+  real browser and exits 0. The studio's own launcher now treats only a non-zero code as a crash; the CLI needs the same.

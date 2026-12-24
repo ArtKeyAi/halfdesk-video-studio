@@ -133,3 +133,27 @@
       it" (`apps/orchestrator/src/suites/requirements.ts` marks the browser requirement `required: true`;
       `runs/loop.ts` and `actions/run.ts` call `connectFirst`). The main session reports it to the app side. The suite
       is designed for the intended behaviour: the browser optional, and no flow calls it unless the person asked.
+23. **Remotion draws the editorial look (2026-12-24, asked for by the owner). Replaces decision 1's "never used".** The
+    owner's own videos are made with Remotion, and asked for all its skills to be in the suite and used.
+    - **Installed, never shipped.** Remotion's licence is free for people, non-profits and companies of up to three;
+      larger ones pay. It isn't a permissive licence, so the `.dsuite` holds only our scenes and `engine.json` (pinned
+      versions); `setup-remotion`, behind an `approval` gate whose label states the licence, runs `npm ci
+      --ignore-scripts` in the studio's folder.
+    - **Its 14 official skills are fetched by Remotion's own command** (`skills add remotion-dev/skills`, pinned installer),
+      because that repository has no licence file, which means no right to redistribute. Our `remotion` skill routes to
+      each of them and says which of our rules win.
+    - **`engine.json`, not `package.json`:** the app turns a `package.json` with dependencies into a required install.
+    - **The built-in engine stays** as the fallback and for the `classic` look, so the first video still works with
+      nothing installed. A render says which engine drew it.
+24. **The look is the owner's editorial one: a white page, black type, one accent, real screens.** A brand kit saved
+    before 0.3.0 has colours and no `look`, so it keeps its dark cards (`classic`); a new studio is `editorial`.
+25. **A video shows real pages by itself.** `capture-page` opens public pages in our own headless browser: no sign-in, no
+    clicks, no downloads, and never a private address (checked again after a redirect). The person's browser stays for
+    pages behind a sign-in.
+26. **ElevenLabs reads the whole script in one take, and is the default when connected.** Make video used to call the local
+    voice by name, so a connected key was never used. `choose-voice` now decides, a run may not swap in the local voice
+    without saying so, and the cost gate is unchanged. The app tells that action only whether the service is connected.
+27. **Make video stops once, for the script and its hook.** Five hooks in `hooks.json`; picking one starts `build-video`. One
+    independent review, one round of fixes. "Show me the script first" off goes straight through.
+28. **Captions are burned per platform, at export.** The render stays clean, TikTok uses its own captions, and the other
+    copies get them. Each render keeps its own caption files beside it, so an export never pairs it with a later draft's.

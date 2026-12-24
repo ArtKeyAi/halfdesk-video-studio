@@ -20,6 +20,8 @@ Clones were taken on 2026-12-01 with `--depth 1`; the commits are listed below a
 | https://github.com/RayVentura/ShortGPT | `3df4e0f7a422bf7386565d498bf4521a2544c614` | MIT | Copyright (c) 2024 Ray Ventura | `third_party/ShortGPT/LICENSE` |
 | https://github.com/anthropics/knowledge-work-plugins (`marketing/`) | `0f9465302d18cc503f46846404d270678dc2e971` | Apache-2.0 | (none named; no NOTICE file) | `third_party/knowledge-work-plugins-marketing/LICENSE` |
 | https://github.com/anthropics/knowledge-work-plugins (`partner-built/brand-voice/`) | `0f9465302d18cc503f46846404d270678dc2e971` | MIT | Copyright (c) 2025 Tribe AI | `third_party/knowledge-work-plugins-brand-voice/LICENSE` |
+| https://github.com/liamrjohnston/remotion-motion-graphics-skill | `b860c7921f2220b9e2a84e815ba0ae7b10858f08` | MIT | Copyright (c) 2026 Promptible | `third_party/remotion-motion-graphics-skill/LICENSE` |
+| https://github.com/LottieFiles/motion-design-skill | copied 2026-09-28 | MIT | Copyright (c) 2025 LottieFiles | `skills/motion-design/LICENSE` |
 
 ## What was copied, and what changed
 
@@ -73,6 +75,8 @@ Clones were taken on 2026-12-01 with `--depth 1`; the commits are listed below a
 | github.com/RayVentura/ShortGPT | `shortGPT/prompt_templates/editing_generate_videos.yaml` | MIT | Copyright (c) 2024 Ray Ventura | storyboard | Query rules and good and bad examples; three alternatives per 4 to 5 second segment changed to one query of one to three words per scene |
 | github.com/RayVentura/ShortGPT | `shortGPT/prompt_templates/yt_title_description.yaml` | MIT | Copyright (c) 2024 Ray Ventura | titles-thumbnails (reference) | Shorts title under 80 characters, about ten words; emoji allowance not kept |
 | github.com/harry0703/MoneyPrinterTurbo | `app/services/llm.py` (`generate_terms`, about lines 1112 to 1205) | MIT | Copyright (c) 2024 Harry | storyboard | Search-term rules (one to three words, main subject, English, script order, no abstract or repeated scenes, cover beginning, middle and end); the Chinese-language rule translated; no code copied |
+| github.com/liamrjohnston/remotion-motion-graphics-skill | `skills/cinematic-camera/`, `article-highlights/`, `terminal-inserts/` (`SKILL.md`) | MIT | Copyright (c) 2026 Promptible | cinematic-camera, article-highlights, terminal-inserts | Intake questions, reference galleries, example clips and card styling removed; rewritten for the studio's kit and look |
+| github.com/LottieFiles/motion-design-skill | `director/`, `patterns/`, `reference/` | MIT | Copyright (c) 2025 LottieFiles | motion-design | Reference files copied unchanged; `SKILL.md` is the studio's guide to them |
 
 The suite's own `drafts/SCENES-FORMAT.md` is copied unchanged into `storyboard/references/scenes-format.md`.
 
@@ -97,6 +101,12 @@ Google Chrome (already installed), and, when the user installs them, Kokoro thro
 espeak-ng parts are GPL-3), Kokoro-FastAPI (Apache-2.0), Piper, whisper.cpp through ffmpeg's `whisper` filter (MIT)
 with its ggml models (MIT). The optional YouTube upload is any MCP server the user links (for example
 anwerj/youtube-uploader-mcp, MIT); nothing of it is copied.
+
+Remotion (its own licence: free for individuals, non-profits and companies of up to three people, paid above that) and its
+packages, React, three.js, Rough.js and the Archivo and JetBrains Mono fonts (OFL) are installed by the user with Install
+Remotion, on their computer only; `suite/remotion/engine.json` lists them. Remotion's agent skills
+(github.com/remotion-dev/skills, no licence file) are fetched by Remotion's own command in the same step. Neither is in the
+suite. `suite/remotion/src/` and `public/sfx/` are ArtKey AI's own.
 
 ## Referenced, not copied
 

@@ -3,7 +3,9 @@ import { ffmpeg } from './edit.mjs';
 
 /** Puts pictures of one size on a sheet. Returns { columns, rows }. */
 export async function contactSheet(files, out, { portrait = true, width = portrait ? 324 : 480 } = {}) {
-  const columns = Math.min(files.length, portrait ? 7 : 4);
+  // Two even rows read better than a full one and a leftover.
+  const most = portrait ? 7 : 4;
+  const columns = files.length > most && files.length <= most * 2 ? Math.ceil(files.length / 2) : Math.min(files.length, most);
   const rows = Math.ceil(files.length / columns);
   const height = portrait ? Math.round((width * 16) / 9) : Math.round((width * 9) / 16);
   const gap = 8;
