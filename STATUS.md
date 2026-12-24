@@ -11,7 +11,7 @@ logo switch that did nothing.
 
 Checked: `validate` (dev kit 0.1.3) 0 errors, 0 warnings; 25 tests pass; the kit type-checks. A clean Remotion install in an
 empty studio took 19 s with a warm npm cache. A 48 s Blender Anything short rendered in 48 s with a hand-written hook, nothing
-standing still. 16:9 and 1:1 stills, drawn inside Electron 45. Sample short with and without Remotion. Exports for Shorts,
+standing still. 16:9 and 1:1 stills, and the same short at 1080×1920, drawn inside Electron 45, as the app runs actions. Sample short with and without Remotion. Exports for Shorts,
 TikTok and Reels, with captions on all but TikTok. Studio, Videos, Brand kit, Setup and New video looked at in the dev page, on
 demo data; empty and extreme data open without errors.
 
