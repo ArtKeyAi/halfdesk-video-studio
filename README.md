@@ -76,7 +76,7 @@ and each one waits for your approval with its price. Your agent's own usage is b
 ## For developers
 
 The suite is in `suite/`; this folder is a Halfdesk dev-kit project (`npx halfdesk validate`, `dev`, `screenshot`,
-`pack`). `tools/make-demo.mjs` writes the synthetic demo channel. `PLAN.md`, `DECISIONS.md`, `THIRD_PARTY.md` and
+`npm run pack`, which packs what's committed). `tools/make-demo.mjs` writes the synthetic demo channel. `PLAN.md`, `DECISIONS.md`, `THIRD_PARTY.md` and
 `SOURCES.md` say what was built, why, and what was copied from where.
 
 Licence: Apache-2.0. Third-party code and text: `THIRD_PARTY.md`.

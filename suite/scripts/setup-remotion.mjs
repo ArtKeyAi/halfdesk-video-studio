@@ -72,6 +72,8 @@ await main(async () => {
     if (existsSync(folder)) skills = readdirSync(folder).filter((name) => existsSync(join(folder, name, 'SKILL.md')));
     const state = remotionState(ROOT);
     if (!state.installed) throw new Error("Remotion's files aren't complete. Run Install Remotion again.");
+    // Only npm needs these. Left behind, they'd travel in an export of this studio and make the app ask for an install.
+    for (const name of ['package.json', 'package-lock.json']) rmSync(join(home, name), { force: true });
     // The app hides node_modules from the dashboard, so this says it's here.
     writeJson(join(home, 'installed.json'), { version: state.version, skills, installedAt: new Date().toISOString() });
     job.finish({ version: state.version, skills: skills.length });
