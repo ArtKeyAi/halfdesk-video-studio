@@ -8,3 +8,10 @@ exports/
 renders/
 brand/previews/
 brand/voice-sample.wav
+# Remotion and its skills are installed on each computer (Install Remotion), never part of the suite.
+remotion/node_modules/
+remotion/.agents/
+remotion/.claude/
+remotion/package.json
+remotion/package-lock.json
+remotion/skills-lock.json

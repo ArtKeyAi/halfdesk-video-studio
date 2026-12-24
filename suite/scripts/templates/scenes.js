@@ -101,9 +101,9 @@
       fit(line, { min: 48, max: ctx.portrait ? 170 : 150, width: ctx.width - s.side * 2, height: (ctx.height - s.top - s.bottom) * 0.8 });
       const start = group[0].start;
       const next = n + 1 < screens.length ? screens[n + 1][0].start : end;
-      tl.set(screen, { opacity: 0 }, 0);
-      tl.set(screen, { opacity: 1 }, start);
-      spans.forEach((span, i) => tl.tween(span, { y: [ctx.height * 0.025, 0], scale: [0.7, 1], opacity: [0, 1] }, group[i].start, 0.3, 'easeOutBack'));
+      if (!(props.open && n === 0)) tl.set(screen, { opacity: 0 }, 0);
+      tl.set(screen, { opacity: 1 }, props.open && n === 0 ? 0 : start);
+      if (!(props.open && n === 0)) spans.forEach((span, i) => tl.tween(span, { y: [ctx.height * 0.025, 0], scale: [0.7, 1], opacity: [0, 1] }, group[i].start, 0.3, 'easeOutBack'));
       if (n + 1 < screens.length) tl.tween(screen, { opacity: [1, 0], scale: [1, 0.97] }, Math.max(start + 0.05, next - 0.1), 0.1, 'easeInQuad');
     });
     tl.hold(end);

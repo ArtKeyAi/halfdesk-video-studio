@@ -9,7 +9,7 @@ import { speak, spokenText } from './lib/tts.mjs';
 import { engineOptions, pickEngine, voiceSettings } from './lib/voices.mjs';
 import { arg, done, fail, main, rel, rowOf, upsert, videoDir, writeJson } from './lib/studio.mjs';
 
-const EARLY = ['planned', 'scripting', 'voicing'];
+const EARLY = ['planned', 'scripting', 'approval', 'voicing'];
 
 await main(async () => {
   const slug = arg(0);

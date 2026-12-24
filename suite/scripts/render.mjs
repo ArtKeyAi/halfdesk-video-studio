@@ -26,14 +26,15 @@ await main(async () => {
     const name = `${slug}-v${version}-${aspect.replace(':', 'x')}-${quality}.mp4`;
     const out = join(dir, 'renders', name);
     const progress = (p, stage) => job.update(p, stage);
+    const assets = rowsOf('assets').filter((a) => a.video === slug);
     let result;
     try {
-      result = await composeVideo({ root: ROOT, dir, out, quality, aspect, onProgress: progress });
+      result = await composeVideo({ root: ROOT, dir, out, quality, aspect, title: row?.title ?? slug, assets, onProgress: progress });
     } catch (error) {
       // A hardware encoder can fail under load or with an old driver: try once more on the CPU.
       if (/ffmpeg failed|nvenc|qsv|amf|allocate memory|device/i.test(String(error?.message))) {
         job.update(0.35, 'Retrying on the CPU encoder');
-        result = await composeVideo({ root: ROOT, dir, out, quality, aspect, encoder: 'libx264', onProgress: progress });
+        result = await composeVideo({ root: ROOT, dir, out, quality, aspect, title: row?.title ?? slug, assets, encoder: 'libx264', onProgress: progress });
       } else {
         throw error;
       }
@@ -41,7 +42,7 @@ await main(async () => {
     const seconds = Math.round((Date.now() - started) / 1000);
     const size = statSync(out).size;
     const id = `${slug}-v${version}-${aspect.replace(':', 'x')}-${quality}`;
-    upsert('renders', id, { video: slug, version, aspect, quality, file: rel(out), size, length: Math.round(result.duration * 10) / 10, encoder: result.encoder, seconds, status: 'done' });
+    upsert('renders', id, { video: slug, version, aspect, quality, file: rel(out), size, length: Math.round(result.duration * 10) / 10, encoder: result.encoder, engine: result.engine, notes: result.warnings.join(' ') || null, seconds, status: 'done' });
     if (row) {
       upsert('videos', slug, {
         version,
@@ -51,8 +52,8 @@ await main(async () => {
       });
     }
     job.finish({ file: rel(out), size, length: result.duration, encoder: result.encoder, seconds, warnings: result.warnings });
-    const note = result.warnings.length ? ` ${result.warnings[0]}` : '';
-    done(`Rendered v${version}: ${result.duration.toFixed(1)} s, ${result.width}×${result.height}, in ${seconds} s.${note}`, {
+    const note = result.warnings.length ? ` Tell the person: ${result.warnings.join(' ')}` : '';
+    done(`Rendered v${version}: ${result.duration.toFixed(1)} s, ${result.width}×${result.height}, in ${seconds} s, drawn by ${result.engine === 'remotion' ? 'Remotion' : 'the built-in engine'}.${note}`, {
       file: rel(out),
       version,
       length: result.duration,

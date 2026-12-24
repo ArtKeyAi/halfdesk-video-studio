@@ -152,7 +152,8 @@ export async function launch({ browser = findBrowser(), timeoutMs = 20_000 } = {
   const portFile = join(profile, 'DevToolsActivePort');
   const started = Date.now();
   while (!existsSync(portFile) || readFileSync(portFile, 'utf8').split('\n').length < 2) {
-    if (child.exitCode !== null) throw new Error(`The browser exited at start (code ${child.exitCode}).`);
+    // Edge's starter often hands over to the real browser and exits with 0 at once, so only an error code is a crash.
+    if (child.exitCode) throw new Error(`The browser exited at start (code ${child.exitCode}).`);
     if (Date.now() - started > timeoutMs) {
       child.kill();
       throw new Error('The browser did not start in time.');
