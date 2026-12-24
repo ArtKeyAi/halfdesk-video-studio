@@ -24,7 +24,7 @@ once, and it's fixed and packaged. Ask for any change in your own words.
 | **Videos** | The library, and each video's workspace: research, script (with a reads-human check), storyboard, voice, media and screenshots, renders, thumbnails and publishing. |
 | **Media** | Footage, photos, screenshots, music and graphics, each with its source, licence and credit. |
 | **Renders** | The live render queue and every version. |
-| **Brand kit** | The look (editorial or classic), name, accent, font, logo, captions and where they're burned in, music and sounds, and the voice: your ElevenLabs voice ID, model and how names are said. With previews. |
+| **Brand kit** | The look (editorial or classic), name, accent, font, logo, captions and where they're burned in, music and sounds, and the voice: an ElevenLabs voice picked by ear from yours and its library, the model (Eleven v4 unless you choose another), and how names are said. With previews. |
 | Setup | What this computer has (ffmpeg, the browser, voices, GPU encoding, the whisper model) and how to add what's missing; which services are connected; preferences and schedules. |
 | Activity | Approvals and history. |
 
@@ -54,7 +54,7 @@ On this computer:
 | Feature | Service | Cost |
 |---|---|---|
 | Free stock footage and photos | Pixabay or Pexels, with a free key | Free |
-| Studio voices | ElevenLabs, whenever it's connected: the whole script in one take, in the voice you pick in Brand kit. It needs an API key, since a sign-in can't give word timings yet | About $0.30 per 1,000 characters (as declared; check your plan) |
+| Studio voices | ElevenLabs, whenever it's connected: the whole script in one take, in the voice you pick in Brand kit, or another for one video. It needs an API key, since a sign-in can't give word timings yet. Its library voices need a paid ElevenLabs plan; your own work on any | $0.08 per 1,000 characters on Eleven v4, Eleven v3 and Multilingual v2, $0.04 on Flash v2.5 (ElevenLabs' list prices, December 2026; check your plan). A few voices cost more, and the list says so |
 | AI images | An OpenAI-compatible images API: an OpenAI key, or another provider's with its address as `IMAGE_API_URL` | About $0.04 per image (as declared; check your provider) |
 | Upload to YouTube | A YouTube MCP server you link; each upload waits for your approval | – |
 | Research and screenshots in your browser | Your own Chrome, Edge or Brave, with Halfdesk's browser extension. Used only when you ask: Research in your browser (your YouTube Studio numbers, read only), Capture screenshots (a site or product page as a picture, with its link), or Make video's "Pages only your browser can open" | – |

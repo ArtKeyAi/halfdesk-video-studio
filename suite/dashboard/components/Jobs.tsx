@@ -7,7 +7,7 @@ import { clock } from './format';
 
 export interface Job {
   id: string;
-  kind: 'render' | 'voiceover' | 'footage' | 'transcribe' | 'sample' | 'setup' | 'check';
+  kind: 'render' | 'voiceover' | 'voices' | 'footage' | 'transcribe' | 'sample' | 'setup' | 'check';
   video: string | null;
   title: string;
   status: 'running' | 'queued' | 'done' | 'failed';
@@ -52,7 +52,7 @@ export function useJobFiles(limit = 12): { files: DashboardFile[]; loading: bool
   return { files: sorted, loading: files.loading, error: files.error };
 }
 
-const KIND: Record<string, string> = { render: 'Render', voiceover: 'Voiceover', footage: 'Footage', transcribe: 'Transcript', sample: 'Sample short', setup: 'Setup', check: 'Animation check' };
+const KIND: Record<string, string> = { render: 'Render', voiceover: 'Voiceover', voices: 'Voices', footage: 'Footage', transcribe: 'Transcript', sample: 'Sample short', setup: 'Setup', check: 'Animation check' };
 
 /** Whether a running job has gone quiet: its run was stopped or the app closed. */
 export const isStale = (job: Job, now: number) => (job.status === 'running' || job.status === 'queued') && now - job.heartbeat > 30_000;

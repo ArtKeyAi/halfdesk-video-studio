@@ -4,6 +4,7 @@ import { Button, Field, LoadingButton, Notice, Section, Select, SelectContent, S
 import { useState } from 'react';
 import { errorText } from './Forms';
 import { EditFileButton } from './VideoForms';
+import { ModelField, useBrandVoice, VoiceField, type Pick } from './VoicePicker';
 
 interface Hook {
   id: string;
@@ -46,6 +47,9 @@ export function HookPicker({ slug, again = false }: { slug: string; again?: bool
   const hooks = hooksIn(file.data);
   const [picked, setPicked] = useState<string | null>(null);
   const [voice, setVoice] = useState('default');
+  const brand = useBrandVoice();
+  const [narrator, setNarrator] = useState<Pick>({ id: '', name: '' });
+  const [model, setModel] = useState('');
   const [animation, setAnimation] = useState('key beats');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +59,11 @@ export function HookPicker({ slug, again = false }: { slug: string; again?: bool
     setBusy(true);
     setError(null);
     try {
-      await startRun({ workflow: 'build-video', inputs: { slug, hook: current, voice, animation } });
+      const cloud = voice !== 'this computer';
+      await startRun({
+        workflow: 'build-video',
+        inputs: { slug, hook: current, voice, narrator: cloud && narrator.id ? (narrator.name ? `${narrator.name} (${narrator.id})` : narrator.id) : '', model: cloud ? model : '', animation },
+      });
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -92,7 +100,7 @@ export function HookPicker({ slug, again = false }: { slug: string; again?: bool
             );
           })}
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" style={{ maxWidth: 560 }}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" style={{ maxWidth: 720 }}>
           <Field id={`hook-voice-${slug}`} label="Voice" hint="Default is ElevenLabs when it's connected. You approve its cost first.">
             <VoiceChoice id={`hook-voice-${slug}`} value={voice} onChange={setVoice} />
           </Field>
@@ -108,6 +116,12 @@ export function HookPicker({ slug, again = false }: { slug: string; again?: bool
               </SelectContent>
             </Select>
           </Field>
+          {voice !== 'this computer' && (
+            <>
+              <VoiceField id={`hook-narrator-${slug}`} label="ElevenLabs voice" value={narrator} onChange={setNarrator} inherit={brand.voice} />
+              <ModelField id={`hook-model-${slug}`} value={model} onChange={setModel} inherit={brand.model} />
+            </>
+          )}
         </div>
         {error && <Notice tone="failed">{error}</Notice>}
         <div>

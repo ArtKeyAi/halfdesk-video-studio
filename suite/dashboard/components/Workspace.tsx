@@ -45,6 +45,7 @@ import { Stages } from './StageBar';
 import { ReleaseStatus, Score, StatusLabel, VideoStatus } from './Status';
 import { REVIEW } from './studio';
 import { EditFileButton, jsonProblem, PostKit, ScheduleButton } from './VideoForms';
+import { ReadWithElevenLabs, useVoiceName } from './VoicePicker';
 import { Research, Shots, Tip } from './Web';
 
 interface Scene {
@@ -66,6 +67,10 @@ interface Storyboard {
 }
 interface Segments {
   engine?: string;
+  voice?: string;
+  voiceName?: string;
+  /** Its voice or model was picked for this video alone. */
+  own?: boolean;
   model?: string;
   duration?: number;
   segments?: unknown[];
@@ -365,14 +370,14 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
   const stills = useFiles('brand/previews/*.png');
   const stillOf = (template: string | undefined) => (stills.data ?? []).find((f) => template && f.path.replace(/^brand\/previews\/(?:\d+-)?/, '') === `${template}.png`)?.path;
   const previewOf = (asset: string | null | undefined) => (assets.data ?? []).find((a) => field(a, 'path') === asset);
+  const cloud = voice?.engine === 'elevenlabs';
+  const reader = useVoiceName(voice?.voice ?? '', voice?.voiceName).name;
   const scenes = storyboard?.scenes ?? [];
   // Screenshot scenes whose page isn't captured yet: they show their words until it is.
   const uncaptured = [...new Set(scenes.filter((s) => s.visual?.kind === 'screenshot' && !s.visual.asset && s.visual.url).map((s) => s.visual?.url ?? ''))];
   const actions = (
     <div className="flex flex-wrap gap-2">
-      <ActionButton name="voiceover-cloud" inputs={{ slug }} size="sm" variant="secondary">
-        ElevenLabs voice
-      </ActionButton>
+      <ReadWithElevenLabs slug={slug} voice={cloud && voice?.own ? { id: voice.voice ?? '', name: voice.voiceName ?? '', model: voice.model ?? '' } : undefined} />
       <ActionButton name="voiceover" inputs={{ slug, engine: 'auto' }} size="sm" variant="secondary">
         This computer's voice
       </ActionButton>
@@ -392,7 +397,7 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
   if (loading) return <Skeleton className="h-40 w-full" />;
   return (
     <div className="flex flex-col gap-8">
-      <Section title="Voice" description={voice?.engine ? `${voiceLine(voice)}, ${voice.segments?.length ?? 0} sentences` : 'Not voiced yet.'} actions={actions}>
+      <Section title="Voice" description={voice?.engine ? `${cloud && voice.voice ? `${reader} on ` : ''}${voiceLine(voice)}, ${voice.segments?.length ?? 0} sentences` : 'Not voiced yet.'} actions={actions}>
         {(voiceFile.data?.length ?? 0) > 0 ? (
           <audio src={`${fileUrl(`videos/${slug}/voice/voiceover.wav`)}?v=${voiceFile.data?.[0]?.modifiedAt ?? ''}`} controls preload="metadata" className="w-full" />
         ) : (

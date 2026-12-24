@@ -28,7 +28,7 @@ once, and it's fixed and packaged. Ask for any change in your own words.
 | **Videos** | The library, and each video's workspace: script (with a reads-human check), storyboard, voice, media, renders, thumbnails and publishing. Edit the script, brief, scenes and post text by hand, and copy each platform's title, description and hashtags. |
 | **Media** | Footage, photos, music and graphics, each with its source, licence and credit. |
 | **Renders** | The live render queue and every version. |
-| **Brand kit** | The look (editorial or classic), name, accent, font, logo, captions and where they're burned in, music and sounds, and the voice: your ElevenLabs voice ID, model and how names are said. With previews. |
+| **Brand kit** | The look (editorial or classic), name, accent, font, logo, captions and where they're burned in, music and sounds, and the voice: an ElevenLabs voice picked by ear from yours and its library, the model (Eleven v4 unless you choose another), and how names are said. With previews. |
 | Setup | What this computer has (ffmpeg, the browser, voices, GPU encoding, the whisper model) and how to add what's missing; preferences and schedules. |
 | Activity | Approvals and history. |
 
@@ -51,7 +51,7 @@ once, and it's fixed and packaged. Ask for any change in your own words.
 |---|---|---|
 | `PEXELS_API_KEY` | Free stock footage and photos (pexels.com/api) | Free |
 | `PIXABAY_API_KEY` | More free stock footage and photos (pixabay.com/api/docs) | Free |
-| `ELEVENLABS_API_KEY` | Reads your scripts in one take whenever it's connected; reserved to Studio voiceover, behind a money gate | About $0.30 per 1,000 characters (as declared; check your plan) |
+| `ELEVENLABS_API_KEY` | Reads your scripts in one take whenever it's connected; reserved to Studio voiceover, behind a money gate. The same action loads your voices for the Brand kit's picker, free | $0.08 per 1,000 characters on Eleven v4, Eleven v3 and Multilingual v2, $0.04 on Flash v2.5 (ElevenLabs' list prices, December 2026; check your plan). A few voices cost more, and the list says so |
 | `IMAGE_API_KEY`, `IMAGE_API_URL` | AI images from an OpenAI-compatible images API, behind a money gate | About $0.04 per image (as declared; check your provider) |
 | `TTS_SERVER_URL` | A local speech server such as Kokoro-FastAPI | Free |
 | `FFMPEG_PATH` | Only if ffmpeg isn't on PATH | – |

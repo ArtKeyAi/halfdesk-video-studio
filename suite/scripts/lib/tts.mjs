@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ffmpegPath } from './tools.mjs';
+import { apiBase, CATALOG, refusal, resolveModel } from './elevenlabs.mjs';
 import { setting } from './studio.mjs';
 import { joinWavs, readWav } from './wav.mjs';
 
@@ -202,11 +203,6 @@ async function serverVoice(sentences, { voice = 'af_heart', rate = 0, dir, url =
   return parts;
 }
 
-/** How many characters one ElevenLabs request takes, by model (elevenlabs.io/docs/overview/models), with some room. */
-const REQUEST_CHARS = { eleven_v4: 90_000, eleven_v4_turbo: 90_000, eleven_v3: 4_500, eleven_flash_v2_5: 36_000, eleven_flash_v2: 27_000 };
-export const CLOUD_MODEL = 'eleven_v4';
-export const CLOUD_VOICE = '21m00Tcm4TlvDq8ikWAM';
-
 /**
  * The text of one take and where each written word sits in it. `pronunciations` maps a written word to how it's said
  * ("Halfdesk": "half desk"): the voice gets the spoken form, the captions keep the written one.
@@ -267,36 +263,40 @@ function requests(sentences, limit) {
 /**
  * ElevenLabs (cloud, paid, behind the money gate): the whole script in one take, so the sentences lead into each other,
  * with its character timestamps turned into words. POST /v1/text-to-speech/{voice}/with-timestamps.
- * Returns { take: true, files, segments }: one file per request (one, for any script a short or a long video has).
+ * `voice` is { id, name } and `model` one of the catalogue's. Returns { takes }: one per request (one, for any script a
+ * short or a long video has on Eleven v4).
  */
-async function elevenlabsVoice(sentences, { voice = CLOUD_VOICE, dir, model = CLOUD_MODEL, pronunciations = {}, apiKey = process.env.ELEVENLABS_API_KEY }) {
-  const key = apiKey;
-  if (!key || key.startsWith('dev-placeholder-')) throw new Error('Connect ElevenLabs with an API key first.');
-  const base = (process.env.STUDIO_API_BASE ? `${process.env.STUDIO_API_BASE.replace(/\/+$/, '')}/api.elevenlabs.io` : 'https://api.elevenlabs.io');
-  const takes = [];
-  for (const [i, group] of requests(sentences, REQUEST_CHARS[model] ?? 9_000).entries()) {
-    const { text, marks } = takeText(group, pronunciations);
-    const response = await fetch(`${base}/v1/text-to-speech/${encodeURIComponent(voice)}/with-timestamps?output_format=mp3_44100_128`, {
-      method: 'POST',
-      headers: { 'xi-api-key': key, 'content-type': 'application/json' },
-      body: JSON.stringify({ text, model_id: model }),
-    });
-    if (response.status === 401) throw new Error('ElevenLabs refused the API key. Check it in Connect.');
-    if (!response.ok) {
-      const said = (await response.text()).slice(0, 220);
-      if (response.status === 404 || /voice_not_found/i.test(said)) throw new Error(`ElevenLabs doesn't know the voice "${voice}". Add it to My Voices there, and paste its voice ID in Brand kit.`);
-      if (/quota|credits/i.test(said)) throw new Error('Your ElevenLabs plan has no credits left for this script.');
-      throw new Error(`ElevenLabs answered ${response.status}: ${said}`);
+async function elevenlabsVoice(sentences, { voice = { id: CATALOG.voice }, dir, model = resolveModel('', {}), pronunciations = {}, apiKey = process.env.ELEVENLABS_API_KEY }) {
+  if (!apiKey || apiKey.startsWith('dev-placeholder-')) throw new Error('Connect ElevenLabs with an API key first.');
+  const id = encodeURIComponent(voice.id);
+  const read = async (groups, path, bodyOf) => {
+    const takes = [];
+    for (const [i, group] of groups.entries()) {
+      const { text, marks } = takeText(group, pronunciations);
+      const response = await fetch(`${apiBase()}${path}?output_format=mp3_44100_128`, {
+        method: 'POST',
+        headers: { 'xi-api-key': apiKey, 'content-type': 'application/json' },
+        body: JSON.stringify({ ...bodyOf(text), model_id: model.id }),
+      });
+      if (!response.ok) throw refusal(response.status, await response.text(), { voice, model });
+      const body = await response.json();
+      if (!body.audio_base64) throw new Error('ElevenLabs sent no audio.');
+      const raw = join(dir, `take-${String(i).padStart(2, '0')}.mp3`);
+      writeFileSync(raw, Buffer.from(body.audio_base64, 'base64'));
+      const file = join(dir, `take-${String(i).padStart(2, '0')}.wav`);
+      await normalise(raw, file, 44_100);
+      takes.push({ file, sentences: group, words: timeWords(marks, body.alignment ?? body.normalized_alignment) });
     }
-    const body = await response.json();
-    if (!body.audio_base64) throw new Error('ElevenLabs sent no audio.');
-    const raw = join(dir, `take-${String(i).padStart(2, '0')}.mp3`);
-    writeFileSync(raw, Buffer.from(body.audio_base64, 'base64'));
-    const file = join(dir, `take-${String(i).padStart(2, '0')}.wav`);
-    await normalise(raw, file, 44_100);
-    takes.push({ file, sentences: group, words: timeWords(marks, body.alignment ?? body.normalized_alignment) });
+    return { takes };
+  };
+  try {
+    return await read(requests(sentences, model.characters), `/v1/text-to-speech/${id}/with-timestamps`, (text) => ({ text }));
+  } catch (error) {
+    // ElevenLabs documents v3 and v4 on Text to Dialogue as well: if plain speech won't take the model (a refusal, so
+    // nothing was charged), the same voice reads it there. That one is reliable up to 2,000 characters a request.
+    if (error.code !== 'unsupported_model' || !/^eleven_v[34]$/.test(model.id)) throw error;
+    return read(requests(sentences, 1_900), '/v1/text-to-dialogue/with-timestamps', (text) => ({ inputs: [{ text, voice_id: voice.id }] }));
   }
-  return { takes };
 }
 
 export const ENGINES = { system: systemVoice, piper: piperVoice, kokoro: kokoroVoice, server: serverVoice, elevenlabs: elevenlabsVoice };

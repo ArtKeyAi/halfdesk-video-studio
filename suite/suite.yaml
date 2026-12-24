@@ -6,7 +6,7 @@
 # Capture screenshots, Make video's "Pages to show"); everything else works without it.
 name: Video Studio
 description: Plans, writes, voices, edits and packages your videos, from idea to upload, on your own computer.
-version: 0.3.0
+version: 0.4.0
 author: Halfdesk
 license: Apache-2.0
 minTier: standard
@@ -395,13 +395,16 @@ workflows:
       slug: { type: text, title: Video, required: true }
       hook: { type: choice, title: Hook, description: "As written keeps the script's own first line.", options: [as written, A, B, C, D, E], default: as written }
       voice: { type: choice, title: Voice, description: "Default: ElevenLabs when it's connected, else this computer's voice.", options: [default, elevenlabs, this computer], default: default }
+      narrator: { type: text, title: ElevenLabs voice, description: "Optional, for this video alone: a voice's name or ID. Empty is the Brand kit's." }
+      model: { type: text, title: ElevenLabs model, description: "Optional, for this video alone: such as Eleven v3. Empty is the Brand kit's, else Eleven v4." }
       animation: { type: choice, title: Animation, description: 'Key beats: the hook and one or two more are animated by hand. Every beat: the whole video is. Storyboard only: quickest.', options: [key beats, every beat, storyboard only], default: key beats }
     instructions: >-
       Take the video with this slug from its approved script to a finished draft. (1) The hook: when the hook input is a letter,
       read videos/<slug>/hooks.json, and if that hook's spoken line isn't the script's first line, have the scriptwriter
       put it there (replacing the old hook) and make the next lines follow it, changing nothing else; then run
-      check-script once. (2) Set the status to voicing. Run the choose-voice action with the slug and the voice input,
-      and run the action it names: voiceover-cloud (the person approves its cost on the card) or voiceover. Never use
+      check-script once. (2) Set the status to voicing. Run the choose-voice action with the slug and the voice, narrator
+      and model inputs, and run the action it names: voiceover-cloud, with the voice and model it gives, word for word
+      (the person sees them on the card and approves the cost), or voiceover. Never use
       this computer's voice when it named voiceover-cloud, unless the person rejects the cost or it fails; then run
       voiceover and say so at the end. (3) Set the status to visuals. If videos/<slug>/media/ has no picture of the page
       or product the script names, run capture-page on its public address first. Have the director write
@@ -432,7 +435,8 @@ workflows:
       Make the change to the video with this slug, and only that. Add it, word for word, to videos/<slug>/revisions.md
       with today's date, then read the file so an earlier change isn't undone. Redo only what it touches. Words or the
       ask: the scriptwriter changes those lines, check-script once, then the voice again with choose-voice and the action
-      it names, then the director updates the say of the scenes. A picture, a headline, a mark, the order or the pace:
+      it names, with the voice and model it gives, then the director updates the say of the scenes. Another voice or
+      model: choose-voice with that name as narrator or model, then the same. A picture, a headline, a mark, the order or the pace:
       the director changes those scenes, capturing a page first if one is missing (capture-page). The animation: the
       animator changes videos/<slug>/remotion/Video.tsx and runs check-animation. A new hook: the scriptwriter writes
       five new ones into hooks.json, set the status to approval and stop. The music: find-music with the new mood. Then
@@ -600,10 +604,12 @@ actions:
     title: Choose the voice
     description: Says which voice reads this video, ElevenLabs when it's connected or this computer's, and what it costs.
     run: scripts/choose-voice.mjs
-    args: ['{{inputs.slug}}', '{{inputs.voice}}']
+    args: ['{{inputs.slug}}', '{{inputs.voice}}', '{{inputs.narrator}}', '{{inputs.model}}']
     inputs:
       slug: { type: text, title: Video, required: true }
       voice: { type: choice, title: Voice, options: [default, elevenlabs, this computer], default: default }
+      narrator: { type: text, title: ElevenLabs voice, description: "Optional. A voice's name or ID, for this video alone." }
+      model: { type: text, title: ElevenLabs model, description: 'Optional. Such as Eleven v4 or Eleven v3, for this video alone.' }
     quick: true
     timeout: 60
   voiceover:
@@ -618,17 +624,19 @@ actions:
     timeout: 1800
   voiceover-cloud:
     title: Studio voiceover
-    description: Voices the whole script in one take with your ElevenLabs voice, with exact timings for captions.
+    description: Voices the whole script in one take with your ElevenLabs voice, with exact timings for captions. It also loads your voices for the Brand kit, which is free.
     run: scripts/voiceover-cloud.mjs
-    args: ['{{inputs.slug}}', '{{inputs.voice}}', '{{inputs.model}}']
+    args: ['{{inputs.slug}}', '{{inputs.voice}}', '{{inputs.model}}', '{{inputs.task}}']
     inputs:
-      slug: { type: text, title: Video, required: true }
-      voice: { type: text, title: ElevenLabs voice ID, description: Optional. The Brand kit's voice when empty. }
-      model: { type: text, title: ElevenLabs model, description: 'Optional. The Brand kit''s model when empty, else eleven_v4.' }
+      task: { type: choice, title: What to do, options: [voice a video, load my voices for free], default: voice a video }
+      slug: { type: text, title: Video, description: The video to voice. }
+      voice: { type: text, title: ElevenLabs voice, description: "Optional. A voice's name or ID; the Brand kit's when empty." }
+      model: { type: text, title: ElevenLabs model, description: 'Optional. Eleven v4, Eleven v3, Multilingual v2 or Flash v2.5; the Brand kit''s when empty, else Eleven v4.' }
+    # One gate for both, because one action alone can hold the key. ElevenLabs' list price; Flash is half of it.
     gate:
       kind: money
-      label: Make the voiceover with ElevenLabs
-      cost: { amount: 0.3, currency: USD, per: '1,000 characters' }
+      label: Use ElevenLabs (a voiceover costs money, loading your voices is free)
+      cost: { amount: 0.08, currency: USD, per: '1,000 characters' }
     keys: [ELEVENLABS_API_KEY]
     needs: [elevenlabs]
     timeout: 1800

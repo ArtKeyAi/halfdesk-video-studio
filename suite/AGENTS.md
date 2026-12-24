@@ -28,8 +28,10 @@ them, and package them; the studio's actions voice, illustrate, caption, edit, r
 - **Show the real thing.** A video about a site, an app or a product shows its pages and screens (`capture-page` takes
   public ones by itself), pointed at and marked, in the look of the `editorial-look` skill. Words on a card are the last
   resort.
-- **The voice is ElevenLabs whenever it's connected.** Run `choose-voice` before voicing and use the action it names; the
-  person approves its cost. Say which voice read the video.
+- **The voice is ElevenLabs whenever it's connected.** Run `choose-voice` before voicing and use the action it names, with
+  the voice and model it gives, word for word; the person approves its cost. Asked for another voice or model for one
+  video, give `choose-voice` its name (narrator, model); for every video, they pick it in Brand kit. Say which voice read
+  the video, and pass on anything `choose-voice` says about it.
 - **Say what's missing.** When a render or an action reports something it did without (footage, a page, a voice,
   Remotion), tell the person in the last line, with what fixes it. Never end on "done" while a scene shows words because
   its picture is missing.

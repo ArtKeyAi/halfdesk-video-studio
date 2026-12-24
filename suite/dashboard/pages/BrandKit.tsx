@@ -27,6 +27,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { CAPTION_STYLES, CaptionPreview, type CaptionStyle } from '../components/BrandCaptions';
 import { BrandDocuments, BrandPreviews } from '../components/BrandPreviews';
 import { VoicePreview } from '../components/BrandVoice';
+import { ModelField, VoiceField } from '../components/VoicePicker';
 import { bust } from '../components/format';
 
 type Raw = Record<string, unknown>;
@@ -50,7 +51,7 @@ interface Brand {
   intro: { enabled: boolean; seconds: number };
   outro: { enabled: boolean; title: string; cta: string; seconds: number };
   music: { volume: number; mood: string };
-  voice: { engine: Engine; voice: string; rate: number; cloudVoice: string; cloudModel: string; pronunciations: Record<string, string> };
+  voice: { engine: Engine; voice: string; rate: number; cloudVoice: string; cloudVoiceName: string; cloudModel: string; pronunciations: Record<string, string> };
 }
 
 const PATH = 'brand/brand.json';
@@ -102,7 +103,7 @@ const DEFAULTS: Brand = {
   intro: { enabled: false, seconds: 2.6 },
   outro: { enabled: false, title: 'Watch this next', cta: 'Subscribe for more', seconds: 3 },
   music: { volume: 0.1, mood: '' },
-  voice: { engine: 'auto', voice: '', rate: 0, cloudVoice: '', cloudModel: '', pronunciations: {} },
+  voice: { engine: 'auto', voice: '', rate: 0, cloudVoice: '', cloudVoiceName: '', cloudModel: '', pronunciations: {} },
 };
 
 const obj = (value: unknown): Raw => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Raw) : {});
@@ -166,6 +167,7 @@ function normalize(raw: Raw): Brand {
       voice: str(voice.voice, DEFAULTS.voice.voice),
       rate: numOr(voice.rate, DEFAULTS.voice.rate),
       cloudVoice: str(voice.cloudVoice, DEFAULTS.voice.cloudVoice),
+      cloudVoiceName: str(voice.cloudVoiceName, DEFAULTS.voice.cloudVoiceName),
       cloudModel: str(voice.cloudModel, DEFAULTS.voice.cloudModel),
       pronunciations: says(voice.pronunciations),
     },
@@ -645,14 +647,13 @@ export function BrandKit() {
               </Field>
               {cloud && (
                 <>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Field id="cloud-voice" label="ElevenLabs voice ID" hint="In ElevenLabs, open Voices, then a voice’s menu, and choose Copy voice ID.">
-                      <Input id="cloud-voice" value={draft.voice.cloudVoice} spellCheck={false} placeholder="The studio’s default voice" onChange={(e) => set((b) => ({ ...b, voice: { ...b.voice, cloudVoice: e.target.value } }))} />
-                    </Field>
-                    <Field id="cloud-model" label="ElevenLabs model" aside="Optional">
-                      <Input id="cloud-model" value={draft.voice.cloudModel} spellCheck={false} placeholder="eleven_v4" onChange={(e) => set((b) => ({ ...b, voice: { ...b.voice, cloudModel: e.target.value } }))} />
-                    </Field>
-                  </div>
+                  <VoiceField
+                    id="cloud-voice"
+                    label="ElevenLabs voice"
+                    value={{ id: draft.voice.cloudVoice, name: draft.voice.cloudVoiceName }}
+                    onChange={({ id, name }) => set((b) => ({ ...b, voice: { ...b.voice, cloudVoice: id, cloudVoiceName: name } }))}
+                  />
+                  <ModelField id="cloud-model" value={draft.voice.cloudModel} onChange={(cloudModel) => set((b) => ({ ...b, voice: { ...b.voice, cloudModel } }))} />
                   <Pronunciations value={draft.voice.pronunciations} onChange={(pronunciations) => set((b) => ({ ...b, voice: { ...b.voice, pronunciations } }))} />
                 </>
               )}

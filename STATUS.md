@@ -1,5 +1,17 @@
 # Status
 
+**0.4.0, choosing the ElevenLabs voice and model, 2026-12-24 (same branch, not pushed or published).** Eleven v4 is the default;
+Brand kit offers Eleven v3, Multilingual v2 and Flash v2.5 too, each with its price. A voice picker lists the person's own voices
+and the library's popular ones, with samples to play, search, and a voice ID to paste. A video can have its own voice and
+model, picked with its hook or on the Storyboard tab. The fallback voice changed from Rachel, which ElevenLabs stops on
+December 31, 2026, to Elara. The price shown was $0.30 per 1,000 characters; it's $0.08. Refusals (no permission, free plan,
+unknown or retired voice, no credits) say what to do.
+
+Checked: `validate` 0 errors, 0 warnings; 30 tests pass. Against the local fake: loading voices, the default voice, one by name on
+v3, a video keeping its own voice, the Text to Dialogue route, and each refusal. In the dev page: the picker before and after
+loading, playing real public samples, search, picking and saving, the two per-video places, and the approval card (not approved).
+Not tested: a real ElevenLabs request with a key, for speech or for the voice list.
+
 **0.3.0, voice, look and Remotion, 2026-12-24 (branch `remotion-editorial-voice`, not pushed or published).** ElevenLabs reads
 every script in one take whenever it's connected (`choose-voice`), with the Brand kit's voice ID, model and pronunciations.
 Remotion draws a white editorial look with real pages and screens; Install Remotion puts it and its 14 official skills on the

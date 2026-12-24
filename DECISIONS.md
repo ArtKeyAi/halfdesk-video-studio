@@ -157,3 +157,16 @@
     independent review, one round of fixes. "Show me the script first" off goes straight through.
 28. **Captions are burned per platform, at export.** The render stays clean, TikTok uses its own captions, and the other
     copies get them. Each render keeps its own caption files beside it, so an export never pairs it with a later draft's.
+29. **Eleven v4 is the default model, and the others are a choice, not a text field.** Brand kit lists Eleven v4, Eleven v3,
+    Multilingual v2 and Flash v2.5 with what each is for and its price (`scripts/lib/elevenlabs.json`, read by the scripts and
+    the dashboard); "Another model" takes an ID. Eleven v4 Turbo isn't listed: ElevenLabs documents it for its real-time
+    WebSocket only, and v4 is the better one for a finished video. Speech with timestamps is asked first; if it refuses v3 or
+    v4 as unsupported, Text to Dialogue with timestamps reads the same script.
+30. **The voice picker loads through Studio voiceover, behind its gate.** ElevenLabs lists voices only to a key, a reserved key
+    has one owner, and giving the key to an ungated action would undo the gate. So the one gated action has a second task,
+    "load my voices for free", and its label says which part costs. It writes `brand/elevenlabs-voices.json` on that computer.
+    Before that, the picker offers 19 of ElevenLabs' lasting ("Infinity") voices without samples, and takes any voice ID.
+31. **No stock ("Default") ElevenLabs voice.** They stop on December 31, 2026, and the studio's old fallback, Rachel, was one. The
+    fallback is Elara, an Infinity voice. A saved stock voice shows a notice with one to try instead; nothing is swapped silently.
+32. **A video can have its own voice and model.** Picked with the hook or on the Storyboard tab, it's kept in the video's
+    `segments.json` (`own`), so a later change of its words uses it again. The approval card names the voice and the model.
