@@ -311,7 +311,7 @@ export function TerminalScene({beat}: {beat: Beat}) {
   const frame = useCurrentFrame();
   const command = str(beat.visual.props?.command), output = list(beat.visual.props?.output).slice(0, 8);
   const box = beat.headline ? layout.pic : layout.full;
-  const size = Math.max(26, Math.min(44, (box.w - 130)/Math.max(18, Math.min(command.length + 2, 44))/.6));
+  const size = Math.max(26, Math.min(60, (box.w - 130)/Math.max(14, Math.min(command.length + 3, 44))/.6));
   const start = opens(beat) ? 0 : 8;
   const typing = Math.min(Math.max(14, command.length*1.1), beat.frames*.5);
   const shown = command.slice(0, Math.ceil(command.length*motionProgress(frame, start, typing, (t) => t)));

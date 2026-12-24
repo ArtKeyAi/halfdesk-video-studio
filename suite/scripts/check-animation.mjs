@@ -1,13 +1,13 @@
 // Check the animation: type-checks a video's own scenes (remotion/Video.tsx), draws a frame from each scene without
 // rendering the video, and puts them on one sheet to look at. Works on a storyboard with no Video.tsx too.
 // `node scripts/check-animation.mjs <slug> [seconds, comma-separated]`. Writes videos/<slug>/work/frames.png.
+import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { startJob } from './lib/jobs.mjs';
 import { loadBrand, placeScenes, SIZES } from './lib/compose.mjs';
 import { bundleVideo, engineHome, ownVideo, remotionState, renderStills, stageVideo, timeline } from './lib/remotion.mjs';
 import { contactSheet } from './lib/sheets.mjs';
-import { run } from './lib/tts.mjs';
 import { arg, done, fail, main, readJson, rel, ROOT, rowOf, rowsOf, videoDir } from './lib/studio.mjs';
 
 /** The type errors in a video's own scenes, as "Video.tsx:12 message" lines. */
@@ -21,13 +21,15 @@ async function typeErrors(dir) {
     compilerOptions: { typeRoots: [slash(join(home, 'node_modules', '@types'))], paths: { '@studio/kit': [slash(join(home, 'src', 'kit', 'index.ts'))], '@studio/stage3d': [slash(join(home, 'src', 'kit', 'stage3d.tsx'))], '*': [`${slash(join(home, 'node_modules', '@types'))}/*`, `${slash(join(home, 'node_modules'))}/*`] } },
     include: [`${slash(own)}/**/*`, slash(join(home, 'src', 'kit', 'data.d.ts'))],
   }));
-  const node = process.execPath;
-  const out = await run(node, [join(home, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', config, '--pretty', 'false'], { cwd: own }).then(() => '', (error) => String(error.message));
-  if (!out) return [];
-  // tsc prints its errors on stdout, so ask again for all of them.
-  const { spawnSync } = await import('node:child_process');
-  const all = spawnSync(node, [join(home, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', config, '--pretty', 'false'], { cwd: own, encoding: 'utf8', windowsHide: true, env: process.env }).stdout ?? '';
-  return all.split('\n').filter((line) => /error TS/.test(line)).map((line) => line.replace(/^.*?([^\\/]+\.tsx?)\((\d+),\d+\): error (TS\d+): /, '$1:$2 ').trim());
+  const output = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [join(home, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', config, '--pretty', 'false'], { cwd: own, windowsHide: true, env: process.env });
+    let said = '';
+    child.stdout.on('data', (chunk) => (said += chunk));
+    child.once('error', reject);
+    child.once('close', () => resolve(said));
+  });
+  // Paths are relative to the video's own folder: anything outside it isn't the animator's to fix.
+  return output.split('\n').filter((line) => /error TS/.test(line) && !/^(\.\.|\/|[A-Za-z]:)/.test(line)).map((line) => line.replace(/^(.+?)\((\d+),\d+\): error (TS\d+): /, '$1:$2 ').trim());
 }
 
 await main(async () => {

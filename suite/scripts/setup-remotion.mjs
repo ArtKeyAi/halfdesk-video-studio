@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { startJob } from './lib/jobs.mjs';
 import { engineHome, remotionState } from './lib/remotion.mjs';
-import { done, fail, main, readJson, ROOT } from './lib/studio.mjs';
+import { done, fail, main, readJson, ROOT, writeJson } from './lib/studio.mjs';
 
 /** The skills installer Remotion's own docs use (remotion.dev/docs/cli/create-video), pinned. */
 const SKILLS = ['-y', '--loglevel=error', 'skills@1.7.0', 'add', 'remotion-dev/skills', '--agent', 'universal', '--skill', '*', '--yes'];
@@ -72,6 +72,8 @@ await main(async () => {
     if (existsSync(folder)) skills = readdirSync(folder).filter((name) => existsSync(join(folder, name, 'SKILL.md')));
     const state = remotionState(ROOT);
     if (!state.installed) throw new Error("Remotion's files aren't complete. Run Install Remotion again.");
+    // The app hides node_modules from the dashboard, so this says it's here.
+    writeJson(join(home, 'installed.json'), { version: state.version, skills, installedAt: new Date().toISOString() });
     job.finish({ version: state.version, skills: skills.length });
     done(`Remotion ${state.version} is ready, with ${skills.length} of Remotion's own skills. Videos use the editorial look from now on.${skillsNote}`, { version: state.version, skills });
   } catch (error) {

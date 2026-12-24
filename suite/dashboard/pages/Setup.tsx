@@ -1,7 +1,7 @@
 // Setup: what this computer has for making videos, and what to add. Check tools runs once when the page opens (a
 // quick, read-only look at ffmpeg, the browser, voices, whisper, the GPU and which keys are set), then each item says
 // how to fix it in plain words, with the commands to copy. Services connect in the app's setup chat, never here.
-import { Button, LoadingButton, Notice, Page, Parameters, Schedules, Section, Skeleton, Spinner, StatusDot, runAction, useSetup } from '@halfdesk/dashboard';
+import { ActionButton, Button, LoadingButton, Notice, Page, Parameters, Schedules, Section, Skeleton, Spinner, StatusDot, runAction, useSetup } from '@halfdesk/dashboard';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckList, Step, Steps, type Check } from '../components/SetupCommand';
 
@@ -21,6 +21,7 @@ interface ToolsOutput {
   voices?: { engines?: Engine[]; system?: Array<{ name?: string; culture?: string; gender?: string }>; home?: string };
   whisper?: { filter?: boolean; model?: string | null; folder?: string };
   keys?: Record<string, boolean>;
+  remotion?: { installed?: boolean; version?: string | null; skills?: number };
   blockers?: string[];
   platform?: string;
   checkedAt?: string;
@@ -197,8 +198,40 @@ function buildChecks(out: ToolsOutput): { needed: Check[]; better: Check[] } {
         },
   );
 
-  // Makes it better: the GPU, captions, natural voices, transcription.
+  // Makes it better: Remotion, the GPU, captions, natural voices, transcription.
   const better: Check[] = [];
+  const remotion = out.remotion ?? {};
+  better.push(
+    remotion.installed
+      ? {
+          id: 'remotion',
+          tone: (remotion.skills ?? 0) > 0 ? 'running' : 'waiting',
+          title: 'Remotion',
+          status: (remotion.skills ?? 0) > 0 ? 'Ready' : 'Skills missing',
+          detail: `Remotion ${remotion.version ?? ''} draws the editorial look, and the animator writes scenes of its own with ${remotion.skills ?? 0} of Remotion’s skills.`,
+          fix: (remotion.skills ?? 0) > 0 ? undefined : <ActionButton name="setup-remotion">Get the skills</ActionButton>,
+        }
+      : {
+          id: 'remotion',
+          tone: 'waiting',
+          title: 'Remotion',
+          status: 'Recommended',
+          detail: 'Draws the editorial look in full: pictures that travel, drawn marks, and scenes animated by hand with Remotion’s own skills. Without it, a simpler built-in engine draws.',
+          fix: (
+            <Steps>
+              <Step>
+                Remotion is free for people and companies of up to three. Larger companies need <Link href="https://www.remotion.dev/license">its licence</Link>.
+              </Step>
+              <Step>
+                It needs Node.js (the LTS version from <Link href="https://nodejs.org">nodejs.org</Link>). The install takes a few minutes and stays in this studio’s folder.
+              </Step>
+              <div>
+                <ActionButton name="setup-remotion">Install Remotion</ActionButton>
+              </div>
+            </Steps>
+          ),
+        },
+  );
   if (ffmpeg.found) {
     const encoder = ffmpeg.encoder ?? 'libx264';
     const gpu = encoder !== 'libx264';
@@ -350,7 +383,7 @@ function buildChecks(out: ToolsOutput): { needed: Check[]; better: Check[] } {
 const SERVICES: Array<{ id: string; title: string; what: string; env?: string }> = [
   { id: 'pixabay', title: 'Pixabay', what: 'Free stock footage and photos for your scenes.', env: 'PIXABAY_API_KEY' },
   { id: 'pexels', title: 'Pexels', what: 'More free stock footage and photos.', env: 'PEXELS_API_KEY' },
-  { id: 'elevenlabs', title: 'ElevenLabs', what: 'Studio voices, paid per character. Each use asks you to approve its cost first.' },
+  { id: 'elevenlabs', title: 'ElevenLabs', what: 'Reads your scripts whenever it’s connected, paid per character. Each use asks you to approve its cost first. Pick the voice in Brand kit.' },
   { id: 'images', title: 'Images API', what: 'AI images, paid per image. Each image asks you to approve its cost first.' },
 ];
 
@@ -437,7 +470,7 @@ export function Setup() {
   return (
     <Page
       title="Setup"
-      description="What this computer has for making videos, and what to add. Nothing here installs anything: each item says how, in a few steps."
+      description="What this computer has for making videos, and what to add. Each item says how, in a few steps."
       actions={
         <LoadingButton variant="primary" loading={state.loading} onClick={() => void check()}>
           Check again
@@ -477,7 +510,7 @@ export function Setup() {
       <Section title="Needed to make videos" description="Without these, renders can’t run.">
         {groups ? <CheckList checks={groups.needed} /> : state.loading ? <Rows count={3} /> : <p className="text-fg-secondary">Choose Check again to look at this computer.</p>}
       </Section>
-      <Section title="Makes it better" description="Optional: faster renders, natural voices and transcription.">
+      <Section title="Makes it better" description="Optional: the full editorial look, faster renders, natural voices and transcription.">
         {groups ? <CheckList checks={groups.better} /> : state.loading ? <Rows count={5} /> : null}
       </Section>
       <Section title="Services" description="All optional. Connect opens the app’s setup, where keys stay in your keychain.">

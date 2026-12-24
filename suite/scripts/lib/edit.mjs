@@ -4,7 +4,7 @@
 // then normalisation. ffmpeg runs in the work folder with relative paths, so Windows drive colons never need escaping
 // inside filter arguments.
 import { spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import { ffmpegPath, ffprobePath } from './tools.mjs';
 
@@ -90,6 +90,20 @@ function videoCodec(encoder, quality) {
     default:
       return ['-c:v', 'libx264', '-preset', final ? 'medium' : 'veryfast', '-crf', final ? '19' : '24'];
   }
+}
+
+/** Burns a styled captions file into a finished video, keeping its sound as it is. For Export's copies. */
+export async function burnCaptions({ video, captions, out, work, quality = 'final', encoder = 'libx264', fontsDir = null }) {
+  mkdirSync(work, { recursive: true });
+  // Plain names inside the working folder: a drive letter or an apostrophe in a filter's path needs escaping.
+  copyFileSync(captions, join(work, 'export.ass'));
+  let fonts = '';
+  if (fontsDir && existsSync(fontsDir)) {
+    mkdirSync(join(work, 'fonts'), { recursive: true });
+    for (const file of readdirSync(fontsDir)) if (/\.(ttf|otf|ttc)$/i.test(file)) copyFileSync(join(fontsDir, file), join(work, 'fonts', file));
+    fonts = ':fontsdir=fonts';
+  }
+  await ffmpeg(['-i', video, '-vf', `subtitles=export.ass${fonts}`, ...videoCodec(encoder, quality), '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', out], { cwd: work });
 }
 
 const even = (n) => Math.round(n / 2) * 2;

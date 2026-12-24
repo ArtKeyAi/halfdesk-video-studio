@@ -67,8 +67,8 @@ export interface Check {
 }
 
 export function CheckRow({ check }: { check: Check }) {
-  // What's missing and needed shows its fix at once; an optional item keeps it behind "How to add it".
-  const [open, setOpen] = useState(false);
+  // What's missing and needed, or recommended, shows its fix at once; an optional item keeps it behind "How to add it".
+  const [open, setOpen] = useState(check.tone === 'waiting');
   const shown = check.tone === 'failed' || open;
   return (
     <div className="flex min-w-0 gap-3 px-4 py-3">

@@ -1,6 +1,6 @@
 // Render: edits and renders a video from its storyboard, voice, footage and music, in its turn in the render queue,
 // with live progress in renders/jobs/. `node scripts/render.mjs <slug> [draft|final] [storyboard|9:16|16:9|1:1]`.
-import { existsSync, mkdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { composeVideo } from './lib/compose.mjs';
 import { acquire, startJob } from './lib/jobs.mjs';
@@ -39,6 +39,11 @@ await main(async () => {
         throw error;
       }
     }
+    // The captions that belong to this render stay beside it: Export uses these, whatever is rendered later.
+    for (const type of ['srt', 'ass']) {
+      const made = join(dir, 'captions', `captions-${aspect.replace(':', 'x')}.${type}`);
+      if (existsSync(made)) copyFileSync(made, out.replace(/\.mp4$/, `.${type}`));
+    }
     const seconds = Math.round((Date.now() - started) / 1000);
     const size = statSync(out).size;
     const id = `${slug}-v${version}-${aspect.replace(':', 'x')}-${quality}`;
@@ -48,7 +53,7 @@ await main(async () => {
         version,
         render: rel(out),
         length: Math.round(result.duration),
-        ...(quality === 'final' && row.status !== 'published' ? { status: 'ready' } : ['planned', 'scripting', 'voicing', 'visuals'].includes(row.status) ? { status: 'editing' } : {}),
+        ...(quality === 'final' && row.status !== 'published' ? { status: 'ready' } : ['planned', 'scripting', 'approval', 'voicing', 'visuals'].includes(row.status) ? { status: 'editing' } : {}),
       });
     }
     job.finish({ file: rel(out), size, length: result.duration, encoder: result.encoder, seconds, warnings: result.warnings });

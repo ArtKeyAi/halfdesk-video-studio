@@ -44,6 +44,7 @@ export function loadBrand(root) {
     page,
     sound: brand.sound !== false,
     masthead: brand.masthead !== false,
+    logoOnVideo: look === 'classic' ? brand.logoOnVideo !== false : brand.masthead !== false,
     colors,
     logo,
     logoPosition: brand.logoPosition ?? 'top-right',
@@ -144,6 +145,8 @@ export async function composeVideo({ root, dir, out, quality = 'draft', aspect: 
     return composeWithRemotion({ root, dir, out, quality, aspect, width, height, fps, brand, storyboard, scenes, words, voiceFile: voice ? voiceFile : null, title, assets, encoder: forced, warnings, onProgress, signal, work });
   }
 
+  if (brand.look !== 'classic') warnings.push("The simpler built-in engine drew this. Install Remotion (Setup) for the full editorial look and the animator's own scenes.");
+
   // 1. Motion scenes, overlays, intro and outro, through the browser (cached by what they show).
   const browser = await launch();
   const motionJobs = [];
@@ -239,7 +242,7 @@ export async function composeVideo({ root, dir, out, quality = 'draft', aspect: 
       music: music && existsSync(music) ? { file: music, volume: storyboard.music?.volume ?? brand.music.volume ?? 0.15 } : null,
       captions: brand.captionsOn === 'all' ? captionsFile : null,
       fontsDir: brand.fontFile ? join(root, 'brand', 'fonts') : null,
-      logo: brand.logo && (brand.logoOnVideo ?? true) ? { file: brand.logo, position: brand.logoPosition, size: 0.1, opacity: 0.85 } : null,
+      logo: brand.logo && brand.logoOnVideo ? { file: brand.logo, position: brand.logoPosition, size: 0.1, opacity: 0.85 } : null,
     },
     { work, out, signal, onProgress: progress(0.35, 1) },
   );

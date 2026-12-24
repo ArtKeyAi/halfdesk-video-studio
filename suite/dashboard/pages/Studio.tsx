@@ -30,12 +30,26 @@ import { NewVideoButton } from '../components/VideoForms';
 import { Waiting } from '../components/Waiting';
 
 const count = (n: number | undefined) => (n === undefined ? '–' : formatCount(n));
-const IN_PRODUCTION = ['scripting', 'voicing', 'visuals', 'editing', 'rendering', 'ready'];
+const IN_PRODUCTION = ['scripting', 'approval', 'voicing', 'visuals', 'editing', 'rendering', 'ready'];
 
 /** The one thing a video needs next, as the studio's verb. */
 function NextStep({ row }: { row: RecordRow }) {
+  const openVideo = useOpenVideo();
   const status = field(row, 'status');
   const slug = row.id;
+  if (status === 'approval') {
+    return (
+      <Button
+        size="sm"
+        onClick={(e) => {
+          e.stopPropagation();
+          openVideo(slug);
+        }}
+      >
+        Pick a hook
+      </Button>
+    );
+  }
   if (status === 'planned' || status === 'scripting') {
     return (
       <WorkflowButton workflow="write-script" collection="videos" record={row} inputs={{ slug }} size="sm">
@@ -174,6 +188,8 @@ function ThisWeek() {
 
 export function Studio() {
   const brand = useJsonFile<Record<string, unknown>>('brand/brand.json');
+  // Written by Install Remotion. The app hides node_modules, so this file is how a page knows.
+  const remotion = useJsonFile<{ version?: string }>('remotion/installed.json');
   const videos = useCollection('videos', { limit: 1000 });
   const waiting = useApprovals().data?.length ?? 0;
   const { go } = usePages();
@@ -202,6 +218,11 @@ export function Studio() {
       {!brand.data && (
         <Notice action={<Button onClick={() => go('brand')}>Open Brand kit</Button>}>
           Videos use the studio's default look. Give them your name, colours, logo and captions in Brand kit.
+        </Notice>
+      )}
+      {brand.data?.look !== 'classic' && !remotion.data && !remotion.loading && (
+        <Notice action={<Button onClick={() => go('setup')}>Open Setup</Button>}>
+          Videos are drawn by the simpler built-in engine. Install Remotion in Setup for the full editorial look and hand-made animation.
         </Notice>
       )}
       <Metrics>

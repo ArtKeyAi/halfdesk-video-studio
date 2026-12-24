@@ -100,7 +100,8 @@ export const STATUS_ORDER = ['planned', 'scripting', 'voicing', 'visuals', 'edit
 
 /** How far along a video is: 0 (planned) to 7 (published). */
 export function stageIndex(status: unknown): number {
-  const i = STATUS_ORDER.indexOf(String(status ?? 'planned'));
+  // Waiting for a hook to be picked is still the script stage.
+  const i = STATUS_ORDER.indexOf(status === 'approval' ? 'scripting' : String(status ?? 'planned'));
   return i < 0 ? 0 : i;
 }
 

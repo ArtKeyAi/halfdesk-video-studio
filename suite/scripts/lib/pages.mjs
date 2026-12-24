@@ -13,6 +13,12 @@ export function privateAddress(ip) {
     const six = ip.toLowerCase();
     const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(six);
     if (mapped) return privateAddress(mapped[1]);
+    // An IPv4 address in IPv6 clothes, the way URLs spell it (::ffff:7f00:1), and its other two disguises.
+    const hex = /^(?:::ffff:|64:ff9b::|::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(six);
+    if (hex) {
+      const [high, low] = [parseInt(hex[1], 16), parseInt(hex[2], 16)];
+      return privateAddress([high >> 8, high & 255, low >> 8, low & 255].join('.'));
+    }
     return six === '::1' || six === '::' || /^(fc|fd|fe[89ab])/.test(six);
   }
   const [a, b] = ip.split('.').map(Number);
