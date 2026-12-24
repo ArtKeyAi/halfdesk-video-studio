@@ -33,6 +33,6 @@ if (process.argv[1]?.endsWith('choose-voice.mjs')) {
     }
     const engine = await pickEngine('auto', settings).catch(() => 'system');
     const title = (await engines(settings)).find((e) => e.id === engine)?.title ?? engine;
-    done(`Use the voiceover action: ${choice.why}, so ${title} on this computer reads it.`, { ...choice, engine, characters, connected: Boolean(connection) });
+    done(`Use the voiceover action: ${choice.why}, so this computer reads it (${title}).`, { ...choice, engine, characters, connected: Boolean(connection) });
   });
 }

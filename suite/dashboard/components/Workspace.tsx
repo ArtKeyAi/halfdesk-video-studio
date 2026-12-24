@@ -207,9 +207,17 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
           )}
         </Section>
         <div className="flex flex-wrap gap-2">
-          <WorkflowButton workflow="make-video" inputs={{ slug, title: field(row, 'title'), format: field(row, 'format') || 'short' }}>
-            Finish with the agents
-          </WorkflowButton>
+          {['planned', 'scripting'].includes(field(row, 'status') || 'planned') ? (
+            <WorkflowButton workflow="make-video" inputs={{ slug, title: field(row, 'title'), format: field(row, 'format') || 'short' }}>
+              Write it with the agents
+            </WorkflowButton>
+          ) : (
+            field(row, 'status') !== 'approval' && (
+              <WorkflowButton workflow="build-video" inputs={{ slug }}>
+                {exists ? 'Make it again' : 'Finish with the agents'}
+              </WorkflowButton>
+            )
+          )}
           {row && <ScheduleButton video={row} variant="secondary" size="md" />}
           {field(row, 'format') === 'long' && row && (
             <WorkflowButton workflow="repurpose" collection="videos" record={row} inputs={{ slug }}>
@@ -355,7 +363,7 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
   const assets = useCollection('assets', { where: { video: slug }, limit: 500 });
   const voiceFile = useFiles(`videos/${slug}/voice/voiceover.wav`);
   const stills = useFiles('brand/previews/*.png');
-  const stillOf = (template: string | undefined) => (stills.data ?? []).find((f) => f.path === `brand/previews/${template ?? ''}.png`)?.path;
+  const stillOf = (template: string | undefined) => (stills.data ?? []).find((f) => template && f.path.replace(/^brand\/previews\/(?:\d+-)?/, '') === `${template}.png`)?.path;
   const previewOf = (asset: string | null | undefined) => (assets.data ?? []).find((a) => field(a, 'path') === asset);
   const scenes = storyboard?.scenes ?? [];
   // Screenshot scenes whose page isn't captured yet: they show their words until it is.

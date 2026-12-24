@@ -129,18 +129,20 @@ function NewVideoForm({ onDone }: { onDone: () => void }) {
       <Field id="nv-pages" label="Pages to show" aside="Optional" hint="Public addresses, one per line. Left empty, the pages the video is about are found and captured.">
         <Textarea id="nv-pages" rows={2} value={pages} onChange={(e) => setPages(e.target.value)} placeholder="https://example.com/product" />
       </Field>
-      <Field id="nv-voice" label="Voice" hint="Default is your ElevenLabs voice when it's connected, else this computer's.">
-        <VoiceChoice id="nv-voice" value={voice} onChange={setVoice} />
-      </Field>
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-0.5">
           <label htmlFor="nv-approve" className="text-label">
             Show me the script first
           </label>
-          <span className="text-caption text-fg-secondary">You pick the hook before anything is voiced or drawn.</span>
+          <span className="text-caption text-fg-secondary">You pick the hook and the voice before anything is voiced or drawn.</span>
         </div>
         <Switch id="nv-approve" aria-label="Show me the script first" checked={approve} onCheckedChange={setApprove} />
       </div>
+      {!approve && (
+        <Field id="nv-voice" label="Voice" hint="Default is your ElevenLabs voice when it's connected, else this computer's.">
+          <VoiceChoice id="nv-voice" value={voice} onChange={setVoice} />
+        </Field>
+      )}
     </FormShell>
   );
 }

@@ -393,12 +393,12 @@ workflows:
     description: Takes an approved script and hook to a finished draft. Voice, pictures, animation, one review, the fixes, titles and thumbnails.
     inputs:
       slug: { type: text, title: Video, required: true }
-      hook: { type: choice, title: Hook, options: [A, B, C, D, E], default: A }
+      hook: { type: choice, title: Hook, description: "As written keeps the script's own first line.", options: [as written, A, B, C, D, E], default: as written }
       voice: { type: choice, title: Voice, description: "Default: ElevenLabs when it's connected, else this computer's voice.", options: [default, elevenlabs, this computer], default: default }
       animation: { type: choice, title: Animation, description: 'Key beats: the hook and one or two more are animated by hand. Every beat: the whole video is. Storyboard only: quickest.', options: [key beats, every beat, storyboard only], default: key beats }
     instructions: >-
-      Take the video with this slug from its approved script to a finished draft. (1) The hook: read
-      videos/<slug>/hooks.json. If the chosen hook's spoken line isn't the script's first line, have the scriptwriter
+      Take the video with this slug from its approved script to a finished draft. (1) The hook: when the hook input is a letter,
+      read videos/<slug>/hooks.json, and if that hook's spoken line isn't the script's first line, have the scriptwriter
       put it there (replacing the old hook) and make the next lines follow it, changing nothing else; then run
       check-script once. (2) Set the status to voicing. Run the choose-voice action with the slug and the voice input,
       and run the action it names: voiceover-cloud (the person approves its cost on the card) or voiceover. Never use

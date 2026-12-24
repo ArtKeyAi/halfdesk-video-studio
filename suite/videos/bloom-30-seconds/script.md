@@ -5,7 +5,7 @@ seconds: 20
 words: 47
 ---
 # Hook
-Those first thirty seconds change the whole cup.
+You poured all the water at once, and half the coffee stayed dry.
 
 # Body
 Fresh coffee is full of gas. Pour a little water first, and watch it rise and bubble.

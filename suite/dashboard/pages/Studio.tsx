@@ -16,6 +16,7 @@ import {
   Table,
   useApprovals,
   useCollection,
+  useFiles,
   useJsonFile,
   usePages,
   WorkflowButton,
@@ -189,7 +190,7 @@ function ThisWeek() {
 export function Studio() {
   const brand = useJsonFile<Record<string, unknown>>('brand/brand.json');
   // Written by Install Remotion. The app hides node_modules, so this file is how a page knows.
-  const remotion = useJsonFile<{ version?: string }>('remotion/installed.json');
+  const remotion = useFiles('remotion/installed.json');
   const videos = useCollection('videos', { limit: 1000 });
   const waiting = useApprovals().data?.length ?? 0;
   const { go } = usePages();
@@ -220,7 +221,7 @@ export function Studio() {
           Videos use the studio's default look. Give them your name, colours, logo and captions in Brand kit.
         </Notice>
       )}
-      {brand.data?.look !== 'classic' && !remotion.data && !remotion.loading && (
+      {brand.data?.look !== 'classic' && remotion.data?.length === 0 && (
         <Notice action={<Button onClick={() => go('setup')}>Open Setup</Button>}>
           Videos are drawn by the simpler built-in engine. Install Remotion in Setup for the full editorial look and hand-made animation.
         </Notice>
