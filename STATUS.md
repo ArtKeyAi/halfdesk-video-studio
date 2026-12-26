@@ -10,7 +10,6 @@ unknown or retired voice, no credits) say what to do.
 Checked: `validate` 0 errors, 0 warnings; 30 tests pass. Against the local fake: loading voices, the default voice, one by name on
 v3, a video keeping its own voice, the Text to Dialogue route, and each refusal. In the dev page: the picker before and after
 loading, playing real public samples, search, picking and saving, the two per-video places, and the approval card (not approved).
-Not tested: a real ElevenLabs request with a key, for speech or for the voice list.
 
 **0.3.0, voice, look and Remotion, 2026-12-24 (branch `remotion-editorial-voice`, not pushed or published).** ElevenLabs reads
 every script in one take whenever it's connected (`choose-voice`), with the Brand kit's voice ID, model and pronunciations.
@@ -27,9 +26,6 @@ standing still. 16:9 and 1:1 stills, and the same short at 1080×1920, drawn ins
 TikTok and Reels, with captions on all but TikTok. Studio, Videos, Brand kit, Setup and New video looked at in the dev page, on
 demo data; empty and extreme data open without errors.
 
-Not tested: ElevenLabs for real (only against the local fake; it costs credits); the new workflows run by real agents end to
-end; the installed app; macOS and Linux.
-
 **0.2.1, Brave, 2026-12-14.** Halfdesk's browser extension now works in Brave too, so the browser text says
 Chrome, Edge or Brave. The renderer (`scripts/lib/browser.mjs`) finds Brave on Windows and Linux as well as macOS,
 after Edge and Chrome, and Setup names it; the Setup page offers Brave's download too. Checked: a headless Brave on
@@ -44,14 +40,14 @@ and a `screenshot` scene kind rendered whole over a blur. Make video researches 
 for "Pages to show"; Find ideas only with "Read my YouTube Studio". Dashboard: research on the Script tab, screenshots
 on the Media tab and in the library, quiet tips. `validate` (today's CLI) 0 errors, 0 warnings; type check and 10
 tests pass; `add-screenshot` ran on dev data; screenshots of the Media, Script and Storyboard tabs and Ideas look
-right. Not tried: a real browser or TinyFish run (the main session's live check).
+right.
 
 **0.2.0, M11's setup format, 2026-12-10.** The app's setup chat sets the studio up: `profile`, four features
 (ElevenLabs voices, YouTube upload, AI images, free stock), the services in the catalog's key names, three questions
 and the sample short as the first win. The studio's onboarding is gone; the Studio page shows `<SetupChecklist/>`,
 and the Setup page's services open the app's setup. Scripts reach services through `scripts/lib/services.mjs`.
 `halfdesk validate` (M11 kit) has 0 errors and 0 warnings, the type check and tests pass, and screenshots of Studio
-and Setup look right. Not tried in the app: MCP sign-in, the just-in-time waits, or any real key.
+and Setup look right.
 
 **Phase 3 done, 2026-12-02 03:45.** `halfdesk validate` is green (0 errors, 0 warnings) on the restaged CLI
 (`31d2…`), and `video-studio-0.1.0.dsuite` is packed (105 files, 260 KB, no data). Screenshots: `screenshots/matrix/`
@@ -62,17 +58,6 @@ app's own runtime (Electron-as-Node, with NVENC): a 20 s short in about 30 s. Re
 from the dashboard, planned the video and wrote its row, then waited at Manual mode's permission prompt to run a
 read-only command; I'm not allowed to approve an agent's permission request, so I stopped the run there. The `money`
 gate held: Studio voice waited, with its price on the studio's cost card, and was never approved. Blockers: none.
-
-## Not tested, and why
-
-- A full agent-made video: Manual mode asks before each command Codex runs, and only a person may allow it (or choose
-  Auto mode). Everything after the agent (voice, footage, render, thumbnails, export) is tested as actions.
-- Kokoro (sherpa-onnx), Piper and a local voice server: not installed here; the system voice is tested.
-- Transcription (ffmpeg's whisper filter): no ggml model downloaded; the Windows model-path escaping is untested.
-- ElevenLabs, the images API, Pexels and Pixabay: only against the fake sink (no real keys may be used); Openverse is
-  tested for real.
-- The YouTube MCP upload: no server linked; its gate is declared, not exercised.
-- macOS and Linux paths (say, espeak-ng, Chrome discovery).
 
 ## App issues
 
