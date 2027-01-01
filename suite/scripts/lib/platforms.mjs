@@ -9,7 +9,6 @@ export const PLATFORMS = {
     checklist: [
       'Upload the video file; set the title (up to 100 characters) and the description.',
       'Upload thumbnail.jpg (1280×720, under 2 MB).',
-      'Upload captions.srt under Subtitles, so the captions are searchable and editable.',
       'Chapters: paste the timestamps into the description (the first at 00:00, at least three, each 10 s or longer).',
       'Add the end screen elements over the last 5 to 20 seconds.',
       'Set the audience (made for kids or not), the visibility and, if you like, a publish time.',
@@ -24,7 +23,6 @@ export const PLATFORMS = {
     checklist: [
       'Upload the 9:16 video from the YouTube app or Studio; Shorts are vertical and up to three minutes.',
       'Write the title (up to 100 characters); add #Shorts only if you like, it is optional.',
-      'Captions are burned in; upload captions.srt too if your audience reads them.',
       'Pick the cover frame in the app.',
     ],
   },
@@ -37,7 +35,6 @@ export const PLATFORMS = {
       'Upload the 9:16 video; keep text away from the right-hand buttons and the bottom caption area.',
       'Write the caption with three to five relevant hashtags (confirm the caption limit in the app).',
       'Pick the cover (use cover.png text if you like).',
-      'Turn on auto captions, or rely on the burned-in ones.',
       'Disclose AI-generated content where TikTok asks for it.',
     ],
   },
@@ -60,7 +57,6 @@ export const PLATFORMS = {
     descriptionMax: 3000,
     checklist: [
       'Upload the video natively (not a link); square or vertical works best in the feed.',
-      'Upload captions.srt as the caption file.',
       'Write the post: the point in the first two lines, before "see more".',
     ],
   },
@@ -72,3 +68,11 @@ export const PLATFORMS = {
     checklist: ['Upload the video (confirm the length limit for your account).', 'Write the post; it shows the first frame unless you pick a thumbnail.'],
   },
 };
+
+/** What to do about captions on a platform, given whether this copy has them burned in. */
+export function captionStep(platform, burned) {
+  if (platform === 'youtube') return 'Upload captions.srt under Subtitles, so the captions are searchable and editable.';
+  if (platform === 'tiktok') return burned ? 'Captions are burned in: leave auto captions off, so they don\'t show twice.' : 'Turn on auto captions. This copy has none burned in, so nothing shows twice.';
+  if (burned) return 'Captions are burned in. captions.srt is there too, for the platform\'s own caption file.';
+  return 'This copy has no captions burned in: upload captions.srt, or turn on the platform\'s own.';
+}

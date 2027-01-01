@@ -4,7 +4,7 @@
 // then normalisation. ffmpeg runs in the work folder with relative paths, so Windows drive colons never need escaping
 // inside filter arguments.
 import { spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import { ffmpegPath, ffprobePath } from './tools.mjs';
 
@@ -92,6 +92,20 @@ function videoCodec(encoder, quality) {
   }
 }
 
+/** Burns a styled captions file into a finished video, keeping its sound as it is. For Export's copies. */
+export async function burnCaptions({ video, captions, out, work, quality = 'final', encoder = 'libx264', fontsDir = null }) {
+  mkdirSync(work, { recursive: true });
+  // Plain names inside the working folder: a drive letter or an apostrophe in a filter's path needs escaping.
+  copyFileSync(captions, join(work, 'export.ass'));
+  let fonts = '';
+  if (fontsDir && existsSync(fontsDir)) {
+    mkdirSync(join(work, 'fonts'), { recursive: true });
+    for (const file of readdirSync(fontsDir)) if (/\.(ttf|otf|ttc)$/i.test(file)) copyFileSync(join(fontsDir, file), join(work, 'fonts', file));
+    fonts = ':fontsdir=fonts';
+  }
+  await ffmpeg(['-i', video, '-vf', `subtitles=export.ass${fonts}`, ...videoCodec(encoder, quality), '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', out], { cwd: work });
+}
+
 const even = (n) => Math.round(n / 2) * 2;
 
 /** One scene as a silent clip of exactly `length` seconds at the canvas size. */
@@ -142,11 +156,12 @@ const POSITIONS = {
 /**
  * Renders the edit to `out`. `edit`:
  * { width, height, fps, scenes: [{ type, file?, color?, duration, transition?: { type, duration } }],
+ *   picture?: { file, audio, duration } (the whole picture, already drawn, instead of scenes; its sounds are mixed in),
  *   voice?, voiceOffset?, music?: { file, volume }, captions?, fontsDir?, logo?: { file, position, size }, quality, encoder }
  * Files are paths; they're copied into `work` and used by name. Progress goes to onProgress(fraction, stage).
  */
 export async function renderEdit(edit, { work, out, onProgress, signal }) {
-  const { width, height, fps = 30, scenes } = edit;
+  const { width, height, fps = 30, scenes = [], picture = null } = edit;
   mkdirSync(work, { recursive: true });
   const local = (file, name) => {
     const target = name ?? `${basename(file, extname(file)).replace(/[^\w.-]/g, '_')}${extname(file)}`;
@@ -168,10 +183,10 @@ export async function renderEdit(edit, { work, out, onProgress, signal }) {
     clips.push({ file: await sceneClip(prepared, { width, height, fps, length, work, index: i }), length, scene });
     onProgress?.(0.4 * ((i + 1) / scenes.length), `Preparing scene ${i + 1} of ${scenes.length}`);
   }
-  const total = scenes.reduce((sum, s) => sum + s.duration, 0);
+  const total = picture ? picture.duration : scenes.reduce((sum, s) => sum + s.duration, 0);
 
   // 2. The join, captions, logo and audio, in one pass.
-  const inputs = clips.flatMap((clip) => ['-i', clip.file]);
+  const inputs = picture ? ['-i', local(picture.file, 'picture.mp4')] : clips.flatMap((clip) => ['-i', clip.file]);
   const filters = [];
   let label = '[0:v]';
   let offset = 0;
@@ -185,7 +200,7 @@ export async function renderEdit(edit, { work, out, onProgress, signal }) {
     label = `[v${i}]`;
   }
   let videoLabel = label;
-  let next = clips.length;
+  let next = picture ? 1 : clips.length;
   if (edit.captions) {
     const ass = local(edit.captions, 'captions.ass');
     const fonts = edit.fontsDir && existsSync(edit.fontsDir) ? ':fontsdir=fonts' : '';
@@ -215,7 +230,7 @@ export async function renderEdit(edit, { work, out, onProgress, signal }) {
     const volume = edit.music.volume ?? 0.18;
     const fadeOut = Math.max(0, total - 1.5);
     filters.push(`[${next}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${volume},afade=t=in:d=1,afade=t=out:st=${fadeOut.toFixed(2)}:d=1.5[music]`);
-    if (audioLabel) {
+    if (edit.voice) {
       // Duck the music under the voice: the voice drives a compressor on the music.
       filters.push(`${audioLabel}asplit=2[vmix][vkey]`);
       filters.push('[music][vkey]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=400:makeup=1[ducked]');
@@ -226,6 +241,16 @@ export async function renderEdit(edit, { work, out, onProgress, signal }) {
     }
     next++;
   }
+  if (picture?.audio) {
+    // Clicks, typing and pops from the picture, already set to sit under the voice.
+    filters.push('[0:a]aresample=48000,aformat=channel_layouts=stereo,apad[sounds]');
+    if (audioLabel) {
+      filters.push(`${audioLabel}[sounds]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[withsounds]`);
+      audioLabel = '[withsounds]';
+    } else {
+      audioLabel = '[sounds]';
+    }
+  }
   if (audioLabel) {
     filters.push(`${audioLabel}loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]`);
     audioLabel = '[aout]';
@@ -233,18 +258,18 @@ export async function renderEdit(edit, { work, out, onProgress, signal }) {
   const encoder = edit.encoder ?? 'libx264';
   const args = [
     ...inputs,
-    '-filter_complex', filters.join(';') || 'null',
-    '-map', videoLabel,
+    ...(filters.length ? ['-filter_complex', filters.join(';')] : []),
+    '-map', videoLabel === '[0:v]' ? '0:v' : videoLabel,
     ...(audioLabel ? ['-map', audioLabel, '-c:a', 'aac', '-b:a', '192k'] : []),
-    ...videoCodec(encoder, edit.quality),
-    '-pix_fmt', 'yuv420p',
-    '-r', String(fps),
+    // A drawn picture with nothing burned over it is copied as it is: no second encode, so no lost sharpness.
+    ...(picture && videoLabel === '[0:v]' ? ['-c:v', 'copy'] : [...videoCodec(encoder, edit.quality), '-pix_fmt', 'yuv420p', '-r', String(fps)]),
     '-t', total.toFixed(3),
     '-movflags', '+faststart',
     'final.mp4',
   ];
-  await ffmpeg(args, { cwd: work, total, signal, onProgress: (p) => onProgress?.(0.4 + 0.6 * p, 'Rendering the video') });
+  const from = picture ? 0 : 0.4;
+  await ffmpeg(args, { cwd: work, total, signal, onProgress: (p) => onProgress?.(from + (1 - from) * p, picture ? 'Mixing the sound' : 'Rendering the video') });
   copyFileSync(join(work, 'final.mp4'), out);
   onProgress?.(1, 'Done');
-  return { duration: total, encoder };
+  return { duration: total, encoder: picture && videoLabel === '[0:v]' ? 'remotion' : encoder };
 }

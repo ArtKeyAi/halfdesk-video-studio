@@ -1,22 +1,21 @@
 {
   "name": "Slow Coffee Club",
+  "look": "editorial",
   "colors": {
-    "ink": "#16120f",
-    "paper": "#f6efe4",
-    "accent": "#e8833a",
-    "accentInk": "#16120f"
+    "accent": "#0e9f6e"
   },
   "font": null,
   "logo": "brand/logo.png",
   "logoPosition": "top-right",
   "logoOnVideo": true,
-  "captions": "pop",
+  "captions": "boxed",
+  "captionsOn": "not-tiktok",
   "intro": {
     "enabled": false,
     "seconds": 2.4
   },
   "outro": {
-    "enabled": true,
+    "enabled": false,
     "title": "Brew better this week",
     "cta": "Subscribe for a new method every Friday",
     "seconds": 3

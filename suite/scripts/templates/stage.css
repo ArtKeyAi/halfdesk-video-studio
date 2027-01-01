@@ -401,6 +401,33 @@ body.transparent .callout-text {
 .thumb-text .hl {
   color: var(--accent);
 }
+/* The editorial look: words on a white page, the real picture on a card, the key word under a highlighter. */
+.thumb.page .thumb-scrim {
+  background: none;
+}
+.thumb.page .thumb-img {
+  object-position: center top;
+  border: 2px solid rgb(20 20 20 / 0.14);
+  box-shadow: 0 18px 50px rgb(20 20 20 / 0.16);
+}
+.thumb.page .thumb-text,
+.thumb-text.on-page {
+  font-family: var(--font);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  text-shadow: none;
+}
+.thumb.page .thumb-text .hl {
+  color: var(--accent-ink);
+  /* Only as tall as the letters, so it never covers the line above. */
+  background: linear-gradient(transparent 17%, var(--accent) 17%, var(--accent) 90%, transparent 90%);
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 .thumb-logo {
   position: absolute;
   width: auto;

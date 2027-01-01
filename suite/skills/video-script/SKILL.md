@@ -44,7 +44,7 @@ at a time, and nothing in it that the user can't stand behind.
 
 Write `videos/<slug>/brief.md` before the script, or read it if it exists. The template, with what
 changes per platform, is in `references/structures.md`. A brief names the viewer, the one takeaway,
-the hook (the pick from `hooks.md`), the payoff, one call to action, the beats with their seconds,
+the hook (the pick from `hooks.json`), the payoff, one call to action, the beats with their seconds,
 the sources and what each supports, the "On screen" list, and what is left out.
 
 ## Length: speaking rate and word budget
@@ -78,8 +78,10 @@ Budget at the standard 150 words a minute, which is 2.5 words a second:
 
 ## Structure
 
-**Short (9:16), one idea:** hook, setup (why watch), body in beats, payoff that closes the hook's
-loop, then a loop back to the first line or one call to action. Scale the body, never the hook: a
+**Every script runs the four steps in `story-craft`**: a moment, what it costs, what changed, something to do, on one
+example. Read that skill first; this one covers the brief, the facts, the length and the format.
+
+**Short (9:16), one idea:** the four steps once, then one call to action. Scale the body, never the hook: a
 60-second short has more beats than a 20-second one, and the same quick hook.
 
 **Long (16:9):** hook, promise, chapters, payoff, call to action. Each chapter opens with a re-hook,
@@ -88,7 +90,7 @@ answers the opening question in so many words and echoes the hook. The call to a
 YouTube the last 5 to 20 seconds sit under the end screen, so keep the spoken close short.
 
 Beat timings, short structures (problem and solution, list, tutorial, story) and the explainer
-skeleton are in `references/structures.md`. Hooks come from the `hooks` skill.
+skeleton are in `references/structures.md`. Hooks come from `story-craft`, with more shapes in `hooks`.
 
 ## Written to be spoken
 
@@ -146,7 +148,7 @@ My second batch was the first one I finished.
 
 ## Process
 
-1. Read `brief.md` (write it if missing), `hooks.md`, "About you", `brand/profile.md` (if there is one), `brand/voice-guide.md`,
+1. Read `brief.md` (write it if missing), `hooks.json`, "About you", `brand/profile.md` (if there is one), `brand/voice-guide.md`,
    `brand/experience.md`, and every source the brief lists.
 2. Budget words per beat from the target length.
 3. Draft the spoken text, starting with the chosen hook as the first line.

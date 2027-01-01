@@ -20,7 +20,7 @@ import { useState } from 'react';
 import { bust, sentence } from './format';
 import { VideoPlayer } from './Media';
 
-const stillName = (file: DashboardFile) => sentence((file.path.split('/').pop() ?? '').replace(/\.png$/i, '').replace(/[-_]+/g, ' '));
+const stillName = (file: DashboardFile) => sentence((file.path.split('/').pop() ?? '').replace(/\.png$/i, '').replace(/^\d+-/, '').replace(/[-_]+/g, ' '));
 
 export function BrandPreviews({ dirty }: { dirty: boolean }) {
   const files = useFiles('brand/previews/*');
@@ -28,6 +28,8 @@ export function BrandPreviews({ dirty }: { dirty: boolean }) {
   const stills = all.filter((file) => /\.png$/i.test(file.path)).sort((a, b) => a.path.localeCompare(b.path));
   const intro = all.find((file) => /\/intro\.mp4$/i.test(file.path));
   const outro = all.find((file) => /\/end-screen\.mp4$/i.test(file.path));
+  // The editorial look's stills are numbered, and tall like a short.
+  const tall = stills.length > 0 && stills.every((file) => /\/\d+-[^/]+$/.test(file.path));
   const newest = all.reduce((max, file) => Math.max(max, file.modifiedAt), 0);
   return (
     <Section
@@ -35,7 +37,7 @@ export function BrandPreviews({ dirty }: { dirty: boolean }) {
       description={
         dirty
           ? 'Save first: Preview brand renders from the saved brand kit.'
-          : 'The intro, the end screen and a still of each motion template, rendered in your brand. It takes about a minute.'
+          : 'A still of each kind of scene, drawn in your brand. It takes about a minute.'
       }
       actions={<ActionButton name="preview-brand">Preview brand</ActionButton>}
     >
@@ -46,7 +48,7 @@ export function BrandPreviews({ dirty }: { dirty: boolean }) {
       ) : all.length === 0 ? (
         <div className="rounded-md border border-border p-6">
           <p className="text-fg-secondary" style={{ maxWidth: 560 }}>
-            No previews yet. Preview brand renders your intro, end screen and each motion template with your colours, font and logo, so you can see them before a real video uses them.
+            No previews yet. Preview brand draws each kind of scene with your colours, font and logo, so you can see them before a real video uses them.
           </p>
         </div>
       ) : (
@@ -67,11 +69,11 @@ export function BrandPreviews({ dirty }: { dirty: boolean }) {
             </div>
           )}
           {stills.length > 0 && (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <div className={tall ? 'grid grid-cols-3 gap-4 lg:grid-cols-5' : 'grid grid-cols-2 gap-4 lg:grid-cols-3'}>
               {stills.map((file) => (
                 <figure key={file.path} className="flex min-w-0 flex-col gap-2">
                   <button type="button" className="block cursor-pointer overflow-hidden rounded-md border border-border" onClick={() => void openFile({ path: file.path })} title={`Open ${file.path}`}>
-                    <img src={`${fileUrl(file.path)}${bust(file.modifiedAt)}`} alt={stillName(file)} loading="lazy" className="block w-full object-cover" style={{ aspectRatio: '16 / 9', background: 'var(--bg-muted)' }} />
+                    <img src={`${fileUrl(file.path)}${bust(file.modifiedAt)}`} alt={stillName(file)} loading="lazy" className="block w-full object-cover" style={{ aspectRatio: tall ? '9 / 16' : '16 / 9', background: 'var(--bg-muted)' }} />
                   </button>
                   <figcaption className="truncate text-caption text-fg-secondary" title={file.path}>
                     {stillName(file)}

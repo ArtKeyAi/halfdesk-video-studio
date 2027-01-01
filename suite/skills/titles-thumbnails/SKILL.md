@@ -12,7 +12,7 @@ variants into `videos/<slug>/thumbnails.json`. Nothing else.
 
 ## Read first
 
-- `script.md` (the hook and the payoff), `brief.md` (viewer, takeaway, sources), `hooks.md`.
+- `script.md` (the hook and the payoff), `brief.md` (viewer, takeaway, sources), `hooks.json`.
 - `brand/voice-guide.md` for words and casing; "About you" (or `brand/profile.md`) for the audience.
 - The release rows for this video: which platforms it goes to.
 
@@ -79,10 +79,13 @@ alternatives:
 ]
 ```
 
-- `text`: the thumbnail words, one to four.
+- `text`: the thumbnail words, one to four. `*Starred*` marks the word that gets the highlighter.
+- In the editorial look the words sit on the white page and the picture on a card beside or under them, so `left` and
+  `right` choose the side in 16:9 and a 9:16 cover stacks them.
 - `layout`: `left` (text on the left, picture on the right), `right` (the reverse), `center` (text
   over the middle; only for one or two words over a calm picture or the brand ground).
-- `image`: `frame` (a frame from the video, best when it has a strong subject or face), `stock` (a
+- `image`: `frame` (the video's first real picture, cropped to what its scene points at; a frame of the footage when
+  there's none), `stock` (a
   stock photo, needs a stock key), `brand` (the brand kit's colours behind the text, no picture).
 
 ## The mobile readability check

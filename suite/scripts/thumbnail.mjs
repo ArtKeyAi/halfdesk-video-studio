@@ -41,10 +41,19 @@ const contrast = (a, b) => {
 };
 const rgbOf = (css) => (/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(css) ?? [0, 255, 255, 255]).slice(1, 4).map(Number);
 
+/** The part of a picture (w:h = `aspect`) to show around a box, wide enough to say what it is. Pure. */
+export function cropAround({ width, height }, box, aspect) {
+  const whole = Math.min(width, height * aspect);
+  const w = Math.round(Math.min(whole, box ? Math.max(box.w * 2.2, width * 0.55) : whole));
+  const h = Math.round(Math.min(height, w / aspect));
+  const at = (middle, size, limit) => Math.round(Math.max(0, Math.min(limit - size, middle - size / 2)));
+  return { x: at(box ? box.x + box.w / 2 : width / 2, w, width), y: box ? at(box.y + box.h / 2, h, height) : 0, w, h };
+}
+
 /** The phone width each shape is usually seen at: a feed card for 16:9, a profile grid tile for 9:16. */
 const PHONE = { '16:9': 246, '9:16': 120, '1:1': 160 };
 
-await main(async () => {
+if (process.argv[1]?.endsWith('thumbnail.mjs')) await main(async () => {
   const slug = arg(0);
   const dir = videoDir(slug);
   const row = rowOf('videos', slug);
@@ -61,7 +70,8 @@ await main(async () => {
   }
   variants = variants.slice(0, 8);
   const brand = loadBrand(ROOT);
-  const stage = { ...brand.colors, ...(brand.logo ? { logoUrl: pathToFileURL(brand.logo).href } : {}), ...(brand.font ? { font: `'${brand.font}', 'Segoe UI', Arial, sans-serif` } : {}) };
+  const editorial = brand.look !== 'classic';
+  const stage = { ...brand.colors, look: brand.look, ...(brand.logo ? { logoUrl: pathToFileURL(brand.logo).href } : {}), ...(brand.font ? { font: `'${brand.font}', 'Segoe UI', Arial, sans-serif` } : {}) };
   const out = join(dir, 'thumbnails');
   mkdirSync(out, { recursive: true });
   // Backgrounds: a frame from the latest render (a third of the way in), or the video's first photo.
@@ -81,9 +91,26 @@ await main(async () => {
       await ffmpeg(['-ss', at.toFixed(2), '-i', render, '-frames:v', '1', '-q:v', '2', frame]).catch(() => (frame = null));
     }
   }
-  void probe;
+  // On the white page the picture is the video's own first real one, cropped to what its scene points at.
+  let real = null;
+  if (editorial) {
+    const scene = (storyboard?.scenes ?? []).find((sc) => ['screenshot', 'file', 'photo', 'ai-image'].includes(sc.visual?.kind) && sc.visual.asset && /\.(png|jpe?g|webp)$/i.test(sc.visual.asset) && existsSync(join(ROOT, sc.visual.asset)));
+    if (scene) {
+      const picture = join(ROOT, scene.visual.asset);
+      const facts = await probe(picture).catch(() => null);
+      if (facts?.width) {
+        const boxes = readJson(picture.replace(/\.\w+$/, '.json'), {})?.boxes ?? [];
+        const named = scene.visual.focus ? boxes.find((b) => String(b.text).toLowerCase().includes(String(scene.visual.focus).toLowerCase())) : null;
+        const [fx, fy, fw, fh] = scene.visual.focusBox ?? [];
+        const box = named ?? (fw ? { x: fx * facts.width, y: fy * facts.height, w: fw * facts.width, h: fh * facts.height } : null);
+        const crop = cropAround(facts, box, aspect === '9:16' ? 1.06 : aspect === '1:1' ? 1.5 : 1.0);
+        real = join(out, 'picture.png');
+        await ffmpeg(['-i', picture, '-vf', `crop=${crop.w}:${crop.h}:${crop.x}:${crop.y}`, '-frames:v', '1', real]).catch(() => (real = null));
+      }
+    }
+  }
   const photo = rowsOf('assets').find((a) => a.video === slug && a.kind === 'photo' && a.path && existsSync(join(ROOT, a.path)));
-  const imageFor = (choice) => (choice === 'frame' && frame ? frame : choice === 'stock' && photo ? join(ROOT, photo.path) : choice === 'brand' ? null : frame ?? (photo ? join(ROOT, photo.path) : null));
+  const imageFor = (choice) => (choice === 'frame' && (real ?? frame) ? (real ?? frame) : choice === 'stock' && photo ? join(ROOT, photo.path) : choice === 'brand' ? null : real ?? frame ?? (photo ? join(ROOT, photo.path) : null));
   const browser = await launch();
   const results = [];
   try {

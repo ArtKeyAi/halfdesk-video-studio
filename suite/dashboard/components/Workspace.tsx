@@ -38,19 +38,23 @@ import {
 } from '@halfdesk/dashboard';
 import { useState, type ReactNode } from 'react';
 import { clock, dayLabel, field, num, PLATFORMS, platformNames, sentence, siteName } from './format';
+import { ChangeBox, HookPicker } from './Direct';
 import { seriesName, useSeriesNames } from './IdeaForms';
 import { Thumb, VideoPlayer } from './Media';
 import { Stages } from './StageBar';
 import { ReleaseStatus, Score, StatusLabel, VideoStatus } from './Status';
 import { REVIEW } from './studio';
 import { EditFileButton, jsonProblem, PostKit, ScheduleButton } from './VideoForms';
+import { ReadWithElevenLabs, useVoiceName } from './VoicePicker';
 import { Research, Shots, Tip } from './Web';
 
 interface Scene {
   id: string;
   say?: string;
+  headline?: string;
+  field?: string;
   seconds?: number;
-  visual?: { kind?: string; template?: string; query?: string; url?: string; asset?: string | null; credit?: string; props?: Record<string, unknown> };
+  visual?: { kind?: string; template?: string; query?: string; url?: string; focus?: string; click?: boolean; asset?: string | null; credit?: string; props?: Record<string, unknown> };
   overlay?: { template?: string };
   transition?: string;
   captions?: boolean;
@@ -63,6 +67,11 @@ interface Storyboard {
 }
 interface Segments {
   engine?: string;
+  voice?: string;
+  voiceName?: string;
+  /** Its voice or model was picked for this video alone. */
+  own?: boolean;
+  model?: string;
   duration?: number;
   segments?: unknown[];
 }
@@ -80,6 +89,10 @@ interface ScriptCheck {
   fits: boolean;
   findings: Finding[];
 }
+
+const VOICE_NAMES: Record<string, string> = { elevenlabs: 'ElevenLabs', system: "This computer's voice", kokoro: 'Kokoro', piper: 'Piper', server: 'Local voice server' };
+/** Who read the script, and for how long. */
+const voiceLine = (voice: Segments | undefined) => (voice?.engine ? `${VOICE_NAMES[voice.engine] ?? sentence(voice.engine)}, ${clock(voice.duration)}` : 'Not voiced yet');
 
 function Facts({ items }: { items: Array<[string, ReactNode]> }) {
   return (
@@ -106,11 +119,13 @@ function PrimaryStep({ row, slug }: { row: RecordRow | undefined; slug: string }
         Write script
       </WorkflowButton>
     );
+  // The hook picker below is the page's one next step.
+  if (status === 'approval') return null;
   if (status === 'voicing')
     return (
-      <ActionButton name="voiceover" collection="videos" record={row} inputs={{ slug, engine: 'auto' }} variant="primary">
-        Make voiceover
-      </ActionButton>
+      <WorkflowButton workflow="build-video" collection="videos" record={row} inputs={{ slug }} variant="primary">
+        Make the video
+      </WorkflowButton>
     );
   if (status === 'visuals' || status === 'editing' || status === 'rendering')
     return (
@@ -141,7 +156,11 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
   const found = media.filter((s) => s.visual?.asset).length;
   const aspect = field(row, 'aspect') || storyboard?.aspect || '9:16';
   const names = useSeriesNames();
+  const history = useCollection('renders', { where: { video: slug }, limit: 200 });
+  const latest = [...(history.data ?? [])].sort((a, b) => (num(b, 'version') ?? 0) - (num(a, 'version') ?? 0))[0];
   return (
+    <div className="flex flex-col gap-8">
+    {exists && field(latest, 'notes') && <Notice>{field(latest, 'notes')}</Notice>}
     <Grid columns="main-aside" gap={8}>
       <Section title="Latest render">
         {exists ? (
@@ -167,14 +186,16 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
               ['Length', clock(num(row, 'length'))],
               ['Version', num(row, 'version') ? `v${num(row, 'version')}` : '–'],
               ['Reads human', <Score key="s" value={row?.fields.humanScore} />],
-              ['Voice', voice?.engine ? `${voice.engine === 'system' ? 'System voice' : sentence(voice.engine)}, ${clock(voice.duration)}` : 'Not voiced yet'],
-              ['Scenes', scenes.length ? `${scenes.length}, ${media.length ? `${found} of ${media.length} with media` : 'all motion'}` : 'No storyboard yet'],
+              ['Voice', voiceLine(voice)],
+              ['Scenes', scenes.length ? `${scenes.length}, ${media.length ? `${found} of ${media.length} with their picture` : 'all type'}` : 'No storyboard yet'],
+              ['Drawn by', field(latest, 'engine') === 'remotion' ? 'Remotion' : field(latest, 'engine') ? 'The built-in engine' : '–'],
               ['Music', storyboard?.music?.credit ?? (storyboard?.music?.mood ? `Not found yet (${storyboard.music.mood})` : '–')],
               ['Series', seriesName(names, field(row, 'series')) || '–'],
               ['Goes out', dayLabel(row?.fields.publishDate)],
             ]}
           />
         </Section>
+        {exists && <ChangeBox slug={slug} />}
         <Section title="Files" description={bundle.data ? `${bundle.data.done} of ${bundle.data.total} parts` : undefined}>
           {bundle.loading && !bundle.data ? (
             <Skeleton className="h-24 w-full" />
@@ -191,9 +212,17 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
           )}
         </Section>
         <div className="flex flex-wrap gap-2">
-          <WorkflowButton workflow="make-video" inputs={{ slug, title: field(row, 'title'), format: field(row, 'format') || 'short' }}>
-            Finish with the agents
-          </WorkflowButton>
+          {['planned', 'scripting'].includes(field(row, 'status') || 'planned') ? (
+            <WorkflowButton workflow="make-video" inputs={{ slug, title: field(row, 'title'), format: field(row, 'format') || 'short' }}>
+              Write it with the agents
+            </WorkflowButton>
+          ) : (
+            field(row, 'status') !== 'approval' && (
+              <WorkflowButton workflow="build-video" inputs={{ slug }}>
+                {exists ? 'Make it again' : 'Finish with the agents'}
+              </WorkflowButton>
+            )
+          )}
           {row && <ScheduleButton video={row} variant="secondary" size="md" />}
           {field(row, 'format') === 'long' && row && (
             <WorkflowButton workflow="repurpose" collection="videos" record={row} inputs={{ slug }}>
@@ -209,6 +238,7 @@ function Overview({ row, slug, storyboard, voice }: { row: RecordRow | undefined
         </div>
       </div>
     </Grid>
+    </div>
   );
 }
 
@@ -327,6 +357,7 @@ function ScriptTab({ slug, row }: { slug: string; row: RecordRow | undefined }) 
         </Section>
         {has('brief.md') && <DocSection title="Brief" path={`videos/${slug}/brief.md`} actions={<EditFileButton path={`videos/${slug}/brief.md`} title="Edit the brief" label="Edit brief" />} />}
         {has('hooks.md') && <DocSection title="Hooks" path={`videos/${slug}/hooks.md`} />}
+        {field(row, 'status') !== 'approval' && <HookPicker slug={slug} again />}
         <Research slug={slug} has={has('research.md')} />
       </div>
     </Grid>
@@ -337,18 +368,18 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
   const assets = useCollection('assets', { where: { video: slug }, limit: 500 });
   const voiceFile = useFiles(`videos/${slug}/voice/voiceover.wav`);
   const stills = useFiles('brand/previews/*.png');
-  const stillOf = (template: string | undefined) => (stills.data ?? []).find((f) => f.path === `brand/previews/${template ?? ''}.png`)?.path;
+  const stillOf = (template: string | undefined) => (stills.data ?? []).find((f) => template && f.path.replace(/^brand\/previews\/(?:\d+-)?/, '') === `${template}.png`)?.path;
   const previewOf = (asset: string | null | undefined) => (assets.data ?? []).find((a) => field(a, 'path') === asset);
+  const cloud = voice?.engine === 'elevenlabs';
+  const reader = useVoiceName(voice?.voice ?? '', voice?.voiceName).name;
   const scenes = storyboard?.scenes ?? [];
   // Screenshot scenes whose page isn't captured yet: they show their words until it is.
   const uncaptured = [...new Set(scenes.filter((s) => s.visual?.kind === 'screenshot' && !s.visual.asset && s.visual.url).map((s) => s.visual?.url ?? ''))];
   const actions = (
     <div className="flex flex-wrap gap-2">
+      <ReadWithElevenLabs slug={slug} voice={cloud && voice?.own ? { id: voice.voice ?? '', name: voice.voiceName ?? '', model: voice.model ?? '' } : undefined} />
       <ActionButton name="voiceover" inputs={{ slug, engine: 'auto' }} size="sm" variant="secondary">
-        {voice ? 'Voice again' : 'Make voiceover'}
-      </ActionButton>
-      <ActionButton name="voiceover-cloud" inputs={{ slug }} size="sm" variant="secondary">
-        Studio voice (paid)
+        This computer's voice
       </ActionButton>
       <ActionButton name="find-footage" inputs={{ slug }} size="sm" variant="secondary">
         Find footage
@@ -366,11 +397,11 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
   if (loading) return <Skeleton className="h-40 w-full" />;
   return (
     <div className="flex flex-col gap-8">
-      <Section title="Voice" description={voice?.engine ? `${voice.engine === 'system' ? 'System voice' : sentence(voice.engine)}, ${clock(voice.duration)}, ${voice.segments?.length ?? 0} sentences` : 'Not voiced yet.'} actions={actions}>
+      <Section title="Voice" description={voice?.engine ? `${cloud && voice.voice ? `${reader} on ` : ''}${voiceLine(voice)}, ${voice.segments?.length ?? 0} sentences` : 'Not voiced yet.'} actions={actions}>
         {(voiceFile.data?.length ?? 0) > 0 ? (
           <audio src={`${fileUrl(`videos/${slug}/voice/voiceover.wav`)}?v=${voiceFile.data?.[0]?.modifiedAt ?? ''}`} controls preload="metadata" className="w-full" />
         ) : (
-          <p className="text-fg-secondary">Make voiceover speaks the script on this computer and times every word for the captions.</p>
+          <p className="text-fg-secondary">ElevenLabs reads the whole script in one take, once you approve its cost. This computer's voice is free. Both time every word.</p>
         )}
       </Section>
       <Section
@@ -427,7 +458,7 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
                     : v.kind === 'color'
                       ? 'Brand colour'
                       : v.kind === 'screenshot'
-                        ? `Screenshot: ${v.url ? siteName(v.url) : ''}`
+                        ? `Real page or screen${v.url ? `: ${siteName(v.url)}` : ''}`
                         : `${sentence(v.kind ?? 'none')}: ${v.query ?? ''}`;
                 const missing = ['footage', 'photo', 'ai-image', 'screenshot'].includes(v.kind ?? '') && !v.asset;
                 return (
@@ -436,12 +467,13 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
                       {label}
                     </span>
                     {missing && <span className="text-caption text-fg-tertiary">{v.kind === 'screenshot' ? 'Not captured yet; shows its words' : 'Not found yet; shows its words'}</span>}
+                    {v.focus && <span className="line-clamp-2 text-caption text-fg-tertiary" title={v.focus}>{v.click ? 'Clicks' : 'Points at'} “{v.focus}”</span>}
                     {s.overlay?.template && <span className="text-caption text-fg-tertiary">Over it: {s.overlay.template}</span>}
                   </span>
                 );
               },
             },
-            { key: 'transition', title: 'Into it', width: '100px', value: (s) => s.transition ?? 'cut', render: (s) => sentence(s.transition ?? 'cut') },
+            { key: 'headline', title: 'On screen', width: '180px', value: (s) => s.headline ?? '', render: (s) => <span className="line-clamp-2" title={s.headline?.replace(/\*/g, '')}>{s.headline?.replace(/\*/g, '') || '–'}</span> },
           ]}
           empty={
             <EmptyState
@@ -455,33 +487,23 @@ function StoryboardTab({ slug, row, storyboard, loading, voice }: { slug: string
                 )
               }
             >
-              The director turns the script into scenes: footage, photos and motion graphics, paced for the platform.
+              The director turns the script into scenes: the real pages and screens it talks about, pointed at and marked, with type for the rest.
             </EmptyState>
           }
         />
         {scenes.length > 0 && (
           <div className="pt-3">
-            {uncaptured.length > 0 ? (
-              <Tip
-                action={
-                  <WorkflowButton workflow="capture-screenshots" inputs={{ slug, urls: uncaptured.join('\n') }} size="sm" variant="ghost">
-                    {uncaptured.length === 1 ? 'Capture it' : `Capture ${uncaptured.length} pages`}
-                  </WorkflowButton>
-                }
-              >
-                {uncaptured.length === 1 ? 'A screenshot scene shows its words' : `${uncaptured.length} pages in screenshot scenes show their words`} until the page is captured (uses your browser).
-              </Tip>
-            ) : (
-              <Tip
-                action={
-                  <WorkflowButton workflow="capture-screenshots" inputs={{ slug }} size="sm" variant="ghost">
-                    Capture screenshots
-                  </WorkflowButton>
-                }
-              >
-                Tip: show a site or product page as b-roll with Capture screenshots (uses your browser), then Storyboard again.
-              </Tip>
-            )}
+            <Tip
+              action={
+                <ActionButton name="capture-page" inputs={uncaptured[0] ? { slug, url: uncaptured[0] } : { slug }} size="sm" variant="ghost">
+                  {uncaptured[0] ? `Capture ${siteName(uncaptured[0])}` : 'Capture a page'}
+                </ActionButton>
+              }
+            >
+              {uncaptured.length > 0
+                ? `${uncaptured.length === 1 ? 'A page isn’t' : `${uncaptured.length} pages aren’t`} captured yet, so ${uncaptured.length === 1 ? 'its scene shows' : 'their scenes show'} words.`
+                : 'Capture a page takes a sharp picture of any public page, and Storyboard again uses it. For pages behind a sign-in, Capture screenshots is on the Media tab.'}
+            </Tip>
           </div>
         )}
       </Section>
@@ -511,7 +533,7 @@ function MediaTab({ slug }: { slug: string }) {
     return (
       <div className="flex flex-col gap-6">
         <EmptyState icon={PlayIcon} title={shots.length > 0 ? 'No footage or photos for this video yet' : 'No media for this video yet'} action={<ActionButton name="find-footage" inputs={{ slug }}>Find footage</ActionButton>}>
-          Find footage fills the storyboard's footage and photo scenes from Pixabay and Pexels (free, once connected), each with its credit.
+          Capture a page (below) takes pictures of real pages. Find footage fills footage and photo scenes from Pixabay and Pexels (free, once connected), each with its credit.
         </EmptyState>
         <Recording slug={slug} />
         <Shots slug={slug} shots={shots} />
@@ -577,6 +599,7 @@ function RendersTab({ slug, aspect, poster }: { slug: string; aspect: string; po
             onRowClick={(row) => field(row, 'status') === 'done' && setPlaying(row)}
             columns={[
               { key: 'v', title: 'Version', value: (r) => num(r, 'version') ?? 0, render: (r) => `v${num(r, 'version') ?? '–'} · ${field(r, 'aspect')} ${field(r, 'quality')}` },
+              { key: 'engine', title: 'Drawn by', width: '110px', value: (r) => field(r, 'engine'), render: (r) => (field(r, 'engine') === 'remotion' ? 'Remotion' : field(r, 'engine') ? 'Built-in' : '–') },
               { key: 'size', title: 'Size', width: '96px', numeric: true, value: (r) => num(r, 'size') ?? 0, render: (r) => (field(r, 'status') === 'failed' ? <StatusLabel value="failed" tone="failed" label="Failed" /> : num(r, 'size') ? formatBytes(num(r, 'size') ?? 0) : '–') },
             ]}
             empty="No renders yet."
@@ -836,6 +859,7 @@ export function Workspace({ slug, onBack, initialTab = REVIEW.tab }: { slug: str
       actions={<PrimaryStep row={row} slug={slug} />}
     >
       <Stages status={row.fields.status} />
+      {field(row, 'status') === 'approval' && <HookPicker slug={slug} />}
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>

@@ -1,0 +1,59 @@
+{
+  "checked": "2026-12-24",
+  "voice": "WQP7cQUF5aAS6Axh5yaa",
+  "model": "eleven_v4",
+  "models": [
+    { "id": "eleven_v4", "name": "Eleven v4", "about": "The newest and most natural, in 90+ languages.", "price": 0.08, "characters": 90000 },
+    { "id": "eleven_v3", "name": "Eleven v3", "about": "The version before v4, with a more dramatic delivery. Long scripts are read in parts.", "price": 0.08, "characters": 4500 },
+    { "id": "eleven_multilingual_v2", "name": "Multilingual v2", "about": "Older, and the steadiest over a long script. 29 languages.", "price": 0.08, "characters": 9000 },
+    { "id": "eleven_flash_v2_5", "name": "Flash v2.5", "about": "Half the price, with a plainer delivery. 32 languages.", "price": 0.04, "characters": 36000 }
+  ],
+  "voices": [
+    { "id": "WQP7cQUF5aAS6Axh5yaa", "name": "Elara - Crisp Pro Narrator" },
+    { "id": "AaOhDHYJ1XLZk74lXhdE", "name": "Caleb - Trusted Guide" },
+    { "id": "ktkP7Nsj67dw2zcplQYt", "name": "Lawrence - Bright and Informative" },
+    { "id": "dvbL7qkNGZY1IqPGZAjM", "name": "Elowen - Upbeat Modern Narrator" },
+    { "id": "l7kNoIfnJKPg7779LI2t", "name": "Eddie - Natural and Helpful" },
+    { "id": "g7LVvkPWALzPxOQbF6OE", "name": "Jade - Upbeat and Natural" },
+    { "id": "gOupLcAkjEnguROwi4oS", "name": "Darian - Warm Grounded Storyteller" },
+    { "id": "OZ0L6eISlOejga3XjDFt", "name": "Talia - Warm Soft Guide" },
+    { "id": "6WwXjDDEMyNmFG95zycZ", "name": "Eldrin - Crisp British Baritone" },
+    { "id": "22N9cF8z0o7y23njdyaY", "name": "Florence - Atmospheric Storyteller" },
+    { "id": "jSuBIjxMKhqIfb0wCK1F", "name": "Baxter - Dry Calm Aussie" },
+    { "id": "BFd5oBc2DDna33pSi4Gf", "name": "Alicia - Polished Global Anchor" },
+    { "id": "fnYMz3F5gMEDGMWcH1ex", "name": "Finley - Articulate Anchor" },
+    { "id": "QtY3JBOUKEB5xzrRfOKc", "name": "Maisie - Friendly Casual Neighbor" },
+    { "id": "7QN34D2r3hCNwbOYIeK0", "name": "Warren - Effortless and Cool" },
+    { "id": "8dEUmyPMdDdK91vboYih", "name": "Sawyer - Midnight Storyteller" },
+    { "id": "FrS6cKLB1wg4WYgPa9GW", "name": "Wyatt - Seasoned Mentor" },
+    { "id": "fs2OqxduwXgp9foh2xjK", "name": "Callum - Husky Trickster" },
+    { "id": "10NkTYmU7tSz3Kkl3Lex", "name": "Kaelen - Amateur Warrior" }
+  ],
+  "retiring": {
+    "on": "December 31, 2026",
+    "voices": [
+      { "id": "21m00Tcm4TlvDq8ikWAM", "name": "Rachel", "use": "WQP7cQUF5aAS6Axh5yaa" },
+      { "id": "pNInz6obpgDQGcFmaJgB", "name": "Adam", "use": "AaOhDHYJ1XLZk74lXhdE" },
+      { "id": "hpp4J3VqNfWAUOO0d1Us", "name": "Bella", "use": "OZ0L6eISlOejga3XjDFt" },
+      { "id": "CwhRBWXzGAHq8TQ4Fs17", "name": "Roger", "use": "gOupLcAkjEnguROwi4oS" },
+      { "id": "EXAVITQu4vr4xnSDxMaL", "name": "Sarah", "use": "OZ0L6eISlOejga3XjDFt" },
+      { "id": "FGY2WhTYpPnrIDTdsKH5", "name": "Laura", "use": "WQP7cQUF5aAS6Axh5yaa" },
+      { "id": "IKne3meq5aSn9XLyUdCD", "name": "Charlie", "use": "jSuBIjxMKhqIfb0wCK1F" },
+      { "id": "JBFqnCBsd6RMkjVDRZzb", "name": "George", "use": "6WwXjDDEMyNmFG95zycZ" },
+      { "id": "N2lVS1w4EtoT3dr4eOWO", "name": "Callum", "use": "fs2OqxduwXgp9foh2xjK" },
+      { "id": "SAz9YHcvj6GT2YYXdXww", "name": "River", "use": "dvbL7qkNGZY1IqPGZAjM" },
+      { "id": "SOYHLrjzK2X1ezoPC6cr", "name": "Harry", "use": "10NkTYmU7tSz3Kkl3Lex" },
+      { "id": "TX3LPaxmHKxFdv7VOQHJ", "name": "Liam", "use": "ktkP7Nsj67dw2zcplQYt" },
+      { "id": "Xb7hH8MSUJpSbSDYk0k2", "name": "Alice", "use": "BFd5oBc2DDna33pSi4Gf" },
+      { "id": "XrExE9yKIg1WjnnlVkGX", "name": "Matilda", "use": "QtY3JBOUKEB5xzrRfOKc" },
+      { "id": "bIHbv24MWmeRgasZH58o", "name": "Will", "use": "7QN34D2r3hCNwbOYIeK0" },
+      { "id": "cgSgspJ2msm6clMCkdW9", "name": "Jessica", "use": "g7LVvkPWALzPxOQbF6OE" },
+      { "id": "cjVigY5qzO86Huf0OWal", "name": "Eric", "use": "l7kNoIfnJKPg7779LI2t" },
+      { "id": "iP95p4xoKVk53GoZ742B", "name": "Chris", "use": "AaOhDHYJ1XLZk74lXhdE" },
+      { "id": "nPczCjzI2devNBz1zQrb", "name": "Brian", "use": "8dEUmyPMdDdK91vboYih" },
+      { "id": "onwK4e9ZLuTAKqWW03F9", "name": "Daniel", "use": "fnYMz3F5gMEDGMWcH1ex" },
+      { "id": "pFZP5JQG7iQjIQuC4Bku", "name": "Lily", "use": "22N9cF8z0o7y23njdyaY" },
+      { "id": "pqHfZKP75CvOlQylNhV4", "name": "Bill", "use": "FrS6cKLB1wg4WYgPa9GW" }
+    ]
+  }
+}

@@ -100,6 +100,14 @@ Only in a run that asks for it.
   messages.
 - Don't take screenshots in Studio unless the run names that exact page to capture.
 
+## Pictures of public pages
+
+The `capture-page` action takes them by itself, in a browser of its own with no sign-in: a tall, sharp picture of the
+page, a `.json` beside it with every text and where it sits, and the page's own big pictures (a product's screenshots). It
+needs nothing from the person. Name the one to three pages a video should show, best first, on your last line: the
+product's own page, the exact article, the settings page or docs that prove the point. The Screenshots part below is only
+for pages it can't open.
+
 ## Screenshots
 
 For each page the run names:
@@ -130,6 +138,6 @@ Never capture:
 
 A captured page is a `screenshot` scene:
 `{ "kind": "screenshot", "url": "https://example.com/pricing", "asset": "videos/<slug>/media/shot-example-com-01.png" }`.
-The render shows the whole picture over a blurred copy of itself with a slow push-in. A screenshot scene without a
-picture shows its words until Capture screenshots fills it. The packager names each screenshot's site in the
+The render shows it on a card and moves to the scene's `focusBox`. A screenshot scene without a picture shows its words
+until a capture fills it. The packager names each screenshot's site in the
 credits ("Screenshot: example.com").

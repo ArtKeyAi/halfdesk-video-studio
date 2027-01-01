@@ -199,9 +199,11 @@
       await Promise.all([...root.querySelectorAll('img')].map((img) => img.decode().catch(() => undefined)));
       // Layout that depends on fonts (fit) runs again once they're in.
       if (typeof props.__afterFonts === 'function') props.__afterFonts();
-      current = tl;
+      // The first scene of a video opens with its entrance done: its first frame is the cover.
+      const lead = props.open && template !== 'kinetic' ? Math.min(0.9, tl.duration * 0.35) : 0;
+      current = lead ? { get duration() { return tl.duration; }, seek: (t) => tl.seek(Math.max(t, lead)) } : tl;
       for (const a of document.getAnimations()) a.pause();
-      tl.seek(0);
+      current.seek(0);
       return { duration: Math.max(tl.duration, 0.04) };
     },
     seek(t) {

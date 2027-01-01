@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ffmpegPath } from './tools.mjs';
+import { apiBase, CATALOG, refusal, resolveModel } from './elevenlabs.mjs';
 import { setting } from './studio.mjs';
 import { joinWavs, readWav } from './wav.mjs';
 
@@ -113,9 +114,9 @@ export function estimateWords(text, start, end) {
   });
 }
 
-/** Converts any audio file to 24 kHz mono 16-bit WAV. */
-async function normalise(input, output) {
-  await run(ffmpegPath(), ['-y', '-hide_banner', '-loglevel', 'error', '-i', input, '-ac', '1', '-ar', '24000', '-sample_fmt', 's16', output]);
+/** Converts any audio file to mono 16-bit WAV: 24 kHz, what the local engines speak in, unless a rate is given. */
+async function normalise(input, output, rate = 24_000) {
+  await run(ffmpegPath(), ['-y', '-hide_banner', '-loglevel', 'error', '-i', input, '-ac', '1', '-ar', String(rate), '-sample_fmt', 's16', output]);
 }
 
 // The engines. Each speaks sentences to files in `dir` and returns, per sentence, its file and any word timings.
@@ -203,49 +204,131 @@ async function serverVoice(sentences, { voice = 'af_heart', rate = 0, dir, url =
 }
 
 /**
- * ElevenLabs (cloud, paid, behind the money gate): each sentence with its character timestamps, turned into words.
- * POST /v1/text-to-speech/{voice}/with-timestamps.
+ * The text of one take and where each written word sits in it. `pronunciations` maps a written word to how it's said
+ * ("Halfdesk": "half desk"): the voice gets the spoken form, the captions keep the written one.
  */
-async function elevenlabsVoice(sentences, { voice = '21m00Tcm4TlvDq8ikWAM', dir, model = 'eleven_multilingual_v2', apiKey = process.env.ELEVENLABS_API_KEY }) {
-  const key = apiKey;
-  if (!key || key.startsWith('dev-placeholder-')) throw new Error('Connect ElevenLabs with an API key first.');
-  const base = (process.env.STUDIO_API_BASE ? `${process.env.STUDIO_API_BASE.replace(/\/+$/, '')}/api.elevenlabs.io` : 'https://api.elevenlabs.io');
-  const parts = [];
-  for (const [i, sentence] of sentences.entries()) {
-    const response = await fetch(`${base}/v1/text-to-speech/${encodeURIComponent(voice)}/with-timestamps?output_format=mp3_44100_128`, {
-      method: 'POST',
-      headers: { 'xi-api-key': key, 'content-type': 'application/json' },
-      body: JSON.stringify({ text: sentence.text, model_id: model }),
-    });
-    if (response.status === 401) throw new Error('ElevenLabs refused the API key. Check it in Connect.');
-    if (!response.ok) throw new Error(`ElevenLabs answered ${response.status}: ${(await response.text()).slice(0, 160)}`);
-    const body = await response.json();
-    const raw = join(dir, `raw-${String(i).padStart(3, '0')}.mp3`);
-    writeFileSync(raw, Buffer.from(body.audio_base64, 'base64'));
-    const file = join(dir, `seg-${String(i).padStart(3, '0')}.wav`);
-    await normalise(raw, file);
-    // Characters with times → words with their first character's start.
-    const a = body.alignment ?? body.normalized_alignment;
-    const words = [];
-    if (a?.characters?.length) {
-      let current = null;
-      a.characters.forEach((ch, k) => {
-        if (/\s/.test(ch)) {
-          if (current) words.push(current);
-          current = null;
-          return;
-        }
-        if (!current) current = { text: '', start: a.character_start_times_seconds[k] };
-        current.text += ch;
+export function takeText(sentences, pronunciations = {}) {
+  const spoken = new Map(Object.entries(pronunciations).map(([word, say]) => [clean(word).toLowerCase(), String(say).trim()]));
+  let text = '';
+  const marks = sentences.map((sentence, i) => {
+    // A new paragraph is a longer breath; sentences inside one run on, as they do when a person reads.
+    if (i > 0) text += (sentences[i - 1].pause ?? 0) >= 0.5 ? '\n\n' : ' ';
+    return sentence.text
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word, j) => {
+        if (j > 0) text += ' ';
+        const bare = clean(word);
+        const own = /['’]s$/i.test(bare) ? bare.slice(0, -2) : bare;
+        const say = spoken.get(bare.toLowerCase()) ?? spoken.get(own.toLowerCase());
+        const from = text.length;
+        text += say && own ? word.replace(own, say) : word;
+        return { text: word, from, to: text.length };
       });
-      if (current) words.push(current);
+  });
+  return { text, marks };
+}
+
+/** Times for the marked words from ElevenLabs' character alignment, which covers the text it was sent. */
+export function timeWords(marks, alignment) {
+  const starts = [];
+  const ends = [];
+  (alignment?.characters ?? []).forEach((ch, k) => {
+    // A "character" can be longer than one code unit; every unit of it gets its times.
+    for (let u = 0; u < ch.length; u++) {
+      starts.push(alignment.character_start_times_seconds[k]);
+      ends.push(alignment.character_end_times_seconds[k]);
     }
-    parts.push({ file, words: words.length ? words : null });
+  });
+  if (starts.length === 0) return null;
+  const at = (list, i) => list[Math.max(0, Math.min(list.length - 1, i))];
+  return marks.map((words) => words.filter((w) => clean(w.text)).map((w) => ({ text: w.text, start: at(starts, w.from), end: at(ends, w.to - 1) })));
+}
+
+/** Sentences in groups that each fit one request. */
+function requests(sentences, limit) {
+  const groups = [[]];
+  let size = 0;
+  for (const sentence of sentences) {
+    if (size > 0 && size + sentence.text.length + 2 > limit) {
+      groups.push([]);
+      size = 0;
+    }
+    groups[groups.length - 1].push(sentence);
+    size += sentence.text.length + 2;
   }
-  return parts;
+  return groups;
+}
+
+/**
+ * ElevenLabs (cloud, paid, behind the money gate): the whole script in one take, so the sentences lead into each other,
+ * with its character timestamps turned into words. POST /v1/text-to-speech/{voice}/with-timestamps.
+ * `voice` is { id, name } and `model` one of the catalogue's. Returns { takes }: one per request (one, for any script a
+ * short or a long video has on Eleven v4).
+ */
+async function elevenlabsVoice(sentences, { voice = { id: CATALOG.voice }, dir, model = resolveModel('', {}), pronunciations = {}, apiKey = process.env.ELEVENLABS_API_KEY }) {
+  if (!apiKey || apiKey.startsWith('dev-placeholder-')) throw new Error('Connect ElevenLabs with an API key first.');
+  const id = encodeURIComponent(voice.id);
+  const read = async (groups, path, bodyOf) => {
+    const takes = [];
+    for (const [i, group] of groups.entries()) {
+      const { text, marks } = takeText(group, pronunciations);
+      const response = await fetch(`${apiBase()}${path}?output_format=mp3_44100_128`, {
+        method: 'POST',
+        headers: { 'xi-api-key': apiKey, 'content-type': 'application/json' },
+        body: JSON.stringify({ ...bodyOf(text), model_id: model.id }),
+      });
+      if (!response.ok) throw refusal(response.status, await response.text(), { voice, model });
+      const body = await response.json();
+      if (!body.audio_base64) throw new Error('ElevenLabs sent no audio.');
+      const raw = join(dir, `take-${String(i).padStart(2, '0')}.mp3`);
+      writeFileSync(raw, Buffer.from(body.audio_base64, 'base64'));
+      const file = join(dir, `take-${String(i).padStart(2, '0')}.wav`);
+      await normalise(raw, file, 44_100);
+      takes.push({ file, sentences: group, words: timeWords(marks, body.alignment ?? body.normalized_alignment) });
+    }
+    return { takes };
+  };
+  try {
+    return await read(requests(sentences, model.characters), `/v1/text-to-speech/${id}/with-timestamps`, (text) => ({ text }));
+  } catch (error) {
+    // ElevenLabs documents v3 and v4 on Text to Dialogue as well: if plain speech won't take the model (a refusal, so
+    // nothing was charged), the same voice reads it there. That one is reliable up to 2,000 characters a request.
+    if (error.code !== 'unsupported_model' || !/^eleven_v[34]$/.test(model.id)) throw error;
+    return read(requests(sentences, 1_900), '/v1/text-to-dialogue/with-timestamps', (text) => ({ inputs: [{ text, voice_id: voice.id }] }));
+  }
 }
 
 export const ENGINES = { system: systemVoice, piper: piperVoice, kokoro: kokoroVoice, server: serverVoice, elevenlabs: elevenlabsVoice };
+
+/** Whole takes joined into one voiceover, with each sentence's and word's time in it. */
+function joinTakes(takes, out) {
+  const joined = joinWavs(takes.map((take, i) => ({ file: take.file, pauseAfter: i < takes.length - 1 ? 0.35 : 0.2 })), out);
+  const segments = takes.flatMap((take, i) => {
+    const from = joined.starts[i];
+    const length = readWav(take.file).duration;
+    // No alignment came back: spread the words over the take by length, sentence by sentence.
+    const words = take.words ?? spreadTake(take.sentences, length);
+    return take.sentences.map((sentence, k) => {
+      const own = words[k];
+      const next = words[k + 1]?.[0]?.start ?? length;
+      const placed = own.map((w, j) => ({ text: w.text, start: +(from + w.start).toFixed(3), end: +(from + Math.max(w.start + 0.04, Math.min(own[j + 1]?.start ?? w.end, length))).toFixed(3) }));
+      const start = placed[0]?.start ?? +(from + length).toFixed(3);
+      const end = placed.length ? Math.max(placed[placed.length - 1].end, start) : start;
+      return { text: sentence.text, start, end: +Math.min(end, from + next).toFixed(3), words: placed, timing: take.words ? 'engine' : 'estimated' };
+    });
+  });
+  return { duration: joined.duration, segments };
+}
+
+function spreadTake(sentences, length) {
+  const all = estimateWords(sentences.map((s) => s.text).join(' '), 0, length);
+  let at = 0;
+  return sentences.map((s) => {
+    const count = s.text.split(/\s+/).filter((w) => clean(w)).length;
+    return all.slice(at, (at += count));
+  });
+}
 
 /**
  * Speaks a script. Writes `out` (the whole voiceover) and returns its segments with exact sentence timings and word
@@ -261,6 +344,7 @@ export async function speak({ text, engine = 'system', out, workDir, onProgress,
   onProgress?.(0.05, `Voicing ${sentences.length} sentences`);
   const parts = await speakEngine(sentences, { ...options, dir: workDir });
   onProgress?.(0.85, 'Joining the voice');
+  if (parts.takes) return { file: out, ...joinTakes(parts.takes, out) };
   const joined = joinWavs(parts.map((part, i) => ({ file: part.file, pauseAfter: sentences[i].pause })), out);
   const segments = parts.map((part, i) => {
     const start = joined.starts[i];

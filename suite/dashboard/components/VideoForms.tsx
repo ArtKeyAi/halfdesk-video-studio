@@ -12,6 +12,7 @@ import {
   Sheet,
   Skeleton,
   startRun,
+  Switch,
   Textarea,
   upsertRecord,
   useCollection,
@@ -21,6 +22,7 @@ import {
   type RecordRow,
 } from '@halfdesk/dashboard';
 import { useEffect, useId, useState, type ReactNode } from 'react';
+import { VoiceChoice } from './Direct';
 import { dayLabel, field, isoDay, platformList, platformNames, slugify, uniqueSlug } from './format';
 import { CopyButton, DialogShell, errorText, FormShell, PlatformPicker } from './Forms';
 import { isDay, parsePostKit, scheduleChanges } from './plans';
@@ -43,6 +45,9 @@ function NewVideoForm({ onDone }: { onDone: () => void }) {
   const [platforms, setPlatforms] = useState<string[]>([...DEFAULTS.short.platforms]);
   const [platformsTouched, setPlatformsTouched] = useState(false);
   const [notes, setNotes] = useState('');
+  const [pages, setPages] = useState('');
+  const [voice, setVoice] = useState('default');
+  const [approve, setApprove] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
@@ -64,7 +69,7 @@ function NewVideoForm({ onDone }: { onDone: () => void }) {
     try {
       // Its own slug, so a title like an older video's starts a new one instead of continuing that one.
       const slug = uniqueSlug(slugify(title), videos.data.map((r) => r.id));
-      await startRun({ workflow: 'make-video', inputs: { title: title.trim(), format, seconds: Math.round(length), platforms: platforms.join(', '), notes: notes.trim(), slug } });
+      await startRun({ workflow: 'make-video', inputs: { title: title.trim(), format, seconds: Math.round(length), platforms: platforms.join(', '), notes: notes.trim(), pages: pages.trim(), voice, approve, slug } });
       onDone();
     } catch (e) {
       setError(errorText(e));
@@ -75,8 +80,8 @@ function NewVideoForm({ onDone }: { onDone: () => void }) {
   return (
     <FormShell
       title="New video"
-      description="The agents write the brief and script, storyboard it, voice it, find footage and music, render a draft and make thumbnails. Nothing is posted."
-      submitLabel="Make video"
+      description={approve ? 'First the script and five hooks, for you to pick from. Then the voice, the pictures, the animation and a draft. Nothing is posted.' : 'Straight to a finished draft, with the strongest hook. Nothing is posted.'}
+      submitLabel={approve ? 'Write the script' : 'Make video'}
       saving={saving || !videos.data}
       error={error}
       onSubmit={() => void submit()}
@@ -121,6 +126,23 @@ function NewVideoForm({ onDone }: { onDone: () => void }) {
       <Field id="nv-notes" label="Notes" aside="Optional" hint="What it's about, the facts and links to use. The script states only facts from here and your brand files.">
         <Textarea id="nv-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>
+      <Field id="nv-pages" label="Pages to show" aside="Optional" hint="Public addresses, one per line. Left empty, the pages the video is about are found and captured.">
+        <Textarea id="nv-pages" rows={2} value={pages} onChange={(e) => setPages(e.target.value)} placeholder="https://example.com/product" />
+      </Field>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <label htmlFor="nv-approve" className="text-label">
+            Show me the script first
+          </label>
+          <span className="text-caption text-fg-secondary">You pick the hook and the voice before anything is voiced or drawn.</span>
+        </div>
+        <Switch id="nv-approve" aria-label="Show me the script first" checked={approve} onCheckedChange={setApprove} />
+      </div>
+      {!approve && (
+        <Field id="nv-voice" label="Voice" hint="Default is your ElevenLabs voice when it's connected, else this computer's.">
+          <VoiceChoice id="nv-voice" value={voice} onChange={setVoice} />
+        </Field>
+      )}
     </FormShell>
   );
 }

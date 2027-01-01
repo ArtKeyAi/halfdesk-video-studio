@@ -6,7 +6,7 @@
 # Capture screenshots, Make video's "Pages to show"); everything else works without it.
 name: Video Studio
 description: Plans, writes, voices, edits and packages your videos, from idea to upload, on your own computer.
-version: 0.2.1
+version: 0.4.0
 author: Halfdesk
 license: Apache-2.0
 minTier: standard
@@ -16,8 +16,9 @@ requirements:
   gpu: helps
   notes: >-
     Renders with ffmpeg (on Windows: winget install Gyan.FFmpeg). Motion graphics and thumbnails use Microsoft Edge,
-    Google Chrome or Brave, already on most computers. The built-in system voice works at once; Kokoro gives natural voices
-    (the Setup page shows how). An NVIDIA, Intel or AMD GPU makes renders faster.
+    Google Chrome or Brave, already on most computers. The editorial look is drawn with Remotion, which Setup installs with
+    Node.js after you say yes: it is free for people and companies of up to three, and larger companies need its licence.
+    Without it a simpler built-in engine draws. The system voice works at once; ElevenLabs is used once you connect it.
 
 # The look (colours, logo, captions) is the Brand kit's brand/brand.json, which renders read, so "brand" isn't asked.
 profile: [business, voice, audience]
@@ -25,7 +26,7 @@ profile: [business, voice, audience]
 features:
   - id: voice
     title: Studio voices with ElevenLabs
-    unlocks: Paid cloud voiceovers, each after you approve its cost.
+    unlocks: Your videos are read by the ElevenLabs voice you pick, each after you approve its cost.
     needs: [elevenlabs]
     recommended: false
   - id: upload
@@ -111,6 +112,8 @@ domains:
   - { host: api.openverse.org, why: Searching free music and sound (CC0 and CC BY only). }
   - { host: api.elevenlabs.io, why: 'Optional cloud voices, after you approve the cost.' }
   - { host: api.openai.com, why: 'Optional AI images, after you approve the cost.' }
+  - { host: registry.npmjs.org, why: 'Installing Remotion, after you say yes.' }
+  - { host: github.com, why: "Remotion's own skills, with Install Remotion." }
 
 # A YouTube MCP server you link (the catalog's "youtube" is public data only, and can't upload).
 mcp:
@@ -192,7 +195,7 @@ collections:
       platforms: { type: text, title: Platforms }
       series: { type: text, title: Series }
       idea: { type: text, title: Idea }
-      status: { type: choice, title: Status, options: [planned, scripting, voicing, visuals, editing, rendering, ready, published], default: planned }
+      status: { type: choice, title: Status, options: [planned, scripting, approval, voicing, visuals, editing, rendering, ready, published], default: planned }
       length: { type: number, title: Length (s) }
       version: { type: number, title: Version, default: 0 }
       humanScore: { type: number, title: Reads human }
@@ -246,6 +249,8 @@ collections:
       size: { type: number, title: Size (bytes) }
       length: { type: number, title: Length (s) }
       encoder: { type: text, title: Encoder }
+      engine: { type: text, title: Drawn by }
+      notes: { type: longText, title: Notes, description: 'What the render had to do without, such as missing footage.' }
       seconds: { type: number, title: Render time (s) }
       status: { type: choice, title: Status, options: [done, failed, stopped], default: done }
   thumbnails:
@@ -275,12 +280,14 @@ bundles:
     parts:
       - { file: research.md, title: Research, optional: true, by: researcher }
       - { file: brief.md, title: Brief, by: scriptwriter }
-      - { file: hooks.md, title: Hooks, optional: true, by: strategist }
+      - { file: hooks.json, title: Hooks, optional: true, by: scriptwriter }
       - { file: script.md, title: Script, by: scriptwriter }
       - { file: scenes.json, title: Storyboard, by: director }
+      - { file: remotion/Video.tsx, title: Animation, optional: true, by: animator }
       - { file: voice/segments.json, title: Voiceover }
       - { file: 'captions/*.srt', title: Captions }
       - { file: 'renders/*.mp4', title: Render }
+      - { file: review.json, title: Review, optional: true, by: reviewer }
       - { file: 'thumbnails/*.png', title: Thumbnails, optional: true }
       - { file: publish.md, title: Posting kit, optional: true, by: packager }
 
@@ -336,54 +343,108 @@ workflows:
     inputs:
       slug: { type: text, title: Video or idea, required: true }
     instructions: >-
-      Have the strategist write five hooks (skill hooks) for the video or idea with this slug, into
-      videos/<slug>/hooks.md, the strongest first with one line on why. Put the first hook on the idea's or video's
+      Have the strategist write five hooks (skills story-craft and hooks) for the video or idea with this slug, into
+      videos/<slug>/hooks.json, the strongest first with one line on why. Put the first hook on the idea's or video's
       row (the idea's hook field, or the video's notes).
     agents: [strategist]
   make-video:
     title: Make video
-    description: The whole video, from brief and script to storyboard, voice, footage, music, a draft render, titles and thumbnails.
+    description: Writes the script with five hooks and shows them to you first, then voices, captures, animates, reviews and packages the video.
     inputs:
       title: { type: text, title: Title or topic, required: true }
       format: { type: choice, title: Format, options: [short, long], default: short }
       seconds: { type: number, title: Length (s), default: 30 }
       platforms: { type: text, title: Platforms, default: 'shorts, tiktok, reels' }
       notes: { type: longText, title: Notes, description: 'What it''s about, the facts and links to use.' }
+      pages: { type: longText, title: Pages to show, description: 'Optional. Addresses of public pages to show, one per line. Left empty, the pages the video is about are captured.' }
+      approve: { type: toggle, title: Show me the script first, description: 'Stops with the script and its hooks, for you to pick one. Off: goes straight to a finished draft with the strongest hook.', default: true }
+      voice: { type: choice, title: Voice, description: "Default: ElevenLabs when it's connected, else this computer's voice.", options: [default, elevenlabs, this computer], default: default }
       slug: { type: text, title: Slug, description: 'Optional. An existing video''s slug, to continue it.' }
       idea: { type: text, title: Idea, description: 'Optional. The idea''s slug, when it comes from Ideas.' }
       research: { type: toggle, title: Look up facts on the web, description: "Finds the script's facts and sources first, each with its link (TinyFish when connected, else your agent's own web search).", default: true }
-      capture: { type: longText, title: Pages to show, description: 'Optional. Addresses of sites or product pages to show as pictures, one per line. Uses your browser.' }
+      capture: { type: longText, title: Pages only your browser can open, description: 'Optional. Addresses behind a sign-in to show as pictures, one per line. Uses your browser.' }
     instructions: >-
-      Make one video end to end. (1) The slug is the slug input, else made from the title (lowercase words joined
-      by hyphens, at most six). If the videos collection has no row for it, add one with the title, format, aspect
-      (9:16 for short, 16:9 for long), platforms, idea, status planned and version 0; if an idea is given, set
-      that idea's status to in production. (2) Research: when the research input is on and
-      videos/<slug>/research.md doesn't exist yet, have the researcher look up the facts the video needs (skill
-      web-research, Research) and write videos/<slug>/research.md, every fact with its link, using TinyFish's
-      search and fetch_content when connected, else its own web search and reading. Not the browser in this step.
-      (3) Only when the capture input lists pages: have the researcher capture each one in the person's browser
-      (skill web-research, Screenshots) into videos/<slug>/media/ and record each with the add-screenshot action.
-      This is the only step that uses the browser; without pages in capture, nothing in this run opens it. (4) Have
-      the scriptwriter write videos/<slug>/brief.md and then videos/<slug>/script.md for the format and length,
-      from the notes, the idea, videos/<slug>/research.md (if there is one), About you and brand/profile.md (if
-      there is one), brand/voice-guide.md and brand/experience.md (skills video-script, humanizer, brand-voice).
-      Facts come only from those, each research fact with its link in the brief's Sources; never invent numbers,
-      quotes, studies or experiences. Set the video's status to scripting. (5) Run the check-script action for the
-      slug. While its score is under 80 or its length doesn't fit, have the scriptwriter revise, at most three
-      times; save the score as the video's humanScore. (6) Have the director write videos/<slug>/scenes.json
-      (skills storyboard and motion-graphics); the video's screenshots (assets rows of kind screenshot for it) go
-      into screenshot scenes where the script names that site or product. Set the status to voicing. (7) Run the
-      voiceover action for the slug, then find-footage, then find-music; scenes without footage stay motion scenes.
-      Set the status to editing. (8) Run the render action for the slug with quality draft. (9) Have the packager
-      write videos/<slug>/thumbnails.json and videos/<slug>/publish.md (skills titles-thumbnails and publishing),
-      then run the thumbnail action. (10) Set the status to ready, and add a releases row per platform (id
-      <slug>-<platform>, status planned, the video's publishDate if it has one). Never upload or publish: that is
-      the user's decision. End with one line: the video, its length, and what's left for the user. When the brief's
-      On screen list names a website, app or product page that no scene shows, add a short tip: Capture screenshots
-      can show it as a picture (uses your browser).
-    agents: [strategist, researcher, scriptwriter, director, packager]
+      Make one video. (1) The slug is the slug input, else made from the title (lowercase words joined by hyphens, at
+      most six). If the videos collection has no row for it, add one with the title, format, aspect (9:16 for short,
+      16:9 for long), platforms, idea, status planned and version 0; if an idea is given, set that idea's status to in
+      production. (2) Research: when the research input is on and videos/<slug>/research.md doesn't exist yet, have the
+      researcher look up the facts the video needs (skill web-research, Research) and write videos/<slug>/research.md,
+      every fact with its link, using TinyFish's search and fetch_content when connected, else its own web search and
+      reading. Not the browser in this step. Its last line names the one to three public pages the video should show.
+      (3) Pages: run the capture-page action for the slug on each public page, those in the pages input, else the ones
+      the researcher named (at most four). It needs no browser of the person's. Only when the capture input lists
+      pages, have the researcher capture those in the person's browser too (skill web-research, Screenshots). (4) Have
+      the scriptwriter write videos/<slug>/brief.md, then videos/<slug>/script.md and videos/<slug>/hooks.json (five
+      hooks) for the format and length, from the notes, the idea, videos/<slug>/research.md (if there is one), About you
+      and brand/profile.md (if there is one), brand/voice-guide.md and brand/experience.md (skills story-craft,
+      video-script, humanizer, brand-voice). Facts come only from those, each research fact with its link in the brief's
+      Sources; never invent numbers, quotes, studies or experiences. Set the video's status to scripting. (5) Run the
+      check-script action for the slug. While its score is under 80 or its length doesn't fit, have the scriptwriter
+      revise, at most three times; save the score as the video's humanScore. (6) When the approve input is on, set the
+      status to approval and stop here. End with the strongest hook, the script's length, and one line saying the script
+      and its hooks are on the video's page, where picking one makes the video. (7) When approve is off, go on exactly as
+      the build-video workflow does, with hook A and the voice input. Never upload or publish: that is the user's
+      decision.
+    agents: [strategist, researcher, scriptwriter, director, animator, reviewer, packager]
     tier: standard
-    maxTurns: 44
+    maxTurns: 60
+  build-video:
+    title: Make it
+    description: Takes an approved script and hook to a finished draft. Voice, pictures, animation, one review, the fixes, titles and thumbnails.
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      hook: { type: choice, title: Hook, description: "As written keeps the script's own first line.", options: [as written, A, B, C, D, E], default: as written }
+      voice: { type: choice, title: Voice, description: "Default: ElevenLabs when it's connected, else this computer's voice.", options: [default, elevenlabs, this computer], default: default }
+      narrator: { type: text, title: ElevenLabs voice, description: "Optional, for this video alone: a voice's name or ID. Empty is the Brand kit's." }
+      model: { type: text, title: ElevenLabs model, description: "Optional, for this video alone: such as Eleven v3. Empty is the Brand kit's, else Eleven v4." }
+      animation: { type: choice, title: Animation, description: 'Key beats: the hook and one or two more are animated by hand. Every beat: the whole video is. Storyboard only: quickest.', options: [key beats, every beat, storyboard only], default: key beats }
+    instructions: >-
+      Take the video with this slug from its approved script to a finished draft. (1) The hook: when the hook input is a letter,
+      read videos/<slug>/hooks.json, and if that hook's spoken line isn't the script's first line, have the scriptwriter
+      put it there (replacing the old hook) and make the next lines follow it, changing nothing else; then run
+      check-script once. (2) Set the status to voicing. Run the choose-voice action with the slug and the voice, narrator
+      and model inputs, and run the action it names: voiceover-cloud, with the voice and model it gives, word for word
+      (the person sees them on the card and approves the cost), or voiceover. Never use
+      this computer's voice when it named voiceover-cloud, unless the person rejects the cost or it fails; then run
+      voiceover and say so at the end. (3) Set the status to visuals. If videos/<slug>/media/ has no picture of the page
+      or product the script names, run capture-page on its public address first. Have the director write
+      videos/<slug>/scenes.json (skills editorial-look, storyboard, motion-graphics). If the director names a page to
+      capture, capture it and have the director finish. Then run find-footage only if a scene needs stock footage or a
+      photo, and find-music. (4) Animation: when remotion/.agents/skills exists in the studio folder and the animation
+      input isn't storyboard only, have the animator write videos/<slug>/remotion/Video.tsx (skill remotion) for the
+      hook and one or two more beats, or for the whole video when the input is every beat, checking it with
+      check-animation. Skip this step without a word when Remotion isn't installed. (5) Set the status to editing and
+      run the render action for the slug with quality draft. (6) Have the reviewer review the draft into
+      videos/<slug>/review.json. When its verdict is fix, send each fix to who it names (director or animator), once,
+      then render the draft once more. Don't review again. (7) Have the packager write videos/<slug>/thumbnails.json and
+      videos/<slug>/publish.md (skills titles-thumbnails and publishing), then run the thumbnail action. (8) Set the
+      status to ready, and add a releases row per platform (id <slug>-<platform>, status planned, the video's
+      publishDate if it has one). Never upload or publish. End with two or three short lines: the video and its length;
+      which voice read it and which engine drew it; and anything it did without or left for the person, with what fixes
+      it (the render's own notes, a review fix that was theirs, a voice that wasn't the one asked for).
+    agents: [researcher, scriptwriter, director, animator, reviewer, packager]
+    tier: standard
+    maxTurns: 60
+  revise-video:
+    title: Change a video
+    description: Makes one change you ask for to a finished draft, redoing only what the change touches, and renders it again.
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      change: { type: longText, title: What to change, required: true, description: 'Such as "show the dashboard sooner", "less camera movement" or "say free in the first line".' }
+    instructions: >-
+      Make the change to the video with this slug, and only that. Add it, word for word, to videos/<slug>/revisions.md
+      with today's date, then read the file so an earlier change isn't undone. Redo only what it touches. Words or the
+      ask: the scriptwriter changes those lines, check-script once, then the voice again with choose-voice and the action
+      it names, with the voice and model it gives, then the director updates the say of the scenes. Another voice or
+      model: choose-voice with that name as narrator or model, then the same. A picture, a headline, a mark, the order or the pace:
+      the director changes those scenes, capturing a page first if one is missing (capture-page). The animation: the
+      animator changes videos/<slug>/remotion/Video.tsx and runs check-animation. A new hook: the scriptwriter writes
+      five new ones into hooks.json, set the status to approval and stop. The music: find-music with the new mood. Then
+      run the render action with quality draft, have the reviewer look at it once for this change, and fix what it finds
+      broken. End with one line: what changed, and what didn't if something couldn't.
+    agents: [researcher, scriptwriter, director, animator, reviewer]
+    tier: standard
+    maxTurns: 40
   short-from-post:
     title: Short from a blog post
     description: Reads a blog post and makes a 9:16 short from its strongest point, using only what the post says.
@@ -394,21 +455,23 @@ workflows:
       Read the blog post at the url (TinyFish's fetch_content when connected, else your own web reading; not the
       browser). If it can't be read, stop and say so in one line: its text can go in Make video's notes instead.
       Pick its single strongest, most useful point for a short. Then make a short video
-      exactly as the make-video workflow does (format short, aspect 9:16, the seconds in the inputs, platforms shorts,
-      tiktok, reels), with the post's title as the title and the post's url and the facts it states as the notes.
+      exactly as the make-video workflow does with approve off (format short, aspect 9:16, the seconds in the inputs,
+      platforms shorts, tiktok, reels), with the post's title as the title, the post's url as the page to show, and the
+      url and the facts it states as the notes.
       Every fact in the script comes from the post; credit the post in videos/<slug>/publish.md.
-    agents: [scriptwriter, director, packager]
-    maxTurns: 40
+    agents: [scriptwriter, director, animator, reviewer, packager]
+    maxTurns: 50
   write-script:
     title: Write script
     description: Writes the brief and the script for a planned video, and checks that it reads human.
     inputs:
       slug: { type: text, title: Video, required: true }
     instructions: >-
-      Have the scriptwriter write videos/<slug>/brief.md (if missing) and videos/<slug>/script.md for the video in the
-      videos collection (skills video-script, humanizer, brand-voice), facts only from its notes, its idea and the
-      brand files. Run check-script for the slug; revise until the score is at least 80, at most three times. Save
-      the score as humanScore and set the status to scripting.
+      Have the scriptwriter write videos/<slug>/brief.md (if missing), videos/<slug>/script.md and
+      videos/<slug>/hooks.json (five hooks) for the video in the videos collection (skills story-craft, video-script,
+      humanizer, brand-voice), facts only from its notes, its idea, its research.md and the brand files. Run check-script
+      for the slug; revise until the score is at least 80, at most three times. Save the score as humanScore and set the
+      status to approval, so the person can pick a hook on the video's page.
     agents: [scriptwriter]
   storyboard:
     title: Storyboard
@@ -416,10 +479,10 @@ workflows:
     inputs:
       slug: { type: text, title: Video, required: true }
     instructions: >-
-      Have the director write videos/<slug>/scenes.json from videos/<slug>/script.md (skills storyboard and
-      motion-graphics), every spoken sentence in exactly one scene; the video's screenshots (assets rows of kind
-      screenshot for it) go into screenshot scenes where the script names that site or product. Set the video's
-      status to voicing.
+      If videos/<slug>/media/ has no picture of the public page or product the script names, run the capture-page action on
+      its address first. Have the director write videos/<slug>/scenes.json from videos/<slug>/script.md (skills
+      editorial-look, storyboard and motion-graphics), every spoken sentence in exactly one scene, showing the video's
+      captured pages and pictures. If the video isn't voiced yet, set its status to voicing.
     agents: [director]
   package-video:
     title: Titles and thumbnails
@@ -455,7 +518,7 @@ workflows:
       latest render first if there is no segments file). Have the director pick the three strongest self-contained
       moments of 20 to 45 seconds. For each, add a short to the videos collection (slug <slug>-short-<n>, format short,
       aspect 9:16, series and idea from the long video, notes naming the moment) with a script.md that is that moment's
-      words, unchanged, and a scenes.json; then run voiceover and render (draft) for it.
+      words, unchanged, and a scenes.json; then run choose-voice and the action it names, and render (draft) for it.
     agents: [director]
     maxTurns: 40
   research-topic:
@@ -537,9 +600,21 @@ actions:
       slug: { type: text, title: Video, required: true }
     quick: true
     timeout: 30
+  choose-voice:
+    title: Choose the voice
+    description: Says which voice reads this video, ElevenLabs when it's connected or this computer's, and what it costs.
+    run: scripts/choose-voice.mjs
+    args: ['{{inputs.slug}}', '{{inputs.voice}}', '{{inputs.narrator}}', '{{inputs.model}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      voice: { type: choice, title: Voice, options: [default, elevenlabs, this computer], default: default }
+      narrator: { type: text, title: ElevenLabs voice, description: "Optional. A voice's name or ID, for this video alone." }
+      model: { type: text, title: ElevenLabs model, description: 'Optional. Such as Eleven v4 or Eleven v3, for this video alone.' }
+    quick: true
+    timeout: 60
   voiceover:
     title: Make voiceover
-    description: Voices the script on this computer, with exact timings for captions.
+    description: Voices the script on this computer, with exact timings for captions. ElevenLabs is Studio voiceover.
     run: scripts/voiceover.mjs
     args: ['{{inputs.slug}}', '{{inputs.engine}}', '{{inputs.voice}}']
     inputs:
@@ -549,16 +624,19 @@ actions:
     timeout: 1800
   voiceover-cloud:
     title: Studio voiceover
-    description: Voices the script with ElevenLabs, a paid cloud voice.
+    description: Voices the whole script in one take with your ElevenLabs voice, with exact timings for captions. It also loads your voices for the Brand kit, which is free.
     run: scripts/voiceover-cloud.mjs
-    args: ['{{inputs.slug}}', '{{inputs.voice}}']
+    args: ['{{inputs.slug}}', '{{inputs.voice}}', '{{inputs.model}}', '{{inputs.task}}']
     inputs:
-      slug: { type: text, title: Video, required: true }
-      voice: { type: text, title: ElevenLabs voice ID, default: 21m00Tcm4TlvDq8ikWAM }
+      task: { type: choice, title: What to do, options: [voice a video, load my voices for free], default: voice a video }
+      slug: { type: text, title: Video, description: The video to voice. }
+      voice: { type: text, title: ElevenLabs voice, description: "Optional. A voice's name or ID; the Brand kit's when empty." }
+      model: { type: text, title: ElevenLabs model, description: 'Optional. Eleven v4, Eleven v3, Multilingual v2 or Flash v2.5; the Brand kit''s when empty, else Eleven v4.' }
+    # One gate for both, because one action alone can hold the key. ElevenLabs' list price; Flash is half of it.
     gate:
       kind: money
-      label: Make the voiceover with ElevenLabs
-      cost: { amount: 0.3, currency: USD, per: '1,000 characters' }
+      label: Use ElevenLabs (a voiceover costs money, loading your voices is free)
+      cost: { amount: 0.08, currency: USD, per: '1,000 characters' }
     keys: [ELEVENLABS_API_KEY]
     needs: [elevenlabs]
     timeout: 1800
@@ -600,6 +678,16 @@ actions:
       slug: { type: text, title: Video, required: true }
       mood: { type: text, title: Mood, description: Optional. The storyboard's mood when empty. }
     timeout: 600
+  capture-page:
+    title: Capture a page
+    description: Takes a sharp picture of a public web page for a video, with where its words sit, and the page's own big pictures. No sign-in and no clicks.
+    run: scripts/capture-page.mjs
+    args: ['{{inputs.slug}}', '{{inputs.url}}', '{{inputs.title}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      url: { type: text, title: Page address, required: true }
+      title: { type: text, title: What it shows, description: Optional. }
+    timeout: 180
   add-screenshot:
     title: Add a screenshot
     description: Records a screenshot saved in a video's media with its page's address and when it was taken, and puts it into the storyboard's screenshot scenes of that page.
@@ -632,6 +720,31 @@ actions:
       cost: { amount: 0.04, currency: USD, per: image }
     keys: [IMAGE_API_KEY]
     needs: [images]
+    timeout: 300
+  setup-remotion:
+    title: Install Remotion
+    description: Installs Remotion, its browser and its own agent skills in the studio folder, for the editorial look and hand-made animation.
+    run: scripts/setup-remotion.mjs
+    gate:
+      kind: approval
+      label: 'Install Remotion. Its licence is free for people and companies of up to three; larger companies need to buy one at remotion.dev'
+    timeout: 1800
+  check-animation:
+    title: Check the animation
+    description: Checks a video's own scenes for errors and draws a frame of each scene on one sheet, without rendering the video.
+    run: scripts/check-animation.mjs
+    args: ['{{inputs.slug}}', '{{inputs.seconds}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
+      seconds: { type: text, title: Moments, description: 'Optional. Seconds to look at, such as 0, 0.4, 0.8.' }
+    timeout: 900
+  review-draft:
+    title: Look at the draft
+    description: Puts the latest render on one sheet, a frame about every second, with the first three seconds on another, and measures how long it stands still.
+    run: scripts/review-draft.mjs
+    args: ['{{inputs.slug}}']
+    inputs:
+      slug: { type: text, title: Video, required: true }
     timeout: 300
   preview-brand:
     title: Preview brand

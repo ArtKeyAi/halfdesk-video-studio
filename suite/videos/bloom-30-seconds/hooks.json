@@ -1,0 +1,42 @@
+[
+  {
+    "id": "A",
+    "spoken": "You poured all the water at once, and half the coffee stayed dry.",
+    "headline": "Half of it stayed *dry*",
+    "frame0": "A close-up of dry grounds under the water, bubbles breaking through",
+    "shape": "the wall",
+    "why": "Everyone who brews has seen it, and the bloom explains it."
+  },
+  {
+    "id": "B",
+    "spoken": "Those first thirty seconds change the whole cup.",
+    "headline": "The first *30 seconds*",
+    "frame0": "A timer starting as the first water lands",
+    "shape": "the wait",
+    "why": "Clear and short, and the script pays it off at once."
+  },
+  {
+    "id": "C",
+    "spoken": "Your coffee just bubbled up. That's gas, and it's in your way.",
+    "headline": "That's *gas*",
+    "frame0": "The bed of coffee rising, from above",
+    "shape": "none",
+    "why": "The picture stops people; the line names it."
+  },
+  {
+    "id": "D",
+    "spoken": "Same beans, same kettle. One cup tastes thin.",
+    "headline": "Same beans. *Thin* cup.",
+    "frame0": "Two cups side by side, one paler",
+    "shape": "the repeat",
+    "why": "A comparison people can picture."
+  },
+  {
+    "id": "E",
+    "spoken": "Pour a little, then wait.",
+    "headline": "Pour. *Wait*.",
+    "frame0": "A hand stopping mid-pour",
+    "shape": "none",
+    "why": "The whole method in five words, weaker as a reason to stay."
+  }
+]

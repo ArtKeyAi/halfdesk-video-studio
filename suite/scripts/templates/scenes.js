@@ -101,9 +101,9 @@
       fit(line, { min: 48, max: ctx.portrait ? 170 : 150, width: ctx.width - s.side * 2, height: (ctx.height - s.top - s.bottom) * 0.8 });
       const start = group[0].start;
       const next = n + 1 < screens.length ? screens[n + 1][0].start : end;
-      tl.set(screen, { opacity: 0 }, 0);
-      tl.set(screen, { opacity: 1 }, start);
-      spans.forEach((span, i) => tl.tween(span, { y: [ctx.height * 0.025, 0], scale: [0.7, 1], opacity: [0, 1] }, group[i].start, 0.3, 'easeOutBack'));
+      if (!(props.open && n === 0)) tl.set(screen, { opacity: 0 }, 0);
+      tl.set(screen, { opacity: 1 }, props.open && n === 0 ? 0 : start);
+      if (!(props.open && n === 0)) spans.forEach((span, i) => tl.tween(span, { y: [ctx.height * 0.025, 0], scale: [0.7, 1], opacity: [0, 1] }, group[i].start, 0.3, 'easeOutBack'));
       if (n + 1 < screens.length) tl.tween(screen, { opacity: [1, 0], scale: [1, 0.97] }, Math.max(start + 0.05, next - 0.1), 0.1, 'easeInQuad');
     });
     tl.hold(end);
@@ -316,34 +316,49 @@
   // A thumbnail: one to four big words over a frame or a photo, with the key word in the accent colour.
   // props: { text, layout: left | right | center | brand, image (file URL) }. Leaves its measurements on window.__thumb.
   scene('thumbnail', (root, props, tl, ctx) => {
-    const layout = ['left', 'right', 'center'].includes(props.layout) && props.image ? props.layout : props.image ? 'left' : 'brand';
+    const page = ctx.brand.look === 'editorial';
+    const layout = page ? (props.image ? 'page' : 'page plain') : ['left', 'right', 'center'].includes(props.layout) && props.image ? props.layout : props.image ? 'left' : 'brand';
     const box = el('div', `thumb ${layout}`, null, root);
     if (props.image) {
       const img = el('img', 'thumb-img', null, box);
       img.src = props.image;
       if (layout === 'left') img.style.objectPosition = '70% center';
       if (layout === 'right') img.style.objectPosition = '30% center';
+      if (page) {
+        // A card on the white page: under the words on a tall cover, beside them (and off the edge) on a wide one.
+        const tall = ctx.height >= ctx.width;
+        const m = Math.round(Math.min(ctx.width, ctx.height) * 0.07);
+        const flip = props.layout === 'right';
+        Object.assign(img.style, tall
+          ? { left: `${m}px`, top: `${ctx.height * 0.42}px`, width: `${ctx.width - m * 2}px`, height: `${ctx.height * (ctx.portrait ? 0.44 : 0.5)}px` }
+          : { left: flip ? `${-m}px` : `${ctx.width * 0.52}px`, top: `${m}px`, width: `${ctx.width * 0.48 + m}px`, height: `${ctx.height - m * 2}px` });
+      }
     }
     el('div', 'thumb-scrim', null, box);
     const text = el('div', 'thumb-text', null, box);
     // The words sit in a block inside the flex box, so they keep their spaces and wrap.
     const block = el('div', 'thumb-words', null, text);
-    // *word* marks the word to light; else the longest word does.
+    // *Starred* marks the words to light; else the longest word does.
     const raw = String(props.text ?? '').trim();
-    const marked = /\*([^*]+)\*/.exec(raw)?.[1];
     const plain = raw.replace(/\*/g, '');
     const parts = plain.split(/\s+/).filter(Boolean);
-    const light = (marked ?? [...parts].sort((a, b) => b.length - a.length)[0] ?? '').toLowerCase();
-    parts.forEach((word, i) => {
-      const span = el('span', word.toLowerCase() === light ? 'hl' : null, word, block);
-      if (i < parts.length - 1) block.appendChild(document.createTextNode(' '));
-      void span;
-    });
+    const longest = [...parts].sort((a, b) => b.length - a.length)[0] ?? '';
+    const pieces = /\*[^*]+\*/.test(raw) ? raw.split(/(\*[^*]+\*)/) : plain.split(new RegExp(`(${longest.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`)).map((piece, i) => (i === 1 ? `*${piece}*` : piece));
+    for (const piece of pieces.filter(Boolean)) {
+      const lit = piece.startsWith('*') && piece.endsWith('*') && piece.length > 2;
+      if (lit) el('span', 'hl', piece.slice(1, -1), block);
+      else block.appendChild(document.createTextNode(piece.replace(/\*/g, '')));
+    }
     const margin = Math.round(Math.min(ctx.width, ctx.height) * 0.07);
     const width = layout === 'center' || layout === 'brand' ? ctx.width - margin * 2 : ctx.width * 0.56;
     Object.assign(text.style, { width: `${width}px`, top: `${margin}px`, bottom: `${margin}px`, display: 'flex', alignItems: 'center' });
     if (layout === 'right') text.style.right = `${margin}px`;
     else text.style.left = `${margin}px`;
+    if (page && props.image) {
+      if (ctx.height >= ctx.width) Object.assign(text.style, { width: `${ctx.width - margin * 2}px`, bottom: 'auto', height: `${ctx.height * 0.42 - margin * 2}px`, alignItems: 'flex-end' });
+      else Object.assign(text.style, { width: `${ctx.width * 0.52 - margin * 2}px`, left: props.layout === 'right' ? `${ctx.width * 0.48 + margin}px` : `${margin}px` });
+    }
+    if (page && !props.image) Object.assign(text.style, { width: `${ctx.width - margin * 2}px`, left: `${margin}px` });
     if (layout === 'center' || layout === 'brand') {
       text.style.justifyContent = 'center';
       text.style.textAlign = 'center';
@@ -353,12 +368,14 @@
       text.style.textAlign = 'right';
     }
     // The words fill their side: sized in a block, then placed.
-    const measure = el('div', 'thumb-text', plain, root);
-    Object.assign(measure.style, { position: 'absolute', visibility: 'hidden', width: `${width}px`, display: 'block' });
-    const size = fit(measure, { min: 40, max: ctx.portrait ? 260 : 220, width, height: (ctx.height - margin * 2) * (ctx.portrait ? 0.5 : 0.86) });
+    const measure = el('div', page ? 'thumb-text on-page' : 'thumb-text', plain, root);
+    const room = page ? parseFloat(text.style.width) : width;
+    const depth = page && props.image && ctx.height >= ctx.width ? ctx.height * 0.42 - margin * 2 : (ctx.height - margin * 2) * (ctx.portrait ? 0.5 : 0.86);
+    Object.assign(measure.style, { position: 'absolute', visibility: 'hidden', width: `${room}px`, display: 'block' });
+    const size = fit(measure, { min: 40, max: ctx.portrait ? 260 : 220, width: room, height: depth });
     measure.remove();
     text.style.fontSize = `${size}px`;
-    if (ctx.brand.logoUrl) {
+    if (ctx.brand.logoUrl && !page) {
       const logo = el('img', 'thumb-logo', null, box);
       logo.src = ctx.brand.logoUrl;
       const h = Math.round(Math.min(ctx.width, ctx.height) * 0.09);

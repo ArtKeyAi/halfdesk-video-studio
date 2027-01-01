@@ -16,7 +16,7 @@ series: brewing-basics
 
 Viewer: makes coffee at home, tried cold brew once, found it bitter.
 Takeaway: start cold brew with cold water.
-Hook: My first cold brew tasted like burnt toast. The beans weren't the problem. (hooks.md, pick)
+Hook: My first cold brew tasted like burnt toast. The beans weren't the problem. (hooks.json, pick)
 Payoff: the water temperature, then the fix.
 Call to action: follow for the ratio episode.
 Beats: hook 0-5 s; mistake 5-14 s; fix and payoff 14-25 s.

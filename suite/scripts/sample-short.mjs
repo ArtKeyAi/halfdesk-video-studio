@@ -35,14 +35,12 @@ await main(async () => {
     writeJson(join(dir, 'scenes.json'), {
       version: 1,
       aspect: '9:16',
-      intro: false,
       outro: false,
-      captions: 'pop',
       music: { mood: 'light, calm', asset: null, volume: 0.12 },
       scenes: [
         { id: 'hook', say: lines[0], visual: { kind: 'motion', template: 'kinetic', props: { emphasis: ['your', 'computer'] } } },
         { id: 'steps', say: `${lines[1]} ${lines[2]}`, visual: { kind: 'motion', template: 'list', props: { title: 'The studio', items: ['Writes the script', 'Voices it', 'Adds captions', 'Edits the video'] } }, transition: 'fade' },
-        { id: 'close', say: lines[3], visual: { kind: 'color', color: 'accent' }, overlay: { template: 'callout', props: { text: 'You post it' } }, captions: true, transition: 'fade' },
+        { id: 'close', say: lines[3], field: 'accent', visual: { kind: 'motion', template: 'callout', props: { text: 'You post it' } }, transition: 'fade' },
       ],
     });
     const out = join(dir, 'renders', 'sample-short-v1-9x16-draft.mp4');
@@ -55,7 +53,7 @@ await main(async () => {
     const seconds = Math.round((Date.now() - started) / 1000);
     const fields = { title: 'Your first short', format: 'short', aspect: '9:16', platforms: 'shorts, tiktok, reels', status: 'ready', length: Math.round(result.duration), version: 1, render: rel(out), notes: 'Made by Make a sample short, with no agent.' };
     upsert('videos', slug, rowOf('videos', slug) ? fields : { slug, ...fields });
-    upsert('renders', 'sample-short-v1-9x16-draft', { video: slug, version: 1, aspect: '9:16', quality: 'draft', file: rel(out), size: existsSync(out) ? statSync(out).size : 0, length: Math.round(result.duration * 10) / 10, encoder: result.encoder, seconds, status: 'done' });
+    upsert('renders', 'sample-short-v1-9x16-draft', { video: slug, version: 1, aspect: '9:16', quality: 'draft', file: rel(out), size: existsSync(out) ? statSync(out).size : 0, length: Math.round(result.duration * 10) / 10, encoder: result.encoder, engine: result.engine, notes: result.warnings.join(' ') || null, seconds, status: 'done' });
     job.finish({ file: rel(out), length: result.duration });
     done(`Your first short is ready: ${result.duration.toFixed(0)} s, rendered in ${seconds} s with ${engine === 'system' ? 'the system voice' : engine}.`, { file: rel(out), length: result.duration, engine });
   } catch (error) {

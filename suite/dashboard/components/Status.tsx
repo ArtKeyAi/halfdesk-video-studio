@@ -4,6 +4,7 @@ import { StatusDot, type StatusTone } from '@halfdesk/dashboard';
 import { ideaScore, sentence } from './format';
 
 const VIDEO: Record<string, { tone?: StatusTone; pulse?: boolean; label?: string }> = {
+  approval: { tone: 'waiting', label: 'Pick a hook' },
   published: { tone: 'running', label: 'Published' },
   ready: { tone: 'waiting', label: 'Ready to post' },
   rendering: { tone: 'running', pulse: true, label: 'Rendering' },

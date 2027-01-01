@@ -1,0 +1,86 @@
+{
+  "click": {
+    "file": "click.wav",
+    "seconds": 0.07,
+    "use": "cursor clicks a button or link",
+    "volume": 0.55
+  },
+  "click-soft": {
+    "file": "click-soft.wav",
+    "seconds": 0.03,
+    "use": "gentle tap, hover, toggle",
+    "volume": 0.4
+  },
+  "typing": {
+    "file": "typing.wav",
+    "seconds": 0.701,
+    "use": "text being typed into a field",
+    "volume": 0.4
+  },
+  "key": {
+    "file": "key.wav",
+    "seconds": 0.04,
+    "use": "a single key press",
+    "volume": 0.4
+  },
+  "pop": {
+    "file": "pop.wav",
+    "seconds": 0.12,
+    "use": "a label or mark lands",
+    "volume": 0.35
+  },
+  "pop-up": {
+    "file": "pop-up.wav",
+    "seconds": 0.14,
+    "use": "something appears or grows in",
+    "volume": 0.35
+  },
+  "blip": {
+    "file": "blip.wav",
+    "seconds": 0.12,
+    "use": "UI highlight, spotlight or small state change",
+    "volume": 0.3
+  },
+  "tick": {
+    "file": "tick.wav",
+    "seconds": 0.05,
+    "use": "list step, counter step",
+    "volume": 0.3
+  },
+  "thud": {
+    "file": "thud.wav",
+    "seconds": 0.25,
+    "use": "something heavy lands, a stamp",
+    "volume": 0.5
+  },
+  "hit": {
+    "file": "hit.wav",
+    "seconds": 0.3,
+    "use": "punchy impact on a reveal or chapter change",
+    "volume": 0.45
+  },
+  "chime": {
+    "file": "chime.wav",
+    "seconds": 0.5,
+    "use": "a check passes or a value completes",
+    "volume": 0.35
+  },
+  "success": {
+    "file": "success.wav",
+    "seconds": 0.52,
+    "use": "done, working, result appears",
+    "volume": 0.35
+  },
+  "error": {
+    "file": "error.wav",
+    "seconds": 0.28,
+    "use": "a mistake, a warning, a blocked action",
+    "volume": 0.35
+  },
+  "shutter": {
+    "file": "shutter.wav",
+    "seconds": 0.13,
+    "use": "a screenshot or snapshot is taken",
+    "volume": 0.4
+  }
+}

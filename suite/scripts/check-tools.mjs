@@ -5,6 +5,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { findBrowser } from './lib/browser.mjs';
 import { pickEncoder } from './lib/edit.mjs';
+import { remotionState } from './lib/remotion.mjs';
 import { findFfmpeg, findFfprobe } from './lib/tools.mjs';
 import { run, systemVoices } from './lib/tts.mjs';
 import { engines, voicesHome } from './lib/voices.mjs';
@@ -39,6 +40,7 @@ await main(async () => {
     whisperModel = null;
   }
   const keys = Object.fromEntries(KEYS.map((key) => [key, Boolean(process.env[key]) && !String(process.env[key]).startsWith('dev-placeholder-')]));
+  const remotion = remotionState(ROOT);
   const blockers = [];
   if (!tools.ffmpeg.found) blockers.push('ffmpeg');
   if (!tools.browser.found) blockers.push('browser');
@@ -52,6 +54,7 @@ await main(async () => {
       voices: { engines: voiceEngines, system: voices, home: voicesHome() },
       whisper: { filter: tools.ffmpeg.whisper, model: whisperModel, folder: whisperDir },
       keys,
+      remotion: { installed: remotion.installed, version: remotion.version, skills: remotion.skills.length },
       blockers,
       platform: process.platform,
       runtime: { node: process.versions.node, electron: process.versions.electron ?? null, webSocket: typeof WebSocket === 'function' },

@@ -49,7 +49,7 @@ My first cold brew was bitter because I started it with boiling water. Here's th
 Full guide: [link to the long video, once it's published]
 #coldbrew #coffeeathome #homebarista
 Thumbnail: the first frame (vertical cover)
-Captions: burned in; captions/captions.srt for upload
+Captions: captions.srt for upload; burned in where Export says so
 Visibility: private until you've watched it (your choice)
 
 ## TikTok
@@ -102,7 +102,8 @@ Rules for each part:
 ## Captions, end screen, loudness
 
 - **Captions file:** the export includes an SRT made from the voice's timings. Upload it to YouTube
-  (long and Shorts); on TikTok, Reels and LinkedIn the burned-in captions carry the video.
+  (long and Shorts). By default Reels, Shorts and the feeds get captions burned in, and TikTok's copy stays clean for its
+  own auto captions; the Brand kit changes that.
 - **End screen (YouTube long):** the video has an `end-screen` scene of 5 to 20 seconds. After upload,
   the user adds the elements in YouTube Studio (a next video and a subscribe button) over the right two
   thirds. Shorts have no end screens.

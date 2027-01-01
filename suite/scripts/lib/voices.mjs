@@ -26,10 +26,14 @@ export function voicesHome() {
   return join(process.env.XDG_DATA_HOME ?? join(homedir(), '.local', 'share'), 'video-studio', 'voices');
 }
 
-/** The brand kit's voice settings: { engine, voice, rate, kokoroDir, piperModel }. */
+/**
+ * The brand kit's voice settings: { engine, voice, rate, kokoroDir, piperModel } for this computer's engines, and
+ * { cloudVoice, cloudModel, pronunciations } for ElevenLabs. engine `auto` is ElevenLabs when it's connected, else the
+ * best engine on this computer; `elevenlabs` is always ElevenLabs.
+ */
 export function voiceSettings() {
   const brand = readJson(join(ROOT, 'brand', 'brand.json'), {});
-  return { engine: 'auto', voice: '', rate: 0, ...(brand.voice ?? {}) };
+  return { engine: 'auto', voice: '', rate: 0, cloudVoice: '', cloudModel: '', pronunciations: {}, ...(brand.voice ?? {}) };
 }
 
 /** A Kokoro model folder: the setting, else the first folder under voicesHome()/kokoro with model.onnx. */
@@ -117,7 +121,9 @@ export async function engines(settings = voiceSettings()) {
 
 /** The engine a voiceover uses: the asked one, else the setting, else the best ready one. */
 export async function pickEngine(asked, settings = voiceSettings()) {
-  const wanted = asked && asked !== 'auto' ? asked : settings.engine && settings.engine !== 'auto' ? settings.engine : null;
+  // This picks an engine on this computer. ElevenLabs is its own action (Studio voiceover), which waits for a yes.
+  const local = settings.engine && !['auto', 'elevenlabs'].includes(settings.engine) ? settings.engine : null;
+  const wanted = asked && asked !== 'auto' ? asked : local;
   const all = await engines(settings);
   if (wanted) {
     const engine = all.find((e) => e.id === wanted);
